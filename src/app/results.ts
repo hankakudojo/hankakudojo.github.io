@@ -73,7 +73,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
   const score = scoreOf(result);
   const text = shareText({
     ...SHARE,
-    game: FORMAT[mode],
+    game: `デイリー${FORMAT[mode]}`,
     opponent,
     defender: defenderName,
     marks: result.marks,
