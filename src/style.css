@@ -84,7 +84,12 @@ h1, h2, h3, p { margin: 0; }
 .ctx b { display: block; font-size: 13px; color: var(--card); white-space: nowrap; }
 .ctx span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ctx i { font-style: normal; }
-@media (max-width: 359px) { .ctx i { display: none; } }
+.ctx:not(:last-child) { flex: 1; }
+.ctx:not(:last-child) b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) {
+  .ctx i { display: none; }
+  .brand:has(~ .label-btn):has(~ .ctx) .name { display: none; } /* 自キャラ and 特訓を終了 take its place */
+}
 .steps { margin: 4px 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .steps span { height: 16px; border-radius: 2px; display: grid; place-items: center; font-size: 11px; line-height: 1; font-weight: 700; background: #4b4239; }
 .steps svg { width: 12px; height: 12px; stroke-width: 4; }
@@ -153,10 +158,12 @@ h1, h2, h3, p { margin: 0; }
 .me .sub { flex: none; }
 .me b { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
 .hero { overflow: hidden; }
-.hero .in { padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
+.hero .in { container-type: inline-size; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
 .hero .head { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sub); }
-/* the longest unbreakable part of the name and 対面 share the card's width, so no word is cut */
-.hero .nm { font-family: var(--font-display); font-weight: 700; font-size: min(44px, calc((100vw - 124px) / var(--n))); line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
+/* the name shrinks until its longest word and 対面 (46px) fit on a line of the card */
+.hero .nm { font-family: var(--font-display); font-weight: 700; font-size: min(44px, calc((100cqi - 46px) / var(--n))); line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
+/* the last word keeps 対面 beside it */
+.hero .nm span { display: inline-block; white-space: nowrap; }
 .hero .nm small { font-size: 18px; margin-left: 8px; }
 .hero .moves { font-size: 14px; color: var(--ink2); word-break: keep-all; overflow-wrap: anywhere; }
 .hero .state { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; }
@@ -250,7 +257,8 @@ h1, h2, h3, p { margin: 0; }
 .opt .box { width: 18px; height: 18px; border: 1.5px solid var(--muted); border-radius: 4px; flex: none; }
 .opt .chk { display: none; flex: none; }
 .opt[aria-pressed="true"] { background: var(--ink); color: var(--card); box-shadow: 3px 3px 0 var(--red); font-weight: 700; }
-.opt[aria-pressed="true"] .prefix { color: var(--pale); }
+.opt small { font-size: 12px; font-weight: 400; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+.opt[aria-pressed="true"] :is(.prefix, small) { color: var(--pale); }
 .opt[aria-pressed="true"] .box { display: none; }
 .opt[aria-pressed="true"] .chk { display: block; }
 .opt-none { margin-top: 4px; min-height: 46px; border-style: dashed; font-size: 15px; }
@@ -308,6 +316,7 @@ h1, h2, h3, p { margin: 0; }
 .chart li.miss .nm { padding-left: 10px; }
 .chart .nm b { display: block; }
 .chart .nm .prefix { display: block; margin: 0; }
+.chart .nm small { display: block; font-size: 11px; line-height: 1.15; color: var(--sub); word-break: keep-all; }
 .trk { position: relative; align-self: stretch; }
 .trk .fill, .trk .ticks { position: absolute; left: 0; top: 16px; bottom: 16px; }
 .trk .ticks {
@@ -352,8 +361,9 @@ h1, h2, h3, p { margin: 0; }
 .score { display: flex; align-items: baseline; gap: 18px; }
 .score .pts { font-family: var(--font-display); font-size: 52px; line-height: 1; font-weight: 700; }
 .score .time { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 500; }
+.one { display: grid; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.two .btn { height: 52px; font-family: var(--font-body); font-size: 15px; letter-spacing: 0; }
+:is(.one, .two) .btn { height: 52px; padding: 0 6px; font-family: var(--font-body); font-size: 15px; letter-spacing: 0; }
 .share-text { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 4px; background: var(--card); font-size: 13px; line-height: 1.7; white-space: pre-line; -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
 .copied { margin-top: 12px; font-size: 13px; font-weight: 700; text-align: center; }
 .sect { display: flex; flex-direction: column; gap: 10px; }
@@ -382,6 +392,8 @@ h1, h2, h3, p { margin: 0; }
 .table .th { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
 .table .tr { display: flex; align-items: center; gap: 12px; min-height: 40px; border-bottom: 1px solid var(--fill); }
 .table .tr .nm { flex: 1; font-size: 15px; font-weight: 500; }
+.table .tr .nm small { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--sub); }
+.table .tr:has(small) { min-height: 48px; }
 .table .tr .adv { font-size: 13px; color: var(--sub); }
 .table .tr .mk { width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 4px; color: var(--card); display: grid; place-items: center; flex: none; }
 .table .tr svg { width: 16px; height: 16px; }

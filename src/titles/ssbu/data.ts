@@ -2,7 +2,7 @@
 // and the scripts (texts read from disk), so it never touches the file system itself.
 
 import { parseCsv, type Row } from "../../core/csv.ts";
-import type { Fighter, HitPoint, Move, MoveKind, OosOption, OptionType } from "./rules.ts";
+import type { Fighter, HitPoint, Move, MoveKind, OosHit, OosOption, OptionType } from "./rules.ts";
 
 export interface Puzzle {
   number: number;
@@ -26,6 +26,7 @@ export interface SsbuTexts {
 
 const MOVE_KINDS: readonly MoveKind[] = ["ground", "smash", "aerial", "special", "projectile"];
 const HITS: readonly HitPoint[] = ["", "last", "front"];
+const OOS_HITS: readonly OosHit[] = ["", "front", "down"];
 const OPTION_TYPES: readonly OptionType[] = ["upb", "usmash", "aerial", "footstool", "grab", "cmdgrab", "drop"];
 
 function where(file: string, row: Row): string {
@@ -79,6 +80,7 @@ export function parseData(texts: SsbuTexts): SsbuData {
       total: optNum("moves.csv", r, "total"),
       landingLag: optNum("moves.csv", r, "landing_lag"),
       mult: optNum("moves.csv", r, "shieldstun_mult") ?? 1,
+      use: Number(oneOf("moves.csv", r, "use", ["0", "1", "2", "3"] as const)) as Move["use"],
     };
     if (kind === "projectile" ? move.shieldLag <= 0 : move.shieldLag !== 0 && kind !== "smash") {
       throw new Error(`${where("moves.csv", r)}: shield_lag is required for projectiles, allowed for smashes, and not for other kinds`);
@@ -98,7 +100,7 @@ export function parseData(texts: SsbuTexts): SsbuData {
       name: r["name"] ?? "",
       type: oneOf("oos.csv", r, "type", OPTION_TYPES),
       startup: num("oos.csv", r, "startup"),
-      front: oneOf("oos.csv", r, "hit", ["", "front"] as const) === "front",
+      hit: oneOf("oos.csv", r, "hit", OOS_HITS),
       freq: Number(oneOf("oos.csv", r, "freq", ["0", "1", "2", "3"] as const)) as OosOption["freq"],
       max: flag("oos.csv", r, "max"),
       missesShort: flag("oos.csv", r, "misses_short"),

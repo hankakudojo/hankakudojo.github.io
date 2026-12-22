@@ -33,7 +33,7 @@ test("every fighter has all three smash attacks", () => {
   }
 });
 
-test("on-shield advantage of smashes with a factor, a separate object or a projectile (UFD)", () => {
+test("on-shield advantage of moves with a factor, a separate object or a projectile (UFD)", () => {
   const adv = (fighter: string, id: string) => {
     const m = data.moves.find((x) => x.fighter === fighter && x.id === id);
     assert.ok(m, `${fighter} ${id}`);
@@ -44,6 +44,9 @@ test("on-shield advantage of smashes with a factor, a separate object or a proje
   assert.equal(adv("villager", "fsmash"), -4); // the bowling ball
   assert.equal(adv("isabelle", "usmash"), -12); // the stop sign
   assert.equal(adv("mega_man", "fsmash"), -18); // a projectile
+  assert.equal(adv("mario", "dashattack"), -17); // x1.875
+  assert.equal(adv("pyra", "dashattack"), -18); // x1.5
+  assert.equal(adv("peach", "dashattack"), -14); // the second hit
 });
 
 test("the stated conditions belong to known fighters and moves", () => {
@@ -53,7 +56,17 @@ test("the stated conditions belong to known fighters and moves", () => {
 
 test("the published days never change", () => {
   const rows = data.schedule.slice(0, 2).map((p) => [p.opponent, ...p.moves].join(" "));
-  assert.deepEqual(rows, ["donkey_kong fsmash dsmash fair bair uair", "roy fsmash dsmash fair bair dair"]);
+  assert.deepEqual(rows, ["donkey_kong ftilt dashattack dsmash bair uair", "roy ftilt dashattack fsmash bair dair"]);
+});
+
+test("the five moves of a day are spread over kinds, 3 at least and 4 on most days", () => {
+  const kindOf = (fighter: string, id: string) => {
+    const m = data.moves.find((x) => x.fighter === fighter && x.id === id);
+    return m?.kind === "smash" || m?.kind === "aerial" ? m.kind : id.endsWith("tilt") ? "tilt" : id === "dashattack" ? "dash" : "special";
+  };
+  const kinds = data.schedule.map((p) => new Set(p.moves.map((id) => kindOf(p.opponent, id))).size);
+  assert.ok(Math.min(...kinds) >= 3);
+  assert.ok(kinds.filter((n) => n >= 4).length >= kinds.length * 0.9);
 });
 
 test("the schedule is numbered 1, 2, 3 ... and uses existing moves", () => {

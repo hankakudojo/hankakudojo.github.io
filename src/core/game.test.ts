@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advance, answeredCount, isGameState, marksOf, sameSet, startGame, submit } from "./game.ts";
+import { advance, answeredCount, isGameState, marksOf, opponentOf, sameSet, startGame, submit } from "./game.ts";
 
 const setup = {
   mode: "daily" as const,
@@ -49,6 +49,16 @@ test("a saved game is checked before it is trusted", () => {
   assert.ok(!isGameState(null));
   assert.ok(!isGameState({ ...startGame(setup, 0), options: [["upb"]] }));
   assert.ok(!isGameState({ ...startGame(setup, 0), index: 5 }));
+});
+
+test("ランダム5問クイズ has an opponent for each question", () => {
+  const g = startGame({ ...setup, mode: "random", number: 0, opponent: "", opponents: ["mario", "fox"] }, 0);
+  assert.ok(isGameState(g));
+  assert.equal(opponentOf(g), "mario");
+  assert.equal(opponentOf(advance(submit(g, [], [], 1), 2)), "fox");
+  assert.equal(opponentOf(startGame(setup, 0)), "mario");
+  assert.ok(!isGameState({ ...g, opponents: ["mario"] }));
+  assert.ok(!isGameState({ ...g, opponents: undefined }));
 });
 
 test("a saved game with a broken field is refused", () => {

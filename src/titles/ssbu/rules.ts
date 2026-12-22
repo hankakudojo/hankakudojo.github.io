@@ -5,6 +5,8 @@ import type { Candidate } from "../../punish/judge.ts";
 export type MoveKind = "ground" | "smash" | "aerial" | "special" | "projectile";
 // Which hit of the move the question assumes (data/ssbu/README.md「moves.csv」)
 export type HitPoint = "" | "last" | "front";
+// Which hit of a counterattack the frames count to (data/ssbu/README.md「oos.csv」)
+export type OosHit = "" | "front" | "down";
 export type OptionType = "upb" | "usmash" | "aerial" | "footstool" | "grab" | "cmdgrab" | "drop";
 
 export interface Fighter {
@@ -27,6 +29,7 @@ export interface Move {
   total: number | null; // ground moves
   landingLag: number | null; // aerials
   mult: number; // shieldstun multiplier of the move itself (1 unless noted)
+  use: 0 | 1 | 2 | 3; // how often it is seen in matches (3 = most)
 }
 
 export interface OosOption {
@@ -34,7 +37,7 @@ export interface OosOption {
   name: string;
   type: OptionType;
   startup: number; // the frame it first hits an opponent in front
-  front: boolean; // an earlier hitbox comes out behind, so startup is the first one in front
+  hit: OosHit; // "": first active frame; front: earlier ones come out behind; down: earlier ones pass over the head, and the swing comes down on this frame
   freq: 0 | 1 | 2 | 3; // how often it is used out of shield: 3 first choice, 2 common, 1 depends on the situation, 0 hardly ever
   max: boolean; // the most damage this fighter gets at that speed (最大反撃)
   missesShort: boolean; // tends to miss short opponents, so it is not offered against them
@@ -137,9 +140,10 @@ export function punishLimit(
 }
 
 // How much an option is preferred when picking the choices (README「選択肢（5 択）」).
-// A 最大反撃 is worth knowing however rarely it is used, so it never falls below a common one
-export function priority(opt: Pick<OosOption, "freq" | "max">): number {
-  return opt.max ? Math.max(opt.freq, 2) : opt.freq;
+// A 最大反撃 is worth knowing however rarely it is used, so it never falls below a common one.
+// One that has to wait for the swing to come down is a level lower than it would be: it is slow and easy to misjudge
+export function priority(opt: Pick<OosOption, "freq" | "max" | "hit">): number {
+  return (opt.max ? Math.max(opt.freq, 2) : opt.freq) - (opt.hit === "down" ? 1 : 0);
 }
 
 // The options a question may offer against this move
@@ -155,7 +159,7 @@ export function offered(options: readonly OosOption[], move: AdvantageInput, att
   // as the least preferred, for fighters with too few others to make different questions
   const outclassed = able.filter((o) => !o.combo && o.better.some((id) => able.some((b) => b.id === id)));
   const back = [...outclassed]
-    .sort((a, b) => b.freq - a.freq || oosFrames(a, jumpsquat) - oosFrames(b, jumpsquat))
+    .sort((a, b) => priority(b) - priority(a) || oosFrames(a, jumpsquat) - oosFrames(b, jumpsquat))
     .slice(0, Math.max(0, ENOUGH - (able.length - outclassed.length)));
   return able.flatMap((o) => (!outclassed.includes(o) ? [o] : back.includes(o) ? [{ ...o, freq: 0 as const }] : []));
 }
@@ -166,6 +170,7 @@ export function candidates(move: Move, attacker: Fighter, defender: Fighter, opt
   return options.map((o) => ({
     id: o.id,
     name: o.name,
+    ...(o.hit === "down" && { note: `${o.startup}F目の持続で判定` }),
     priority: priority(o),
     frames: oosFrames(o, defender.jumpsquat),
     limit: punishLimit(o, disadvantage, attacker),

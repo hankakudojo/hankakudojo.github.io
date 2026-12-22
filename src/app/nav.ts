@@ -3,18 +3,19 @@
 // returns to the top with the game saved, and an answered question cannot be reopened.
 import type { Mode } from "../core/game.ts";
 
-export type Then = { kind: "daily" } | { kind: "train"; opponent: string };
+export type Then = { kind: "daily" } | { kind: "train"; opponent: string } | { kind: "random" };
 
 export type Route =
   | { name: "top" }
   | { name: "help" }
   | { name: "about" }
   | { name: "char"; then?: Then }
-  | { name: "intro"; opponent?: string } // with an opponent: 特訓
+  | { name: "intro"; opponent?: string; random?: boolean } // with an opponent: 特訓; neither: 今日のお題
   | { name: "play"; mode: Mode }
   | { name: "result"; number: number }
   | { name: "train" }
-  | { name: "train-result" };
+  | { name: "train-result" }
+  | { name: "random-result" };
 
 interface Entry {
   route: Route;

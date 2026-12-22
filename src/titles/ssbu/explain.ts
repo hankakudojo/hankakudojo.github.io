@@ -28,6 +28,7 @@ export interface Explanation {
   advantageFormula: string; // 7 −（全体 25 − 発生 5）
   advantageNote: string | null;
   footstoolNote: string | null;
+  swingNote: string | null;
   grabLimits: GrabLimit[]; // つかみ and command grabs shown here, whose limit is later
 }
 
@@ -41,7 +42,7 @@ export interface GrabLimit {
 
 function detail(opt: OosOption | undefined, jumpsquat: number): string {
   if (!opt) return "";
-  const hit = `${opt.front ? "前に出る" : "発生"} ${opt.startup}`;
+  const hit = `${{ "": "発生", front: "前に出る", down: "振り下ろし" }[opt.hit]} ${opt.startup}`;
   switch (opt.type) {
     case "upb":
     case "usmash":
@@ -87,6 +88,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
   const limit = -adv;
   const shown = (type: OosOption["type"]) => rows.find((r) => opts.find((o) => o.id === r.id)?.type === type);
   const footstool = shown("footstool");
+  const swing = opts.find((o) => o.hit === "down" && rows.some((r) => r.id === o.id));
   const grabLimits: GrabLimit[] = [];
   const grab = shown("grab");
   if (grab) {
@@ -133,6 +135,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
           ? `${move.kind === "projectile" ? "飛び道具" : "本体から離れた判定"}で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい`
           : null,
     footstoolNote: footstool ? `${footstool.name}は、踏むまでの F で比べる。着地隙を踏まれた相手は 27〜28F 動けず、続く技まで確定` : null,
+    swingNote: swing ? `${defender.name}の${swing.name}は、出始めが相手の頭上を通るため、判定が下りてくる ${swing.startup}F 目で比べる` : null,
     grabLimits,
   };
 }

@@ -4,7 +4,7 @@ import { mulberry32 } from "../../core/random.ts";
 import { judge } from "../../punish/judge.ts";
 import type { SsbuData } from "./data.ts";
 import { data } from "./fixture.ts";
-import { dailyQuestions, findMove, questionFor, questionWithOptions, trainingQuestions } from "./question.ts";
+import { dailyQuestions, findMove, questionFor, questionWithOptions, randomMoves, randomQuestions, trainingQuestions } from "./question.ts";
 import { candidates, offered, oosFrames, priority } from "./rules.ts";
 
 const defenders = [...data.oos.keys()];
@@ -148,7 +148,7 @@ test("a saved game keeps its options, whatever is offered now", () => {
 test("最大反撃 is never less preferred than a common counterattack, however rarely it is used", () => {
   const mario = data.oos.get("mario")?.find((o) => o.id === "drop_fsmash");
   assert.deepEqual([mario?.freq, mario?.max, mario && priority(mario)], [1, true, 2]);
-  for (const options of data.oos.values()) for (const o of options) if (o.max) assert.ok(priority(o) >= 2);
+  for (const options of data.oos.values()) for (const o of options) if (o.max && o.hit !== "down") assert.ok(priority(o) >= 2);
   // whenever a 最大反撃 横スマ punishes, it is among the choices
   for (const puzzle of data.schedule) {
     for (const d of defenders) {
@@ -160,6 +160,29 @@ test("最大反撃 is never less preferred than a common counterattack, however 
       }
     }
   }
+});
+
+test("a counterattack that waits for the swing to come down is a level less preferred", () => {
+  const down = [...data.oos.values()].flat().filter((o) => o.hit === "down");
+  assert.equal(down.length, 28);
+  for (const o of down) assert.equal(priority(o), priority({ ...o, hit: "" }) - 1);
+});
+
+test("ランダム5問クイズ asks about five opponents, with questions that differ", () => {
+  const seen = new Set<string>();
+  for (let seed = 0; seed < 300; seed++) {
+    const rand = mulberry32(seed);
+    const qs = randomQuestions(data, randomMoves(data, rand), "ness", rand);
+    assert.equal(qs.length, 5);
+    assert.equal(new Set(qs.map((q) => q.attacker.id)).size, 5);
+    assert.equal(new Set(qs.map((q) => q.disadvantage)).size, 5);
+    assert.ok(qs.filter((q) => q.disadvantage <= 8).length <= 1);
+    for (const q of qs) {
+      assert.equal(q.options.length, 5);
+      seen.add(q.attacker.id);
+    }
+  }
+  assert.equal(seen.size, data.fighters.size);
 });
 
 test("training covers every move of the opponent once", () => {

@@ -53,6 +53,26 @@ export function trainingQuestions(
   return shuffle(pool, rand).map((m) => questionFor(data, m, defenderId, `training:${(rand() * 2 ** 32) >>> 0}`));
 }
 
+// ランダム5問クイズ: a move each of different opponents. As in 今日のお題 (README「1 日 5 技の選び方」), at most
+// one move that hardly anything punishes, and no two with the same disadvantage, which would look alike
+const MILD = 8;
+export function randomMoves(data: SsbuData, rand: () => number, count = 5): Move[] {
+  const picked: Move[] = [];
+  for (const { fighter: f } of shuffle(trainingOpponents(data), rand)) {
+    const m = shuffle(movesOf(data, f.id), rand)[0];
+    if (!m) continue;
+    const d = -advantage(m);
+    if (picked.some((p) => -advantage(p) === d || (d <= MILD && -advantage(p) <= MILD))) continue;
+    picked.push(m);
+    if (picked.length === count) break;
+  }
+  return picked;
+}
+
+export function randomQuestions(data: SsbuData, moves: readonly Move[], defenderId: string, rand: () => number): SsbuQuestion[] {
+  return moves.map((m) => questionFor(data, m, defenderId, `random:${(rand() * 2 ** 32) >>> 0}`));
+}
+
 // A question whose options were fixed earlier (a saved game), judged with the current data.
 // An option since removed from the data drops out; one no longer offered against this opponent stays.
 export function questionWithOptions(

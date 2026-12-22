@@ -19,7 +19,13 @@ if (!(FROM >= 1)) throw new Error("--from=N is required: the first number to gen
 
 const MOVES_PER_DAY = 5;
 const CHOICES = 5;
-const FIRST = "donkey_kong"; // the opponent of #1, chosen by hand: it trades places with the one the shuffle gives
+// #1 is chosen by hand: its opponent trades places with the one the shuffle gives
+const FIRST = "donkey_kong";
+const FIRST_MOVES = ["ftilt", "dashattack", "dsmash", "bair", "uair"];
+const MIN_GROUPS = 3; // smash, tilt, dash attack, aerial, special: from at least 3 of them ...
+const GOOD_GROUPS = 4; // ... and from 4 where the moves allow it
+const USE_VALUE = [-0.8, 0, 0.4, 0.7]; // a light preference for the moves seen often in matches, by `use` in moves.csv
+const USED_WEIGHT = 0.6; // from cycle 2 on, moves already asked give way to the others
 const LOW_DISADVANTAGE = 8; // at most one move this safe per day (mostly "no punish")
 const MOVE_ORDER = ["ftilt", "utilt", "dtilt", "dashattack", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair", "nb", "sb", "db"];
 
@@ -49,28 +55,39 @@ for (const m of moves) {
 }
 const opponents = [...byOpponent.keys()].filter((f) => byOpponent.get(f).length >= MOVES_PER_DAY);
 
+// The five kinds of moves a day is spread over
+const groupOf = (m) => (m.kind === "smash" || m.kind === "aerial" ? m.kind : m.id.endsWith("tilt") ? "tilt" : m.id === "dashattack" ? "dash" : "special");
+
+// The best 5 of the opponent's moves (README "1 日 5 技の選び方"). There are at most 16 moves, so every set is tried.
 function pickMoves(list, used) {
-  // unused moves first (from cycle 2 on), then the ones whose questions mix answers most
-  const sorted = [...list].sort((a, b) => (used.has(a.id) - used.has(b.id)) || (b.share - a.share));
-  const out = [];
-  let low = 0;
-  for (const m of sorted) {
-    if (out.length >= MOVES_PER_DAY) break;
-    if (out.some((x) => x.disadvantage === m.disadvantage)) continue; // it would be almost the same question
-    if (m.disadvantage <= LOW_DISADVANTAGE) { if (low >= 1) continue; low++; }
-    out.push(m);
-  }
-  // still short: reuse other moves before breaking the low-disadvantage limit
-  const rest = sorted.filter((m) => !out.includes(m));
-  rest.sort((a, b) => (a.disadvantage <= LOW_DISADVANTAGE) - (b.disadvantage <= LOW_DISADVANTAGE));
-  for (const m of rest) if (out.length < MOVES_PER_DAY) out.push(m);
-  // both a grounded move and an aerial
-  for (const needAerial of [true, false]) {
-    const ok = out.some((m) => (m.kind === "aerial") === needAerial);
-    const cand = sorted.find((m) => (m.kind === "aerial") === needAerial && !out.includes(m));
-    if (!ok && cand) out[out.length - 1] = cand;
-  }
-  return out.sort((a, b) => MOVE_ORDER.indexOf(a.id) - MOVE_ORDER.indexOf(b.id));
+  let best = null;
+  const set = [];
+  const visit = (from) => {
+    if (set.length === MOVES_PER_DAY) {
+      const score = scoreOf(set, used);
+      if (!best || score > best.score + 1e-9) best = { score, moves: [...set] };
+      return;
+    }
+    for (let i = from; i <= list.length - (MOVES_PER_DAY - set.length); i++) {
+      set.push(list[i]);
+      visit(i + 1);
+      set.pop();
+    }
+  };
+  visit(0);
+  return best.moves.sort((a, b) => MOVE_ORDER.indexOf(a.id) - MOVE_ORDER.indexOf(b.id));
+}
+
+// The weights are far enough apart that a rule only gives way to the ones before it, except the last three, which are balanced
+function scoreOf(set, used) {
+  const groups = new Map();
+  for (const m of set) groups.set(groupOf(m), (groups.get(groupOf(m)) ?? 0) + 1);
+  const low = set.filter((m) => m.disadvantage <= LOW_DISADVANTAGE).length;
+  const alike = set.length - new Set(set.map((m) => m.disadvantage)).size; // almost the same question twice
+  let score = -100 * Math.max(0, MIN_GROUPS - groups.size) - 30 * Math.max(0, low - 1) - 20 * alike;
+  score -= 10 * Math.max(0, GOOD_GROUPS - groups.size) + 3 * [...groups.values()].filter((n) => n > 2).length;
+  for (const m of set) score += m.share + USE_VALUE[m.use] - (used.has(m.id) ? USED_WEIGHT : 0);
+  return score;
 }
 
 const rows = [["number", "opponent", "move1", "move2", "move3", "move4", "move5"]];
@@ -87,7 +104,7 @@ for (let cycle = 1; cycle <= CYCLES; cycle++) {
     number++;
     const kept = number < FROM ? schedule[number - 1] : null;
     if (kept && kept.opponent !== f) throw new Error(`#${number} is published with ${kept.opponent}, but the order now gives ${f}`);
-    const ids = kept ? kept.moves : pickMoves(byOpponent.get(f), usedMoves.get(f)).map((m) => m.id);
+    const ids = kept ? kept.moves : number === 1 ? FIRST_MOVES : pickMoves(byOpponent.get(f), usedMoves.get(f)).map((m) => m.id);
     ids.forEach((id) => usedMoves.get(f).add(id));
     rows.push([number, f, ...ids]);
     prev = f;

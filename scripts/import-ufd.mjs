@@ -183,7 +183,7 @@ const csv = (rows) => rows.map((r) => r.map((v) => (v ?? "")).join(",")).join("\
 
 await mkdir(CACHE, { recursive: true });
 const fighters = [["id", "name", "jumpsquat", "spotdodge", "short"]];
-const moves = [["fighter", "id", "name", "kind", "damage", "startup", "hit", "total", "landing_lag", "shieldstun_mult", "shield_lag", "source", "note"]];
+const moves = [["fighter", "id", "name", "kind", "damage", "startup", "hit", "total", "landing_lag", "shieldstun_mult", "shield_lag", "use", "source", "note"]];
 const oos = [["fighter", "id", "name", "type", "startup", "hit", "freq", "max", "misses_short", "combo", "better", "source", "note"]];
 const report = { skipped: [], mismatched: [], oosMismatch: [] };
 
@@ -215,7 +215,7 @@ for (const [slug, jaName] of Object.entries(FIGHTERS)) {
       report.mismatched.push(`${slug} ${m.name}${hb.label ? ` [${hb.label}]` : ""}: ours ss=${ss} adv=${adv} / UFD ss=${hb.shieldstun} adv=${m.advantageList.join("/")}`);
       continue;
     }
-    moves.push([slug, id, name, kind, hb.damage, m.startup, "", kind === "aerial" ? "" : m.total, kind === "aerial" ? m.landingLag : "", "", "", "UFD", hb.label ? `hitbox: ${hb.label}` : ""]);
+    moves.push([slug, id, name, kind, hb.damage, m.startup, "", kind === "aerial" ? "" : m.total, kind === "aerial" ? m.landingLag : "", "", "", 1, "UFD", hb.label ? `hitbox: ${hb.label}` : ""]);
   }
 
   const ufdOos = parseOosInfo(html);
