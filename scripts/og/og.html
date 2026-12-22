@@ -18,46 +18,37 @@
 }
 body { margin: 0; }
 .og {
+  position: relative;
   width: 1200px; height: 630px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column;
-  background: #F6F2EA; color: #2A241F;
+  background: #F4F2EE; color: #2A241F;
   font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
 }
 .d { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700; }
-header {
-  height: 104px; flex: none; display: flex; align-items: center; gap: 22px; padding: 0 64px;
-  background: #2A241F; color: #FCFAF5; border-bottom: 8px solid #B8352A; box-shadow: 0 5px 0 #A6824A;
-}
-.note { margin-left: auto; font-size: 24px; font-weight: 700; color: #E3CD9E; }
-main { flex: 1; display: flex; align-items: center; gap: 44px; padding: 0 64px 0 56px; }
-.copy { flex: 1; display: flex; flex-direction: column; }
-.l1 { font-size: 136px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
-.l2 { font-size: 112px; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; color: #B8352A; }
-.sub { display: flex; align-items: center; gap: 18px; margin-top: 30px; font-size: 32px; font-weight: 700; white-space: nowrap; }
-.sub b { color: #FCFAF5; background: var(--tex-red), #B8352A; padding: 6px 18px; transform: skewX(-10deg); }
+main { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 57px 0 47px; }
+.copy { flex: none; display: flex; flex-direction: column; }
+.name { font-size: 127px; line-height: 1.1; white-space: nowrap; margin-left: -2px; }
+.sub { margin-bottom: 10px; font-size: 44px; line-height: 1.3; font-weight: 700; white-space: nowrap; }
+.daily { position: absolute; left: 53px; top: 53px; font-size: 40px; line-height: 1.3; color: #FBFAF7; background: var(--tex-red), #B8352A; padding: 6px 18px; transform: skewX(-10deg); }
 .q {
-  width: 474px; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 18px 26px 24px;
+  zoom: 1.155; width: 474px; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 18px 26px 24px;
   border: 3px solid #2A241F; border-radius: 6px; box-shadow: 8px 8px 0 #2A241F;
   background: radial-gradient(circle at 10px 10px, var(--rivet)), radial-gradient(circle at 10px calc(100% - 10px), var(--rivet)),
     radial-gradient(circle at calc(100% - 10px) 10px, var(--rivet)), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--rivet)),
-    var(--tex-card), #FCFAF5;
+    var(--tex-card), #FBFAF7;
 }
-.ask { height: 96px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; background: #F6F2EA; display: flex; align-items: center; justify-content: center; font-size: 60px; line-height: 1; }
+.ask { height: 96px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; background: #F4F2EE; display: flex; align-items: center; justify-content: center; font-size: 60px; line-height: 1; }
 .ox { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
-.ox div { height: 126px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; box-shadow: 4px 4px 0 #2A241F; background: #FCFAF5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 26px; font-weight: 700; }
+.ox div { height: 126px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; box-shadow: 4px 4px 0 #2A241F; background: #FBFAF7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 26px; font-weight: 700; }
 .ox svg { width: 66px; height: 66px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 </style>
 </head>
 <body>
 <div class="og">
-  <header>
-    <span class="d" style="font-size:54px;letter-spacing:0.08em">反確道場</span>
-    <span class="note">非公式ファンメイド</span>
-  </header>
+  <b class="daily">毎日特訓</b>
   <main>
     <section class="copy">
-      <div class="d l1">反撃確定</div>
-      <div class="d l2">特訓クイズ</div>
-      <div class="sub"><b>毎日 5 問</b>スマブラSP の反確クイズ</div>
+      <div class="sub">スマブラSPの反撃確定クイズ</div>
+      <div class="d name">反確道場</div>
     </section>
     <section class="q">
       <div style="font-size:25px;font-weight:700;color:#5E554B">マルス対面（マリオ使用）</div>

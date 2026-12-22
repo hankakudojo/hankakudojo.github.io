@@ -2,14 +2,14 @@
    Shadows mark what can be pressed. Green and red mark 確定, right or wrong, and 正答率 (red until perfect);
    the only other red is 開始. */
 :root {
-  --paper: #f6f2ea;
-  --card: #fcfaf5;
+  --paper: #f4f2ee;
+  --card: #fbfaf7;
   --ink: #2a241f;
   --ink2: #3a332d;
   --sub: #5e554b;
   --muted: #6f6457;
-  --rule: #cfc4b0;
-  --fill: #e2d9c8;
+  --rule: #cac4b9;
+  --fill: #ded9d0;
   --pale: #c9bba3;
   --red: #b8352a;
   --red-wash: #f3ded6;
