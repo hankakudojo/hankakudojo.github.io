@@ -4,7 +4,7 @@ import { formatTime } from "./format.ts";
 
 export interface ShareInput {
   title: string; // 反確道場
-  game: string; // #12 of 今日のお題, or the name of the mode
+  game: string; // ○× or エキスパート of 今日のお題, or the name of the mode. No number: the date of the post tells the day
   opponent?: string; // none in ランダム5問クイズ
   defender: string;
   marks: boolean[];
@@ -22,13 +22,12 @@ export function shareText(r: ShareInput): string {
   if (r.timeMs !== undefined) facts.push(`⏱ ${formatTime(r.timeMs)}`);
   if (r.streak !== undefined && r.streak >= 2) facts.push(`🔥 ${r.streak}日連続`);
   return [
-    `🥋 ${r.title} ${r.game}`,
+    `${r.title}｜${r.game}`,
     r.opponent === undefined ? `${r.defender}使用` : `${r.opponent}対面（${r.defender}使用）`,
     "",
     r.marks.map((ok) => (ok ? "🟩" : "🟥")).join(" "),
     facts.join(" "),
     "",
-    "反撃確定を見極めろ！",
     r.tags.map((t) => `#${t}`).join(" "),
     r.url,
   ].join("\n");
