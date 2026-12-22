@@ -20,6 +20,7 @@ donkey_kong,nair,空N,aerial,12,10,,,10,,,2,UFD,hitbox: Early
 donkey_kong,fair,空前,aerial,16,18,,,17,,,1,UFD,hitbox: Early / UFD の硬直差表示は当たり方の並びが不一致（UFD の発生・着地隙・ダメージから計算）
 donkey_kong,bair,空後,aerial,13,7,,,11,,,3,UFD,hitbox: Early
 donkey_kong,uair,空上,aerial,13,6,,,15,,,2,UFD,
+donkey_kong,dair,空下,aerial,16,14,,,14,,,1,UFD,hitbox: Meteor / UFD は当たり方の名前なし（16.0/13.0）。SmashWiki で足元側が 16 と確認
 donkey_kong,sb,横B,special,10,20,,62,,,,2,UFD,ずつき
 link,ftilt,横強,ground,13,15,,39,,,,3,UFD,
 link,dtilt,下強,ground,9,10,,30,,,,2,UFD,

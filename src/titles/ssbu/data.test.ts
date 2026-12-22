@@ -56,7 +56,7 @@ test("the stated conditions belong to known fighters and moves", () => {
 
 test("the published days never change", () => {
   const rows = data.schedule.slice(0, 2).map((p) => [p.opponent, ...p.moves].join(" "));
-  assert.deepEqual(rows, ["donkey_kong ftilt dashattack dsmash bair uair", "roy ftilt dashattack fsmash bair dair"]);
+  assert.deepEqual(rows, ["donkey_kong ftilt dashattack dsmash bair dair", "roy ftilt dashattack fsmash bair dair"]);
 });
 
 test("the five moves of a day are spread over kinds, 3 at least and 4 on most days", () => {

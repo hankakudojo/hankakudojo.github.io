@@ -2,6 +2,7 @@
 <!--
   Source of public/og.png, the one share image of every page (README「技術」OG 画像).
   The example question is not in the schedule, so the image gives no answer away.
+  Timelines show it about 400px wide: keep the headline huge and the rest at 24px or more.
   Render at 1200×630: node scripts/make-og.mjs (needs Chrome or Edge).
 -->
 <html lang="ja">
@@ -27,21 +28,22 @@ header {
   background: #2A241F; color: #FCFAF5; border-bottom: 8px solid #B8352A; box-shadow: 0 5px 0 #A6824A;
 }
 .seal { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 38px; border-radius: 8px; box-shadow: 0 0 0 4px #A6824A; background: var(--tex-red), #B8352A; }
-.badge { font-size: 24px; font-weight: 700; border: 2px solid #FCFAF5; padding: 2px 12px; border-radius: 5px; }
-.url { margin-left: auto; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; }
-main { flex: 1; display: flex; align-items: center; gap: 56px; padding: 0 64px; }
-.copy { flex: 1; display: flex; flex-direction: column; gap: 22px; }
-.tags { display: flex; gap: 12px; margin-top: 4px; }
-.tags span { color: #FCFAF5; font-size: 22px; font-weight: 700; padding: 6px 16px; transform: skewX(-10deg); }
+.note { margin-left: auto; font-size: 24px; font-weight: 700; color: #E3CD9E; }
+main { flex: 1; display: flex; align-items: center; gap: 44px; padding: 0 64px 0 56px; }
+.copy { flex: 1; display: flex; flex-direction: column; }
+.l1 { font-size: 110px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+.l2 { font-size: 146px; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; color: #B8352A; }
+.sub { display: flex; align-items: center; gap: 18px; margin-top: 30px; font-size: 32px; font-weight: 700; white-space: nowrap; }
+.sub b { color: #FCFAF5; background: var(--tex-red), #B8352A; padding: 6px 18px; transform: skewX(-10deg); }
 .q {
-  width: 452px; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 22px 26px 26px;
+  width: 474px; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 18px 26px 24px;
   border: 3px solid #2A241F; border-radius: 6px; box-shadow: 8px 8px 0 #2A241F;
   background: radial-gradient(circle at 10px 10px, var(--rivet)), radial-gradient(circle at 10px calc(100% - 10px), var(--rivet)),
     radial-gradient(circle at calc(100% - 10px) 10px, var(--rivet)), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--rivet)),
     var(--tex-card), #FCFAF5;
 }
-.opt { height: 52px; border: 2px solid #2A241F; border-radius: 4px; background: #FCFAF5; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 22px; font-weight: 700; }
-.opt::after { content: ""; width: 22px; height: 22px; border: 2px solid #2A241F; border-radius: 3px; }
+.opt { height: 54px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; background: #FCFAF5; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 28px; font-weight: 700; }
+.opt::after { content: ""; width: 26px; height: 26px; border: 2px solid #2A241F; border-radius: 3px; }
 </style>
 </head>
 <body>
@@ -49,20 +51,18 @@ main { flex: 1; display: flex; align-items: center; gap: 56px; padding: 0 64px; 
   <header>
     <span class="seal d">反</span>
     <span class="d" style="font-size:54px;letter-spacing:0.08em">反確道場</span>
-    <span class="badge">SP</span>
-    <span class="url">hankakudojo.github.io</span>
+    <span class="note">非公式ファンメイド</span>
   </header>
   <main>
     <section class="copy">
-      <div class="d" style="font-size:58px;line-height:1.25">反撃確定を<br>見極めろ！</div>
-      <div style="font-size:27px;line-height:1.6;color:#5E554B;font-weight:500">相手の技をガードしたとき、<br>確定する反撃をすべて選ぶ。<br>毎日 5 問の日替わりクイズ。</div>
-      <div class="tags"><span style="background:#B8352A">今日のお題</span><span style="background:#2A241F">キャラを選んで特訓</span></div>
-      <div style="font-size:18px;color:#5E554B;margin-top:6px">非公式のファンメイドツール</div>
+      <div class="d l1">反撃確定を</div>
+      <div class="d l2">決めろ！</div>
+      <div class="sub"><b>毎日 5 問</b>スマブラSP の反確クイズ</div>
     </section>
     <section class="q">
-      <div style="font-size:20px;color:#5E554B">相手 ピカチュウ ／ 自キャラ マリオ</div>
-      <div style="display:flex;align-items:baseline;gap:12px"><span class="d" style="font-size:46px;line-height:1.1">横強</span><span class="d" style="font-size:26px">をガード</span></div>
-      <div style="font-size:18px;color:#5E554B;margin-bottom:4px">確定する反撃をすべて選択</div>
+      <div style="font-size:25px;font-weight:700;color:#5E554B">ピカチュウ対面（マリオ使用）</div>
+      <div style="display:flex;align-items:baseline;gap:12px"><span class="d" style="font-size:64px;line-height:1.1">横強</span><span class="d" style="font-size:36px">をガード</span></div>
+      <div style="font-size:25px;font-weight:700;color:#5E554B;margin-bottom:4px">確定する反撃はどれ？</div>
       <div class="opt">上B</div>
       <div class="opt">空N</div>
       <div class="opt">つかみ</div>

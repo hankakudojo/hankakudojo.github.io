@@ -3,6 +3,7 @@
 import { isGameState, type GameState, type Mode } from "../core/game.ts";
 import type { DailyLog, DailyResult } from "../core/records.ts";
 import { createStore } from "../core/storage.ts";
+import { data } from "../titles/ssbu/load.ts";
 
 export const STORE_PREFIX = "hankakudojo:ssbu:";
 const store = createStore(STORE_PREFIX);
@@ -30,12 +31,17 @@ export function getLog(): DailyLog {
   return log;
 }
 
-// The result of #n against the opponent the schedule has now. #1 was published with ゼニガメ and changed
-// the same day: a result from before stays in the records, but does not count as having played the new one
+// #1 changed its opponent and then a move on the day it was published (README「日替わりの相手」).
+// What was played before that is not the #1 of now, so everyone can play it again
+function replaced(n: number, moves: string[] | undefined): boolean {
+  return n === 1 && moves?.join() !== data.schedule[0]?.moves.join();
+}
+
+// The result of #n as the schedule has it now. One from before a change stays in the records
+// (days played, streaks) until the new one is finished, but does not count as having played it
 export function resultOf(n: number, opponent: string): DailyResult | undefined {
   const r = getLog()[n];
-  const played = r?.opponent ?? (n === 1 ? "pt_squirtle" : opponent);
-  return played === opponent ? r : undefined;
+  return r && (r.opponent ?? opponent) === opponent && !replaced(n, r.moves) ? r : undefined;
 }
 
 export function saveDaily(n: number, result: DailyResult): void {
@@ -44,7 +50,8 @@ export function saveDaily(n: number, result: DailyResult): void {
 
 export function getGame(mode: Mode): GameState | null {
   const g = store.get<unknown>(`game:${mode}`, null);
-  return isGameState(g) && g.mode === mode ? g : null;
+  if (!isGameState(g) || g.mode !== mode) return null;
+  return mode === "daily" && replaced(g.number, g.moves) ? null : g;
 }
 
 export function setGame(g: GameState): void {

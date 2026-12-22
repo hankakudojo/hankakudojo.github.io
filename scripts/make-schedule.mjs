@@ -21,7 +21,7 @@ if (!(FROM >= 1)) throw new Error("--from=N is required: the first number to gen
 const MOVES_PER_DAY = 5;
 // #1 is chosen by hand: its opponent trades places with the one the shuffle gives
 const FIRST = "donkey_kong";
-const FIRST_MOVES = ["ftilt", "dashattack", "dsmash", "bair", "uair"];
+const FIRST_MOVES = ["ftilt", "dashattack", "dsmash", "bair", "dair"];
 const MIN_GROUPS = 3; // smash, tilt, dash attack, aerial, special: from at least 3 of them ...
 const GOOD_GROUPS = 4; // ... and from 4 where the moves allow it
 const USE_VALUE = [-0.8, 0, 0.4, 0.7]; // a light preference for the moves seen often in matches, by `use` in moves.csv

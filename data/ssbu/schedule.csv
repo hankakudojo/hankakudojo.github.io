@@ -1,5 +1,5 @@
 number,opponent,move1,move2,move3,move4,move5
-1,donkey_kong,ftilt,dashattack,dsmash,bair,uair
+1,donkey_kong,ftilt,dashattack,dsmash,bair,dair
 2,roy,ftilt,dashattack,fsmash,bair,dair
 3,corrin,ftilt,dtilt,dashattack,dsmash,bair
 4,zero_suit_samus,ftilt,dashattack,usmash,dsmash,bair
