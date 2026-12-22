@@ -1,16 +1,18 @@
-// 結果, 特訓の結果 and ランダム5問クイズの結果
+// 結果, 特訓の結果 and the results of the quizzes
 import { msUntilNextPuzzle } from "../core/day.ts";
 import { formatCountdown, formatTime, percent, signed } from "../core/format.ts";
+import type { Quiz } from "../core/game.ts";
 import { esc } from "../core/html.ts";
 import { currentStreak, isPerfect, scoreOf } from "../core/records.ts";
 import { postToXUrl, shareText } from "../core/share.ts";
-import { findMove, movesOf } from "../titles/ssbu/question.ts";
+import { OX_COUNT } from "../titles/ssbu/ox.ts";
+import { findMove, movesOf, questionWithOptions } from "../titles/ssbu/question.ts";
 import { advantage } from "../titles/ssbu/rules.ts";
-import { openTraining, startRandom, startTraining } from "./actions.ts";
-import { chosenDefender, data, fighterName, moveName, today, TITLE, type Screen } from "./context.ts";
+import { openTraining, startQuiz, startTraining } from "./actions.ts";
+import { chosenDefender, data, fighterName, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { SITE } from "./links.ts";
 import { back, backTo, go, home } from "./nav.ts";
-import { getLog, lastRandom, lastTraining, resultOf, trainingRecords } from "./state.ts";
+import { getLog, lastQuiz, lastTraining, resultOf, trainingRecords, type LastQuiz } from "./state.ts";
 import { resultStats } from "./stats.ts";
 import { breakable, closeButton, header, icon, markIcon, modeLabel, onAct, pageTitle, rowButton, siteFoot } from "./ui.ts";
 
@@ -171,20 +173,26 @@ export function trainResultScreen(): Screen {
   };
 }
 
-export function randomResultScreen(): Screen {
+// ランダム5問クイズ and ○×クイズ
+export function quizResultScreen(quiz: Quiz): Screen {
   const leave: Screen = { html: "", mount: () => go({ name: "top" }, { replace: true }) };
-  const last = lastRandom();
+  const last = lastQuiz(quiz);
   if (!last) return leave;
+  const ox = quiz === "ox";
+  const name = QUIZ_NAME[quiz];
+  const full = ox ? OX_COUNT : 5;
   const correct = last.questions.filter((q) => q.ok).length;
   const total = last.questions.length;
   const wrong = last.questions.filter((q) => !q.ok);
-  const text = shareText({ ...SHARE, game: `ランダム5問クイズ${last.questions.length < 5 ? RETRY : ""}`, defender: fighterName(last.defender), marks: last.questions.map((q) => q.ok), url: `${SITE}/ssbu/` });
+  const text = shareText({ ...SHARE, game: `${name}${total < full ? RETRY : ""}`, defender: fighterName(last.defender), marks: last.questions.map((q) => q.ok), url: `${SITE}/ssbu/` });
   let rows: string;
   try {
     rows = last.questions
       .map((q) => {
         const m = findMove(data, q.opponent, q.move);
-        return `<div class="tr"><span class="nm"><small>${esc(fighterName(q.opponent))}</small>${esc(m.name)}</span><span class="adv num">${signed(advantage(m))}F</span>
+        const foe = esc(fighterName(q.opponent));
+        const cells = ox ? oxCells(last.defender, q, `${foe} ${esc(m.name)}`) : `<span class="nm"><small>${foe}</small>${esc(m.name)}</span><span class="adv num">${signed(advantage(m))}F</span>`;
+        return `<div class="tr">${cells}
         <span class="mk ${q.ok ? "ok-bg" : "ng-bg"}" role="img" aria-label="${q.ok ? "正解" : "不正解"}">${markIcon(q.ok)}</span></div>`;
       })
       .join("");
@@ -192,21 +200,21 @@ export function randomResultScreen(): Screen {
     return leave; // a move that is no longer in the data
   }
   return {
-    title: `ランダム5問クイズの結果 ${TITLE}`,
+    title: `${name}の結果 ${TITLE}`,
     html: `${header(closeButton)}
     <main class="page" style="gap:22px">
-      ${pageTitle("ランダム5問クイズの結果")}
+      ${pageTitle(`${name}の結果`)}
       <section style="display:flex;flex-direction:column;gap:6px">
         <div class="small sub" style="font-size:13px">自キャラ ${esc(fighterName(last.defender))}</div>
         <span class="score-big num">${correct} / ${total}</span>
       </section>
       ${shareButtons(text, false)}
       <section class="table">
-        <div class="th"><span>相手と技</span><span>硬直差・正誤</span></div>
+        <div class="th"><span>${ox ? "相手の技と反撃" : "相手と技"}</span><span>${ox ? "差" : "硬直差"}・正誤</span></div>
         ${rows}
       </section>
       <span class="grow"></span>
-      <button type="button" class="btn btn-ink" data-act="again">別の 5 問に挑戦</button>
+      <button type="button" class="btn btn-ink" data-act="again">別の ${full} 問に挑戦</button>
       <div class="${wrong.length ? "two" : "one"}">
         ${wrong.length ? `<button type="button" class="btn btn-line btn-sm" data-act="retry-wrong">不正解を再挑戦</button>` : ""}
         <button type="button" class="btn btn-line btn-sm" data-act="home">ホームへ</button>
@@ -218,10 +226,18 @@ export function randomResultScreen(): Screen {
         back,
         home,
         share: () => share(root, text),
-        // straight on: the explanation was shown before the first five
-        again: () => startRandom(defender),
-        "retry-wrong": () => startRandom(defender, wrong),
+        // straight on: the explanation was shown before the first set
+        again: () => startQuiz(quiz, defender),
+        // ○×クイズ asks about a counterattack of the fighter it was played with
+        "retry-wrong": () => startQuiz(quiz, ox ? last.defender : defender, wrong),
       });
     },
   };
+}
+
+// The counterattack asked about, and how much it had to spare or missed by
+function oxCells(defender: string, q: LastQuiz["questions"][number], against: string): string {
+  const v = questionWithOptions(data, q.opponent, q.move, defender, [q.option ?? ""]).options[0];
+  if (!v) throw new Error(`unknown counterattack: ${defender} ${q.option}`);
+  return `<span class="nm"><small>${against}</small>${esc(v.name)}</span><span class="adv num">${v.punishes ? (v.margin ? `${v.margin}F 余裕` : "ちょうど") : `${-v.margin}F 不足`}</span>`;
 }

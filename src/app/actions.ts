@@ -1,9 +1,11 @@
 // Starting and finishing games
-import { marksOf, startGame, type GameState } from "../core/game.ts";
+import { marksOf, startGame, type GameState, type Quiz } from "../core/game.ts";
+import { oxPicks } from "../titles/ssbu/ox.ts";
 import { dailyQuestions, findMove, movesOf, randomMoves, randomQuestions, trainingQuestions } from "../titles/ssbu/question.ts";
+import type { Move } from "../titles/ssbu/rules.ts";
 import { chosenDefender, data } from "./context.ts";
 import { backTo, go } from "./nav.ts";
-import { clearGame, getGame, resultOf, saveDaily, saveRandom, saveTraining, setGame } from "./state.ts";
+import { clearGame, getGame, resultOf, saveDaily, saveQuiz, saveTraining, setGame, type LastQuiz } from "./state.ts";
 import { countEvent } from "./visits.ts";
 
 // 今日のお題 #n: show its result when done, resume it, or explain it before the start
@@ -64,39 +66,39 @@ export function startTraining(opponent: string, defender: string, moveIds?: read
   go({ name: "play", mode: "training" }, { replace: true });
 }
 
-// ランダム5問クイズ: choose 自キャラ if there is none yet, go on with one in progress, or explain it before the start
-export function openRandom(opts: { replace?: boolean } = {}): void {
+// ランダム5問クイズ and ○×クイズ: choose 自キャラ if there is none yet, go on with one in progress, or explain it before the start
+export function openQuiz(quiz: Quiz, opts: { replace?: boolean } = {}): void {
   const defender = chosenDefender();
-  if (!defender) go({ name: "char", then: { kind: "random" } }, opts);
-  else if (getGame("random")?.defender === defender) go({ name: "play", mode: "random" }, opts);
-  else go({ name: "intro", random: true }, opts);
+  if (!defender) go({ name: "char", then: { kind: quiz } }, opts);
+  else if (getGame(quiz)?.defender === defender) go({ name: "play", mode: quiz }, opts);
+  else go({ name: "intro", quiz }, opts);
 }
 
-// Five new questions, or the given ones (retrying the missed), in place of the explanation or the last result
-export function startRandom(defender: string, again?: readonly { opponent: string; move: string }[]): void {
-  const moves = again ? again.map((q) => findMove(data, q.opponent, q.move)) : randomMoves(data, Math.random);
-  const questions = randomQuestions(data, moves, defender, Math.random);
-  if (!questions.length) return;
+// New questions, or the given ones (retrying the missed), in place of the explanation or the last result
+export function startQuiz(quiz: Quiz, defender: string, again?: LastQuiz["questions"]): void {
+  let moves: Move[];
+  let options: string[][];
+  if (quiz === "ox") {
+    const picks = again ? again.map((q) => ({ move: findMove(data, q.opponent, q.move), option: q.option ?? "" })) : oxPicks(data, defender, Math.random);
+    moves = picks.map((p) => p.move);
+    options = picks.map((p) => [p.option]);
+  } else {
+    moves = again ? again.map((q) => findMove(data, q.opponent, q.move)) : randomMoves(data, Math.random);
+    options = randomQuestions(data, moves, defender, Math.random).map((q) => q.options.map((o) => o.id));
+  }
+  if (!moves.length) return;
   setGame(
     startGame(
-      {
-        mode: "random",
-        number: 0,
-        opponent: "",
-        opponents: moves.map((m) => m.fighter),
-        defender,
-        moves: moves.map((m) => m.id),
-        options: questions.map((q) => q.options.map((o) => o.id)),
-      },
+      { mode: quiz, number: 0, opponent: "", opponents: moves.map((m) => m.fighter), defender, moves: moves.map((m) => m.id), options },
       Date.now(),
     ),
   );
-  go({ name: "play", mode: "random" }, { replace: true });
+  go({ name: "play", mode: quiz }, { replace: true });
 }
 
 // クイズを終了: back to the top, with nothing left to resume
-export function endRandom(): void {
-  clearGame("random");
+export function endQuiz(quiz: Quiz): void {
+  clearGame(quiz);
   backTo({ name: "top" });
 }
 
@@ -124,12 +126,13 @@ export function finishGame(g: GameState): void {
     saveDaily(g.number, { opponent: g.opponent, moves: g.moves, defender: g.defender, marks: marksOf(g), timeMs: g.elapsedMs });
     clearGame("daily");
     go({ name: "result", number: g.number }, { replace: true });
-  } else if (g.mode === "random") {
-    saveRandom({ defender: g.defender, questions: g.moves.map((move, i) => ({ opponent: g.opponents?.[i] ?? "", move, ok: g.marks[i] === true })) });
-    clearGame("random");
-    go({ name: "random-result" }, { replace: true });
-  } else {
+  } else if (g.mode === "training") {
     recordTraining(g);
     go({ name: "train-result" }, { replace: true });
+  } else {
+    const option = (i: number) => (g.mode === "ox" ? { option: g.options[i]?.[0] ?? "" } : {});
+    saveQuiz(g.mode, { defender: g.defender, questions: g.moves.map((move, i) => ({ opponent: g.opponents?.[i] ?? "", move, ok: g.marks[i] === true, ...option(i) })) });
+    clearGame(g.mode);
+    go({ name: `${g.mode}-result` }, { replace: true });
   }
 }

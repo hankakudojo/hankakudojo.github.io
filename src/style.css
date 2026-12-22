@@ -283,6 +283,17 @@ h1, h2, h3, p { margin: 0; }
   .opts { gap: 4px; }
   .opt, .opt-none { min-height: 44px; }
 }
+/* ○×クイズ: the counterattack asked about, and the two answers */
+.ox-card { flex: 1; max-height: 220px; min-height: 104px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.ox-card p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; font-family: var(--font-display); font-size: 40px; line-height: 1.25; }
+.ox-card .prefix { font-size: 20px; }
+.ox-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dock .ox-btns .btn { height: 88px; padding: 0 4px; flex-direction: column; font-size: 16px; }
+.ox-btns svg { width: 36px; height: 36px; }
+.ox-btns [data-act="yes"] svg { color: var(--green); }
+.ox-btns [data-act="no"] svg { color: var(--red); }
+@media (max-height: 700px) { .dock .ox-btns .btn { height: 76px; } .ox-card p { font-size: 34px; } }
+
 .grow { flex: 1; }
 .dock { position: sticky; bottom: 0; padding: 12px calc(var(--side) + 20px) 16px; background: var(--card); border-top: 2px solid var(--ink); }
 .dock .btn { width: 100%; }

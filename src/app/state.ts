@@ -1,6 +1,6 @@
 // What the app keeps in this browser: the chosen fighter, 今日のお題 results, games in progress
 // and 特訓 records. Everything read back is checked, since storage can hold anything.
-import { isGameState, type GameState, type Mode } from "../core/game.ts";
+import { isGameState, type GameState, type Mode, type Quiz } from "../core/game.ts";
 import type { DailyLog, DailyResult } from "../core/records.ts";
 import { createStore } from "../core/storage.ts";
 import { data } from "../titles/ssbu/load.ts";
@@ -62,19 +62,20 @@ export function clearGame(mode: Mode): void {
   store.remove(`game:${mode}`);
 }
 
-// The last ランダム5問クイズ, for its result screen. It leaves no other record
-export interface LastRandom {
+// The last ランダム5問クイズ and the last ○×クイズ, for their result screens. They leave no other record
+export interface LastQuiz {
   defender: string;
-  questions: { opponent: string; move: string; ok: boolean }[];
+  questions: { opponent: string; move: string; ok: boolean; option?: string }[]; // option: ○×クイズ only
 }
 
-export function saveRandom(last: LastRandom): void {
-  store.set("random-last", last);
+export function saveQuiz(quiz: Quiz, last: LastQuiz): void {
+  store.set(`${quiz}-last`, last);
 }
 
-export function lastRandom(): LastRandom | null {
-  const l = store.get<LastRandom | null>("random-last", null);
-  const ok = (q: Partial<LastRandom["questions"][number]> | null) => !!q && typeof q.opponent === "string" && typeof q.move === "string" && typeof q.ok === "boolean";
+export function lastQuiz(quiz: Quiz): LastQuiz | null {
+  const l = store.get<LastQuiz | null>(`${quiz}-last`, null);
+  const ok = (q: Partial<LastQuiz["questions"][number]> | null) =>
+    !!q && typeof q.opponent === "string" && typeof q.move === "string" && typeof q.ok === "boolean" && (quiz !== "ox" || typeof q.option === "string");
   return l && typeof l.defender === "string" && Array.isArray(l.questions) && l.questions.length > 0 && l.questions.every(ok) ? l : null;
 }
 

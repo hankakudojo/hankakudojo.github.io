@@ -1,17 +1,21 @@
-// 問題 and 解説 (design boards Question / Explain), for both modes
+// 問題 and 解説 (design boards Question / Explain), for every mode
 import { advance, opponentOf, submit, type GameState, type Mode } from "../core/game.ts";
 import { signed } from "../core/format.ts";
 import { esc } from "../core/html.ts";
 import { explain, type Explanation, type ExplainRow } from "../titles/ssbu/explain.ts";
+import type { Verdict } from "../punish/judge.ts";
 import { questionWithOptions, type SsbuQuestion } from "../titles/ssbu/question.ts";
-import { endRandom, endTraining, finishGame } from "./actions.ts";
+import { endQuiz, endTraining, finishGame } from "./actions.ts";
 import { data, fighterName, today, TITLE, type Screen } from "./context.ts";
 import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
 import { clearGame, getGame, setGame } from "./state.ts";
 import { breakable, header, icon, markIcon, onAct, optionName, pressesOther } from "./ui.ts";
 
-const quit = (mode: Mode) => (mode === "random" ? endRandom : endTraining);
+const quit = (mode: Mode) => () => (mode === "random" || mode === "ox" ? endQuiz(mode) : endTraining());
+
+// a double tap on the button of one screen lands on the next one: ignore taps right after a screen appears
+const SETTLE_MS = 350;
 
 function gameBar(g: GameState): string {
   const what = `${g.number === today() ? "今日のお題" : "お題"} #${g.number}`;
@@ -32,6 +36,9 @@ function gameBar(g: GameState): string {
   );
 }
 
+const moveHeading = (q: SsbuQuestion) =>
+  `<h1 class="q-move" tabindex="-1"><span class="op">${esc(q.attacker.name)}の</span><span class="mv${[...q.move.name].length > 4 ? " long" : ""}">${esc(q.move.name)}</span><span class="gd">をガード</span></h1>`;
+
 function questionScreen(g: GameState, q: SsbuQuestion): Screen {
   const noneKey = String(q.options.length + 1); // README「操作」: 1〜5 to choose, the last being 確定なし
   const options = q.options
@@ -46,7 +53,7 @@ function questionScreen(g: GameState, q: SsbuQuestion): Screen {
     html: `${gameBar(g)}
     <main class="q-main">
       <section>
-        <h1 class="q-move" tabindex="-1"><span class="op">${esc(q.attacker.name)}の</span><span class="mv${[...q.move.name].length > 4 ? " long" : ""}">${esc(q.move.name)}</span><span class="gd">をガード</span></h1>
+        ${moveHeading(q)}
         <p class="q-ask">確定する反撃をすべて選択</p>
       </section>
       <div class="opts" role="group" aria-label="反撃の候補">
@@ -116,9 +123,51 @@ function questionScreen(g: GameState, q: SsbuQuestion): Screen {
   };
 }
 
+// ○×クイズ: one counterattack, answered with a single press
+function oxScreen(g: GameState, q: SsbuQuestion, asked: Verdict): Screen {
+  return {
+    title: `${g.index + 1} 問目 ${TITLE}`,
+    html: `${gameBar(g)}
+    <main class="q-main">
+      <section>
+        ${moveHeading(q)}
+        <p class="q-ask">この反撃は間に合う？</p>
+      </section>
+      <section class="card ox-card" aria-label="反撃">
+        <span class="small sub">${esc(q.defender.name)}の反撃</span>
+        <p>${optionName(asked.name)}</p>
+        ${asked.note ? `<span class="small sub">${esc(asked.note)}</span>` : ""}
+      </section>
+    </main>
+    <div class="dock">
+      <div class="ox-btns">
+        <button type="button" class="btn btn-line" data-act="yes">${icon.right}<span>間に合う</span></button>
+        <button type="button" class="btn btn-line" data-act="no">${icon.wrong}<span>間に合わない</span></button>
+      </div>
+      <p class="keys">キー 1 で ○ ・ 2 で ×</p>
+    </div>`,
+    mount(root) {
+      const shownAt = performance.now();
+      const answer = (yes: boolean) => {
+        if (performance.now() - shownAt < SETTLE_MS) return;
+        const latest = getGame(g.mode);
+        if (!latest || latest.index !== g.index || latest.phase !== "question") return refresh();
+        setGame(submit(latest, yes ? [asked.id] : [], q.answer, Date.now()));
+        refresh();
+      };
+      onAct(root, { yes: () => answer(true), no: () => answer(false), quit: quit(g.mode) });
+      this.onKey = (e) => {
+        if (e.key !== "1" && e.key !== "2") return false;
+        answer(e.key === "1");
+        return true;
+      };
+    },
+  };
+}
+
 // One chart for the counterattacks: a bar per row, and the limit as one line through all of
 // them. A grab's limit is later, so its row carries its own piece of the line with a label.
-function chart(e: Explanation): string {
+function chart(e: Explanation, ox: boolean): string {
   const at = (f: number) => `${(Math.max(0, Math.min(f, e.scale)) / e.scale) * 100}%`;
   const step = e.scale > 40 ? 10 : 5;
   const axis = [];
@@ -129,8 +178,8 @@ function chart(e: Explanation): string {
       const own = r.limit !== e.limit && r.limit >= 1;
       const side = r.limit > e.scale * 0.8 ? "right" : "left"; // keep the label off the frame count
       const line = r.limit < 1 ? "" : `<i class="line" style="left:${at(r.limit)}"></i>${own ? `<span class="own ${side}" style="left:${at(r.limit)}">${r.limit}F</span>` : ""}`;
-      const slip = r.right ? "" : `<small>${r.punishes ? "選び漏れ" : "誤選択"}</small>`;
-      return `<li class="${r.right ? "" : "miss"}">
+      const slip = r.right || ox ? "" : `<small>${r.punishes ? "選び漏れ" : "誤選択"}</small>`;
+      return `<li class="${r.right || ox ? "" : "miss"}">
         <span class="nm">${optionName(r.name)}${r.note ? `<small>${breakable(r.note, "から")}</small>` : ""}</span>
         <span class="trk" aria-hidden="true"><i class="fill ${r.punishes ? "bg-yes" : "bg-no"}" style="width:${at(r.frames)};--f:${r.frames}"></i><i class="ticks"></i>${line}</span>
         <span class="fv num ${r.punishes ? "yes" : "no"}">${r.frames}F<span class="sr">${r.punishes ? "確定" : "確定せず"}</span>${slip}</span>
@@ -145,16 +194,18 @@ function chart(e: Explanation): string {
 }
 
 // The numbers behind the limit and the player's slips; the rest opens below
-function calc(e: Explanation): string {
+function calc(e: Explanation, ox: boolean): string {
   const line = (label: string, value: string) => `<div class="ln"><span>${label}</span><b class="num">${value}</b></div>`;
   const row = (r: ExplainRow) => line(`<strong>${esc(r.name)}</strong> ${esc(r.detail)}`, `${r.frames}F`);
-  const others = e.rows.filter((r) => r.right);
+  // in ○×クイズ there is only the one asked about: always in sight
+  const open = e.rows.filter((r) => ox || !r.right);
+  const others = e.rows.filter((r) => !open.includes(r));
   const notes = [...e.damageNotes, ...(e.advantageNote ? [e.advantageNote] : []), ...(e.footstoolNote ? [e.footstoolNote] : []), ...(e.swingNote ? [e.swingNote] : []), ...e.grabLimits.map((g) => g.note)];
   return `<section class="calc" aria-label="計算">
     ${line(`<strong>ガード硬直</strong> ${esc(e.damageLabel)}`, `${e.shieldstun}F`)}
     ${line(`<strong>硬直差</strong> ${esc(e.advantageFormula)}`, `${signed(e.advantage)}F`)}
     ${e.grabLimits.map((g) => line(`<strong>${esc(g.name)}の境目</strong> ガード不可のため +${g.bonus}F`, g.limit < 1 ? "なし" : `${g.limit}F`)).join("")}
-    ${e.rows.filter((r) => !r.right).map(row).join("")}
+    ${open.map(row).join("")}
     <details>
       <summary>計算をすべて表示</summary>
       ${others.map(row).join("")}
@@ -169,6 +220,13 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
   const missed = e.rows.filter((r) => !r.right && r.punishes).length;
   const extra = e.rows.filter((r) => !r.right && !r.punishes).length;
   const slips = [...(missed ? [`選び漏れ ${missed}`] : []), ...(extra ? [`誤選択 ${extra}`] : [])].join(" ・ ");
+  const asked = g.mode === "ox" ? q.options[0] : undefined;
+  const side = asked
+    ? asked.punishes ? "○ 間に合う" : "× 間に合わない"
+    : slips || (q.answer.length ? "" : "確定なし");
+  const headline = asked
+    ? asked.punishes ? `${asked.name}は\u00a0${asked.frames}F。${asked.margin ? `${asked.margin}F\u00a0の余裕で確定` : "ちょうど間に合う"}` : `${asked.name}は\u00a0${asked.frames}F。${-asked.margin}F\u00a0足りない`
+    : e.headline;
   const last = g.index + 1 >= g.moves.length;
   const disputeTitle = `[異論] ${q.attacker.name} ${q.move.name} × ${q.defender.name}`;
   const disputeQuestion = `ssbu/${q.defender.id}/${q.attacker.id}/${q.move.id}`;
@@ -179,23 +237,22 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
       <section class="verdict ${e.correct ? "ok" : "ng"}">
         ${markIcon(e.correct)}
         <h1 tabindex="-1">${e.correct ? "正解" : "不正解"}</h1>
-        <span class="sr">正解は ${esc(e.answerText)}</span>
-        <span class="slips num">${slips || (q.answer.length ? "" : "確定なし")}</span>
+        <span class="sr">正解は ${esc(asked ? side : e.answerText)}</span>
+        <span class="slips num"${asked ? ' aria-hidden="true"' : ""}>${side}</span>
       </section>
       <section class="rule">
         <div class="adv num"><span class="sr">硬直差 </span>${signed(e.advantage)}<small>F</small></div>
-        <div><p>${esc(q.defender.name)}が${esc(q.attacker.name)}の${esc(q.move.name)}をガード</p><h2>${esc(e.headline).replace(/F (以内に当たる)/, "F\u00a0$1<wbr>")}</h2></div>
+        <div><p>${esc(q.defender.name)}が${esc(q.attacker.name)}の${esc(q.move.name)}をガード</p><h2>${esc(headline).replace(/F (以内に当たる)/, "F\u00a0$1<wbr>")}</h2></div>
       </section>
-      ${chart(e)}
-      ${calc(e)}
+      ${chart(e, asked !== undefined)}
+      ${calc(e, asked !== undefined)}
       <a class="text-link dispute" href="${esc(disputeUrl(disputeTitle, disputeQuestion))}" target="_blank" rel="noopener">${icon.flag}この問題に異論あり</a>
     </main>
     <div class="dock"><button type="button" class="btn btn-ink" data-act="next">${last ? "結果へ" : "次の問題"}</button></div>`,
     mount(root) {
       const shownAt = performance.now();
       const next = () => {
-        // a double tap on 決定 lands on 次の問題 in the same place: ignore taps right after the explanation appears
-        if (performance.now() - shownAt < 350) return;
+        if (performance.now() - shownAt < SETTLE_MS) return;
         const latest = getGame(g.mode);
         if (!latest || latest.index !== g.index || latest.phase !== "explain") return refresh();
         const moved = advance(latest, Date.now());
@@ -226,5 +283,10 @@ export function playScreen(mode: Mode): Screen {
     clearGame(mode);
     return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
   }
-  return g.phase === "question" ? questionScreen(g, q) : explainScreen(g, q);
+  if (g.phase !== "question") return explainScreen(g, q);
+  const [asked] = q.options;
+  if (g.mode !== "ox") return questionScreen(g, q);
+  if (asked) return oxScreen(g, q, asked);
+  clearGame(mode); // the counterattack asked about is no longer in the data
+  return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
 }
