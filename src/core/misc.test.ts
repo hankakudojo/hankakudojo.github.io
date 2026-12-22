@@ -28,17 +28,24 @@ test("search accepts hiragana, width and separators", () => {
 });
 
 test("the share text of README「成績と比べ合い」", () => {
-  const text = shareText({
+  const input = {
     title: "反確道場 SP",
     number: 12,
     opponent: "マリオ",
     defender: "ルイージ",
     marks: [true, false, true, true, true],
     timeMs: 112_000,
+    streak: 4,
+    tags: ["反確道場", "スマブラSP"],
     url: "https://hankakudojo.github.io/ssbu/12/",
-  });
-  assert.equal(text, "反確道場 SP #12 マリオ対面\nルイージ 🟩🟥🟩🟩🟩 4/5 ⏱1:52\nhttps://hankakudojo.github.io/ssbu/12/");
-  assert.ok(postToXUrl(text).startsWith("https://x.com/intent/post?text=%E5%8F%8D"));
+  };
+  const text = shareText(input);
+  assert.equal(
+    text,
+    "🥋 反確道場 SP #12\nマリオ対面（ルイージ使用）\n\n🟩 🟥 🟩 🟩 🟩\n🎯 4/5 正解 ⏱ 1:52 🔥 4日連続\n\n反撃確定を見極めろ！\n#反確道場 #スマブラSP\nhttps://hankakudojo.github.io/ssbu/12/",
+  );
+  assert.ok(shareText({ ...input, marks: [true, true], streak: 1 }).includes("\n🏆 2/2 全問正解！ ⏱ 1:52\n\n"));
+  assert.ok(postToXUrl(text).startsWith("https://x.com/intent/post?text=%F0%9F%A5%8B"));
 });
 
 test("the store keeps JSON, survives bad values and works without storage", () => {

@@ -2,7 +2,7 @@
 import { msUntilNextPuzzle } from "../core/day.ts";
 import { formatCountdown, formatTime, percent, signed } from "../core/format.ts";
 import { esc } from "../core/html.ts";
-import { isPerfect, scoreOf } from "../core/records.ts";
+import { currentStreak, isPerfect, scoreOf } from "../core/records.ts";
 import { postToXUrl, shareText } from "../core/share.ts";
 import { movesOf } from "../titles/ssbu/question.ts";
 import { advantage } from "../titles/ssbu/rules.ts";
@@ -20,7 +20,8 @@ function canShareSheet(): boolean {
 }
 
 export function resultScreen(n: number): Screen {
-  const result = getLog()[n];
+  const log = getLog();
+  const result = log[n];
   const puzzle = data.schedule[n - 1];
   if (!result || !puzzle) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
   const opponent = fighterName(puzzle.opponent);
@@ -33,6 +34,8 @@ export function resultScreen(n: number): Screen {
     defender: defenderName,
     marks: result.marks,
     timeMs: result.timeMs,
+    streak: currentStreak(log, n),
+    tags: ["反確道場", "スマブラSP"],
     url: `${SITE}/ssbu/${n}/`,
   });
   const sheet = canShareSheet();

@@ -9,13 +9,28 @@ export interface ShareInput {
   defender: string;
   marks: boolean[];
   timeMs: number;
+  streak: number; // consecutive days, shown from 2
+  tags: string[]; // without #
   url: string;
 }
 
 export function shareText(r: ShareInput): string {
-  const grid = r.marks.map((ok) => (ok ? "🟩" : "🟥")).join("");
   const score = r.marks.filter(Boolean).length;
-  return `${r.title} #${r.number} ${r.opponent}対面\n${r.defender} ${grid} ${score}/${r.marks.length} ⏱${formatTime(r.timeMs)}\n${r.url}`;
+  const total = r.marks.length;
+  const perfect = score === total;
+  const facts = [`${perfect ? "🏆" : "🎯"} ${score}/${total} ${perfect ? "全問正解！" : "正解"}`, `⏱ ${formatTime(r.timeMs)}`];
+  if (r.streak >= 2) facts.push(`🔥 ${r.streak}日連続`);
+  return [
+    `🥋 ${r.title} #${r.number}`,
+    `${r.opponent}対面（${r.defender}使用）`,
+    "",
+    r.marks.map((ok) => (ok ? "🟩" : "🟥")).join(" "),
+    facts.join(" "),
+    "",
+    "反撃確定を見極めろ！",
+    r.tags.map((t) => `#${t}`).join(" "),
+    r.url,
+  ].join("\n");
 }
 
 export function postToXUrl(text: string): string {
