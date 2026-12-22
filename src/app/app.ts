@@ -4,8 +4,10 @@ import { msUntilNextPuzzle } from "../core/day.ts";
 import { formatCountdown } from "../core/format.ts";
 import { isOx } from "../core/game.ts";
 import { aboutScreen } from "./about.ts";
+import { clearFx } from "./celebrate.ts";
 import { expertOpen, today, type Screen } from "./context.ts";
 import { initEffects } from "./effects.ts";
+import { cheerOpening } from "./expert.ts";
 import { helpScreen } from "./help.ts";
 import { introScreen } from "./intro.ts";
 import { currentRoute, go, initNav, type Route } from "./nav.ts";
@@ -30,6 +32,9 @@ function isExpert(route: Route): boolean {
       return false;
   }
 }
+
+// エキスパートモード is dark all through, its results included
+const isDark = (route: Route): boolean => (route.name === "result" ? route.daily !== "daily-ox" : isExpert(route));
 
 function build(route: Route): Screen {
   if (isExpert(route)) {
@@ -70,16 +75,19 @@ let shownDay = 0;
 function render(route: Route): void {
   const app = document.querySelector<HTMLElement>("#app");
   if (!app) return;
+  clearFx();
   const screen = build(route);
   const el = document.createElement("div");
   el.className = "screen";
   el.innerHTML = screen.html;
   app.replaceChildren(el);
+  document.documentElement.classList.toggle("dark", isDark(route));
   window.scrollTo(0, 0);
   document.title = screen.title ?? document.title;
   onKey = undefined;
   screen.mount?.(el);
   onKey = screen.onKey;
+  if (el.isConnected && el.querySelector(".expert-note.open")) cheerOpening();
   shownDay = today();
   // move focus to the screen's heading, so screen readers start from the new screen
   if (el.isConnected) el.querySelector<HTMLElement>('[tabindex="-1"]')?.focus({ preventScroll: true });

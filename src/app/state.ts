@@ -77,6 +77,10 @@ export function setExpertSeen(): void {
   if (!expertSeen()) store.set("expert-seen", true);
 }
 
+// Whether its opening has been celebrated
+export const expertCheered = (): boolean => store.get<unknown>("expert-cheered", false) === true;
+export const setExpertCheered = (): void => store.set("expert-cheered", true);
+
 export function getGame(mode: Mode): GameState | null {
   const g = store.get<unknown>(`game:${mode}`, null);
   if (!isGameState(g) || g.mode !== mode) return null;

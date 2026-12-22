@@ -70,7 +70,7 @@ function wayButton(mode: Daily, n: number, opponent: string): string {
   const done = resultOf(mode, n, opponent);
   const saved = done ? null : savedDaily(mode, n);
   const state = done ? `結果 ${scoreOf(done)} / ${done.marks.length}` : saved ? `再開 ${answeredCount(saved)} / ${saved.moves.length}` : "開始";
-  return `<button type="button" class="go${done ? " done" : ""}" data-act="${mode}" aria-label="${esc(`今日のお題 #${n} ${fighterName(opponent)}対面 ${FORMAT[mode]} ${state}`)}">
+  return `<button type="button" class="go${done ? " done" : mode === "daily" ? " dark" : ""}" data-act="${mode}" aria-label="${esc(`今日のお題 #${n} ${fighterName(opponent)}対面 ${FORMAT[mode]} ${state}`)}">
     <b>${FORMAT[mode]}</b><span class="num">${done ? icon.check : ""}${state}${icon.chevron}</span>
   </button>`;
 }
@@ -126,6 +126,7 @@ function trainingRow(): string {
       pending && pending.phase !== "done"
         ? `途中 ${esc(fighterName(pending.opponent))}対面 ${answeredCount(pending)} / ${pending.moves.length}`
         : `${trainingOpponents(data).length} キャラから相手を選択 ・ 何度でも`,
+    dark: true,
   });
 }
 
@@ -137,6 +138,7 @@ function quizRow(quiz: Quiz, detail: string, defender: string | null): string {
     act: quiz,
     title: QUIZ_NAME[quiz],
     detail: playing ? `途中 ${answeredCount(pending)} / ${pending.moves.length}` : detail,
+    dark: quiz !== "ox",
   });
 }
 

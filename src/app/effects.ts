@@ -1,7 +1,7 @@
 // Effects in the look of the site: a manga impact where a button is pressed, and 始め！ before a
-// game. The stamps and the running bars are plain CSS. None of them delays the next press, and
+// game. The stamps and the running bars are plain CSS; the big moments are in celebrate.ts. None of them delays the next press, and
 // none runs when the OS asks for less motion.
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Tapered strokes around a point, long and short in turn
 const STROKES = Array.from({ length: 12 }, (_, i) => {

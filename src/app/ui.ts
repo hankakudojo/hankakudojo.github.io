@@ -77,9 +77,9 @@ export const facing = (name: string) => {
   return [...parts, `<span>${last}<small>対面</small></span>`].join("<wbr>");
 };
 
-// A full-width button that opens another screen: title, one line of detail, chevron
-export function rowButton(opts: { act: string; title: string; detail: string; label?: string; aria?: string }): string {
-  return `<button type="button" class="row-btn" data-act="${opts.act}"${opts.aria ? ` aria-label="${esc(opts.aria)}"` : ""}>
+// A full-width button that opens another screen: title, one line of detail, chevron. Dark when it leads to エキスパートモード
+export function rowButton(opts: { act: string; title: string; detail: string; label?: string; aria?: string; dark?: boolean }): string {
+  return `<button type="button" class="row-btn${opts.dark ? " dark" : ""}" data-act="${opts.act}"${opts.aria ? ` aria-label="${esc(opts.aria)}"` : ""}>
     <span class="t"><b>${breakable(opts.title)}</b><span class="num">${opts.detail}</span></span>${opts.label ? `<span class="lb">${opts.label}</span>` : ""}${icon.chevron}
   </button>`;
 }
