@@ -257,6 +257,7 @@ h1, h2, h3, p { margin: 0; }
 .q-move .op { display: block; font-size: 22px; }
 .q-move .mv { font-size: 44px; }
 .q-move .mv.long { font-size: 34px; } /* ダッシュ攻撃 stays on one line */
+.q-move .form { font-size: 18px; color: var(--sub); white-space: nowrap; }
 .q-move .gd { font-size: 22px; display: inline-block; margin-left: 0.4em; white-space: nowrap; }
 .q-ask { margin-top: 4px; font-size: 15px; }
 .opts { display: flex; flex-direction: column; gap: 8px; }
@@ -269,6 +270,7 @@ h1, h2, h3, p { margin: 0; }
 .opt .chk { display: none; flex: none; }
 .opt[aria-pressed="true"] { background: var(--ink); color: var(--card); box-shadow: 3px 3px 0 var(--red); font-weight: 700; }
 .opt small { font-size: 12px; font-weight: 400; color: var(--sub); margin-left: 8px; white-space: nowrap; }
+.opt .form { margin-left: 0; }
 .opt[aria-pressed="true"] :is(.prefix, small) { color: var(--pale); }
 .opt[aria-pressed="true"] .box { display: none; }
 .opt[aria-pressed="true"] .chk { display: block; }
@@ -298,6 +300,7 @@ h1, h2, h3, p { margin: 0; }
 .ox-card { flex: 1; max-height: 220px; min-height: 104px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
 .ox-card p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; font-family: var(--font-display); font-size: 40px; line-height: 1.25; }
 .ox-card .prefix { font-size: 20px; }
+.ox-card .form { font-size: 18px; color: var(--sub); }
 .ox-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .dock .ox-btns .btn { height: 88px; padding: 0 4px; flex-direction: column; font-size: 16px; }
 .ox-btns svg { width: 36px; height: 36px; }
@@ -379,7 +382,8 @@ h1, h2, h3, p { margin: 0; }
 .res h1 { font-family: var(--font-display); font-size: 22px; line-height: 1.35; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .marks { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .marks li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
-.marks .mk { width: 52px; height: 52px; border-radius: 4px; border: 2px solid var(--ink); color: var(--card); display: grid; place-items: center; }
+.marks small { display: block; font-size: 11px; font-weight: 400; color: var(--sub); }
+.marks .mk { width: 52px; max-width: 100%; height: 52px; border-radius: 4px; border: 2px solid var(--ink); color: var(--card); display: grid; place-items: center; }
 .score { display: flex; align-items: baseline; gap: 18px; }
 .score .pts { font-family: var(--font-display); font-size: 52px; line-height: 1; font-weight: 700; }
 .score .time { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 500; }

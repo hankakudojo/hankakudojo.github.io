@@ -10,7 +10,7 @@ import { data, fighterName, today, TITLE, type Screen } from "./context.ts";
 import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
 import { clearGame, countDrillCorrect, getGame, setGame } from "./state.ts";
-import { breakable, header, icon, markIcon, onAct, optionName, pressesOther } from "./ui.ts";
+import { breakable, header, icon, markIcon, onAct, optionName, pressesOther, splitForm } from "./ui.ts";
 
 const quit = (mode: Mode) => () => (mode === "random" || mode === "ox" ? endQuiz(mode) : endTraining());
 
@@ -36,8 +36,10 @@ function gameBar(g: GameState): string {
   );
 }
 
-const moveHeading = (q: SsbuQuestion) =>
-  `<h1 class="q-move" tabindex="-1"><span class="op">${esc(q.attacker.name)}の</span><span class="mv${[...q.move.name].length > 4 ? " long" : ""}">${esc(q.move.name)}</span><span class="gd">をガード</span></h1>`;
+function moveHeading(q: SsbuQuestion): string {
+  const [base, form] = splitForm(q.move.name);
+  return `<h1 class="q-move" tabindex="-1"><span class="op">${esc(q.attacker.name)}の</span><span class="mv${[...base].length > 4 ? " long" : ""}">${esc(base)}</span>${form ? `<span class="form">${esc(form)}</span>` : ""}<span class="gd">をガード</span></h1>`;
+}
 
 function questionScreen(g: GameState, q: SsbuQuestion): Screen {
   const noneKey = String(q.options.length + 1); // README「操作」: 1〜5 to choose, the last being 確定なし
