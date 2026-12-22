@@ -1,10 +1,10 @@
 // Build data/ssbu/schedule.csv: the opponent and the 5 moves of each puzzle number.
 // The rules are described in README.md ("出題の組み方").
 //
-// Usage: node scripts/make-schedule.mjs [--cycles=2]
+// Usage: node scripts/make-schedule.mjs --from=N [--cycles=2]
 //
-// Regenerate freely before launch. Once numbers are published, do not regenerate:
-// published rows must never change (shared links point at them).
+// Published rows must never change (players compare the same five moves), so rows below N are
+// kept as they are. Pass the first number nobody can have played yet, with a day to spare.
 
 import { writeFileSync } from "node:fs";
 import path from "node:path";
@@ -14,13 +14,15 @@ import { mulberry32, shuffle } from "../src/core/random.ts";
 
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1];
 const CYCLES = Number(arg("cycles") ?? 2);
+const FROM = Number(arg("from"));
+if (!(FROM >= 1)) throw new Error("--from=N is required: the first number to generate");
 
 const MOVES_PER_DAY = 5;
 const CHOICES = 5;
 const LOW_DISADVANTAGE = 8; // at most one move this safe per day (mostly "no punish")
 const MOVE_ORDER = ["ftilt", "utilt", "dtilt", "dashattack", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair", "nb", "sb", "db"];
 
-const { fighters, moves, oos } = loadData();
+const { fighters, moves, oos, schedule } = loadData();
 
 // Share of defenders for whom the 5-choice question can mix punishing and non-punishing options
 function mixedShare(move) {
@@ -75,9 +77,12 @@ for (let cycle = 1; cycle <= CYCLES; cycle++) {
   const order = shuffle(opponents, mulberry32(20261222 + cycle)); // deterministic, so the schedule is reproducible
   if (order[0] === prev) [order[0], order[1]] = [order[1], order[0]]; // no same opponent two days in a row
   for (const f of order) {
-    const picked = pickMoves(byOpponent.get(f), usedMoves.get(f));
-    picked.forEach((m) => usedMoves.get(f).add(m.id));
-    rows.push([++number, f, ...picked.map((m) => m.id)]);
+    number++;
+    const kept = number < FROM ? schedule[number - 1] : null;
+    if (kept && kept.opponent !== f) throw new Error(`#${number} is published with ${kept.opponent}, but the order now gives ${f}`);
+    const ids = kept ? kept.moves : pickMoves(byOpponent.get(f), usedMoves.get(f)).map((m) => m.id);
+    ids.forEach((id) => usedMoves.get(f).add(id));
+    rows.push([number, f, ...ids]);
     prev = f;
   }
 }

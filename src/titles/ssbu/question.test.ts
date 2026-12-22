@@ -29,7 +29,7 @@ test("every puzzle gives every 自キャラ five valid questions", () => {
       }
     }
   }
-  // README「1 日 5 技の選び方」: most questions mix both sides (70.3% with the current data)
+  // README「1 日 5 技の選び方」: most questions mix both sides (70.5% with the current data)
   assert.ok(mixed / total >= 0.65, `mixed ${mixed / total}`);
   assert.ok(none / total <= 0.25, `確定なし ${none / total}`);
 });

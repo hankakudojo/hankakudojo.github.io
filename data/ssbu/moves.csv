@@ -4,6 +4,7 @@ mario,utilt,上強,ground,5.5,5,,29,,,,UFD,
 mario,dtilt,下強,ground,7,5,,27,,,,UFD,hitbox: Close
 mario,fsmash,横スマ,smash,17.7,15,,47,,,,UFD,hitbox: Far / UFD の硬直差表示は当たり方の並びが逆（ガード硬直 12/10 から計算すると -20/-22）
 mario,usmash,上スマ,smash,14,9,,39,,,,UFD,
+mario,dsmash,下スマ,smash,10,5,front,43,,,,UFD,前→後ろの順。前の段で計算
 mario,nair,空N,aerial,8,3,,,6,,,UFD,hitbox: Early
 mario,fair,空前,aerial,12,16,,,17,,,UFD,hitbox: Early
 mario,bair,空後,aerial,10.5,6,,,6,,,UFD,hitbox: Early
@@ -12,6 +13,7 @@ mario,sb,横B,special,7,12,,35,,,,UFD,マント
 donkey_kong,ftilt,横強,ground,9,7,,34,,,,UFD,hitbox: angled
 donkey_kong,fsmash,横スマ,smash,21,22,,54,,,,UFD,hitbox: Close
 donkey_kong,usmash,上スマ,smash,19,14,,49,,,,UFD,
+donkey_kong,dsmash,下スマ,smash,17,11,,55,,,,UFD,hitbox: Early Fist
 donkey_kong,nair,空N,aerial,12,10,,,10,,,UFD,hitbox: Early
 donkey_kong,fair,空前,aerial,16,18,,,17,,,UFD,hitbox: Early / UFD の硬直差表示は当たり方の並びが不一致（UFD の発生・着地隙・ダメージから計算）
 donkey_kong,bair,空後,aerial,13,7,,,11,,,UFD,hitbox: Early
@@ -19,7 +21,9 @@ donkey_kong,uair,空上,aerial,13,6,,,15,,,UFD,
 donkey_kong,sb,横B,special,10,20,,62,,,,UFD,ずつき
 link,ftilt,横強,ground,13,15,,39,,,,UFD,
 link,dtilt,下強,ground,9,10,,30,,,,UFD,
+link,fsmash,横スマ2段目,smash,13,10,,60,,,,UFD,2 段目まで出した場合。発生と全体は 2 段目の値; hitbox: Far
 link,usmash,上スマ,smash,11,41,last,77,,,,UFD,hitbox: Sword
+link,dsmash,下スマ,smash,17,12,front,56,,,,UFD,前→後ろの順。前の段で計算; hitbox: Tip / SmashWiki の全体は 54F
 link,fair,空前,aerial,10,16,last,,11,,,UFD,
 link,bair,空後,aerial,7,6,last,,6,,,UFD,
 samus,ftilt,横強,ground,10,8,,33,,,,UFD,hitbox: Far
@@ -27,6 +31,7 @@ samus,utilt,上強,ground,13,15,,39,,,,UFD,hitbox: Grounded
 samus,dashattack,ダッシュ攻撃,ground,10,8,,41,,,,UFD,hitbox: Early
 samus,fsmash,横スマ,smash,14,10,,48,,,,UFD,hitbox: Far
 samus,usmash,上スマ,smash,6,27,last,56,,,,UFD,
+samus,dsmash,下スマ,smash,10,9,front,44,,,,UFD,前→後ろの順。前の段で計算
 samus,nair,空N,aerial,8,8,last,,9,,,UFD,
 samus,fair,空前,aerial,5,6,last,,14,,,UFD,
 samus,bair,空後,aerial,12,9,,,14,,,UFD,hitbox: Early close
@@ -37,6 +42,7 @@ dark_samus,utilt,上強,ground,13,15,,39,,,,UFD,hitbox: Grounded
 dark_samus,dashattack,ダッシュ攻撃,ground,10,8,,41,,,,UFD,hitbox: Early
 dark_samus,fsmash,横スマ,smash,14,10,,48,,,,UFD,hitbox: Far
 dark_samus,usmash,上スマ,smash,6,27,last,56,,,,UFD,
+dark_samus,dsmash,下スマ,smash,10,9,front,44,,,,UFD,前→後ろの順。前の段で計算
 dark_samus,nair,空N,aerial,8,8,last,,9,,,UFD,
 dark_samus,fair,空前,aerial,5,6,last,,14,,,UFD,
 dark_samus,bair,空後,aerial,12,9,,,14,,,UFD,hitbox: Early close
@@ -44,12 +50,17 @@ dark_samus,uair,空上,aerial,4,5,last,,18,,,UFD,
 dark_samus,dair,空下,aerial,14,17,,,12,,,UFD,hitbox: Meteor
 yoshi,ftilt,横強,ground,8,5,,29,,,,UFD,
 yoshi,dtilt,下強,ground,5,8,,23,,,,UFD,hitbox: Close
+yoshi,fsmash,横スマ,smash,15.5,14,,52,,,,UFD,
+yoshi,usmash,上スマ,smash,14,11,,46,,,,UFD,hitbox: Early
+yoshi,dsmash,下スマ,smash,12,7,front,49,,,,UFD,前→後ろの順。前の段で計算
 yoshi,nair,空N,aerial,10,3,,,7,,,UFD,hitbox: Early
 yoshi,fair,空前,aerial,14,16,,,12,,,UFD,hitbox: meteor
 yoshi,bair,空後,aerial,5.5,11,last,,11,,,UFD,
 yoshi,uair,空上,aerial,12,5,,,8,,,UFD,
 kirby,ftilt,横強,ground,8,5,,23,,,,UFD,hitbox: Close
 kirby,utilt,上強,ground,4,7,front,20,,,,UFD,hitbox: Early; 後ろから出て、前は持続部分（7F）
+kirby,fsmash,横スマ,smash,15,13,,47,,,,UFD,hitbox: Early
+kirby,usmash,上スマ,smash,15,12,,45,,,,UFD,hitbox: Clean
 kirby,dsmash,下スマ,smash,14,7,,50,,,,UFD,
 kirby,nair,空N,aerial,10,8,,,6,,,UFD,hitbox: Early
 kirby,fair,空前,aerial,6,10,last,,8,,,UFD,
@@ -64,6 +75,7 @@ fox,nair,空N,aerial,9,4,,,7,,,UFD,hitbox: Early
 fox,bair,空後,aerial,13,9,,,9,,,UFD,
 fox,uair,空上,aerial,10,9,last,,13,,,UFD,
 pikachu,ftilt,横強,ground,10,6,,29,,,,UFD,hitbox: Up
+pikachu,fsmash,横スマ,smash,15,15,,53,,,,UFD,hitbox: Early / UFD のガード硬直 9 はダメージ 15% と合わない
 pikachu,usmash,上スマ,smash,14,10,,44,,,,UFD,hitbox: Clean
 pikachu,dsmash,下スマ,smash,3,23,last,65,,,,UFD,
 pikachu,nair,空N,aerial,3.5,3,last,,9,,,UFD,
@@ -71,7 +83,9 @@ pikachu,fair,空前,aerial,4.8,11,last,,12,,,UFD,
 pikachu,uair,空上,aerial,6,4,,,14,,,UFD,hitbox: Clean tail
 luigi,ftilt,横強,ground,9,5,,32,,,,UFD,
 luigi,dtilt,下強,ground,5,5,,13,,,,UFD,
+luigi,fsmash,横スマ,smash,15,12,,41,,,,UFD,
 luigi,usmash,上スマ,smash,14,12,front,39,,,,UFD,hitbox: Far; 後ろ→前の順。前は 12F
+luigi,dsmash,下スマ,smash,15,6,front,37,,,,UFD,前→後ろの順。前の段で計算
 luigi,nair,空N,aerial,12,3,,,8,,,UFD,hitbox: Early
 luigi,fair,空前,aerial,8,7,,,13,,,UFD,
 luigi,bair,空後,aerial,14,6,,,10,,,UFD,hitbox: Early
@@ -80,6 +94,7 @@ luigi,db,下B,special,4,40,last,85,,,,UFD,ルイージサイクロン（地上�
 ness,ftilt,横強,ground,10,7,,34,,,,UFD,
 ness,dtilt,下強,ground,4.5,3,,11,,,,UFD,hitbox: Far
 ness,fsmash,横スマ,smash,22,21,,54,,,,UFD,hitbox: far
+ness,usmash,上スマ,smash,13,10,,52,,,,UFD,
 ness,dsmash,下スマ,smash,10,31,last,45,,,,UFD,
 ness,fair,空前,aerial,5.5,8,last,,12,,,UFD,
 ness,uair,空上,aerial,5,8,last,,8,,,UFD,
@@ -87,6 +102,7 @@ ness,sb,横B,projectile,6,18,,55,,,6,UFD,PKファイヤー。シールドに当�
 captain_falcon,ftilt,横強,ground,9,7,,29,,,,UFD,hitbox: Far
 captain_falcon,dtilt,下強,ground,10,11,,34,,,,UFD,
 captain_falcon,fsmash,横スマ,smash,19,19,,59,,,,UFD,hitbox: No Angle
+captain_falcon,usmash,上スマ,smash,14,28,last,45,,,,UFD,
 captain_falcon,dsmash,下スマ,smash,14,19,front,48,,,,UFD,前→後ろの順。前の段で計算
 captain_falcon,bair,空後,aerial,13,10,,,10,,,UFD,hitbox: Early
 captain_falcon,uair,空上,aerial,10,7,,,10,,,UFD,hitbox: Close
@@ -95,6 +111,7 @@ captain_falcon,nb,NB,special,25,53,,103,,,,UFD,ファルコンパンチ（前向
 jigglypuff,ftilt,横強,ground,10,7,,24,,,,UFD,
 jigglypuff,dtilt,下強,ground,10,10,,30,,,,UFD,
 jigglypuff,fsmash,横スマ,smash,16,16,,49,,,,UFD,hitbox: Early
+jigglypuff,usmash,上スマ,smash,15,16,,45,,,,UFD,
 jigglypuff,dsmash,下スマ,smash,11,14,,48,,,,UFD,
 jigglypuff,fair,空前,aerial,9,8,,,9,,,UFD,hitbox: Early
 jigglypuff,bair,空後,aerial,13,10,,,8,,,UFD,
@@ -102,12 +119,14 @@ jigglypuff,uair,空上,aerial,9,9,,,9,,,UFD,
 peach,utilt,上強,ground,8,9,,37,,,,UFD,hitbox: Far; 地上の相手に当たるのは上半身（ハートは対空のみ）
 peach,dtilt,下強,ground,7,8,,23,,,,UFD,
 peach,fsmash,横スマ,smash,18,15,,45,,,,UFD,hitbox: Pan
+peach,usmash,上スマ,smash,17,14,,44,,,,UFD,hitbox: Early tip
 peach,dsmash,下スマ,smash,3,30,last,54,,,,UFD,
 peach,fair,空前,aerial,14,16,,,13,,,UFD,hitbox: Close
 peach,bair,空後,aerial,12,6,,,11,,,UFD,hitbox: Early
 daisy,utilt,上強,ground,8,9,,37,,,,UFD,hitbox: Far; 地上の相手に当たるのは上半身（ハートは対空のみ）
 daisy,dtilt,下強,ground,7,8,,23,,,,UFD,
 daisy,fsmash,横スマ,smash,18,15,,45,,,,UFD,hitbox: Pan
+daisy,usmash,上スマ,smash,17,14,,44,,,,UFD,hitbox: Early tip
 daisy,dsmash,下スマ,smash,3,30,last,54,,,,UFD,
 daisy,fair,空前,aerial,14,16,,,13,,,UFD,hitbox: Close
 daisy,bair,空後,aerial,12,6,,,11,,,UFD,hitbox: Early
@@ -124,6 +143,7 @@ ice_climbers,dtilt,下強,ground,6,8,,30,,,,UFD,Popo only
 ice_climbers,dashattack,ダッシュ攻撃,ground,6,9,,39,,,,UFD,Popo only
 ice_climbers,fsmash,横スマ,smash,12,11,,46,,,,UFD,Popo only
 ice_climbers,usmash,上スマ,smash,11,12,,49,,,,UFD,Popo only
+ice_climbers,dsmash,下スマ,smash,13,9,,40,,,,UFD,Popo only
 ice_climbers,nair,空N,aerial,7,6,,,7,,,UFD,Popo only
 ice_climbers,fair,空前,aerial,12,19,,,10,,,UFD,Popo only
 ice_climbers,bair,空後,aerial,10,8,,,7,,,UFD,Popo only
@@ -165,6 +185,7 @@ dr_mario,db,下B,special,3.5,40,last,74,,,,UFD,ドクター トルネード（�
 pichu,ftilt,横強,ground,8,5,,24,,,,UFD,
 pichu,dashattack,ダッシュ攻撃,ground,8,6,,34,,,,UFD,hitbox: Early
 pichu,fsmash,横スマ,smash,8,31,last,53,,,,UFD,
+pichu,usmash,上スマ,smash,14,9,,40,,,,UFD,
 pichu,dsmash,下スマ,smash,8,23,last,50,,,,UFD,
 pichu,nair,空N,aerial,7,3,,,7,,,UFD,hitbox: Early
 pichu,uair,空上,aerial,4,4,,,11,,,UFD,
@@ -172,6 +193,7 @@ falco,utilt,上強,ground,4,12,last,29,,,,UFD,
 falco,dtilt,下強,ground,13,8,,29,,,,UFD,hitbox: Close
 falco,fsmash,横スマ,smash,16,17,,48,,,,UFD,hitbox: Early
 falco,usmash,上スマ,smash,13,13,last,49,,,,UFD,
+falco,dsmash,下スマ,smash,15,8,,46,,,,UFD,hitbox: Far
 falco,nair,空N,aerial,4,3,last,,9,,,UFD,
 falco,bair,空後,aerial,13,9,,,13,,,UFD,hitbox: Early
 falco,uair,空上,aerial,9,7,,,9,,,UFD,
@@ -179,6 +201,7 @@ falco,dair,空下,aerial,13,10,,,11,,,UFD,hitbox: Early
 marth,ftilt,横強,ground,12,8,,33,,,,UFD,hitbox: tipper
 marth,dtilt,下強,ground,10,7,,23,,,,UFD,hitbox: tipper
 marth,fsmash,横スマ,smash,18,10,,51,,,,UFD,hitbox: tipper
+marth,usmash,上スマ,smash,17,13,,58,,,,UFD,hitbox: Tipper
 marth,dsmash,下スマ,smash,12,6,front,55,,,,UFD,前→後ろの順。前の段（先端）で計算
 marth,fair,空前,aerial,11.5,6,,,10,,,UFD,hitbox: tipper
 marth,bair,空後,aerial,12.5,7,,,10,,,UFD,hitbox: tipper
@@ -196,22 +219,28 @@ young_link,ftilt,横強,ground,12,10,,33,,,,UFD,hitbox: Close
 young_link,utilt,上強,ground,8,9,,31,,,,UFD,
 young_link,dtilt,下強,ground,10,8,,25,,,,UFD,hitbox: Close
 young_link,dashattack,ダッシュ攻撃,ground,11,8,,34,,,,UFD,hitbox: Close
+young_link,fsmash,横スマ2段目,smash,12,11,,49,,,,UFD,2 段目まで出した場合。発生と全体は 2 段目の値
 young_link,usmash,上スマ,smash,8,41,last,69,,,,UFD,
 young_link,dsmash,下スマ,smash,13,9,front,49,,,,UFD,前→後ろの順。前の段で計算
 young_link,nair,空N,aerial,10,4,,,6,,,UFD,hitbox: Early
 ganondorf,ftilt,横強,ground,14,10,,39,,,,UFD,hitbox: Far
 ganondorf,dtilt,下強,ground,14,10,,35,,,,UFD,
 ganondorf,dashattack,ダッシュ攻撃,ground,15,10,,37,,,,UFD,hitbox: Early
+ganondorf,fsmash,横スマ,smash,24,29,,69,,,,UFD,
+ganondorf,usmash,上スマ,smash,24,20,,61,,,,UFD,hitbox: Far
+ganondorf,dsmash,下スマ,smash,5,15,front,59,,,,UFD,前→後ろの順。前の段で計算
 ganondorf,fair,空前,aerial,17,14,,,13,,,UFD,hitbox: Close
 ganondorf,dair,空下,aerial,19,16,,,16,,,UFD,hitbox: Legs
 mewtwo,ftilt,横強,ground,11,10,,35,,,,UFD,hitbox: Close
 mewtwo,dtilt,下強,ground,5,6,,23,,,,UFD,hitbox: Close
 mewtwo,fsmash,横スマ,smash,20,19,,52,,,,UFD,hitbox: Far / UFD の硬直差表示 -18 は UFD 自身の発生 19・全体 52・ガード硬直 13 と合わない。Kurogane Hammer も発生 19・FAF 53・ダメージ 20
+mewtwo,usmash,上スマ,smash,10,22,last,68,,,,UFD,
 mewtwo,dsmash,下スマ,smash,16,21,,40,,,,UFD,
 mewtwo,fair,空前,aerial,13,7,,,8,,,UFD,
 mewtwo,bair,空後,aerial,13,13,,,10,,,UFD,hitbox: Close
 mewtwo,uair,空上,aerial,12,10,,,8,,,UFD,hitbox: Close
 roy,fsmash,横スマ,smash,20,13,,53,,,,UFD,hitbox: Close
+roy,usmash,上スマ,smash,10,22,last,58,,,,UFD,
 roy,dsmash,下スマ,smash,15,6,front,62,,,,UFD,前→後ろの順。前の段（根元）で計算
 roy,fair,空前,aerial,11,10,,,8,,,UFD,hitbox: Close
 roy,bair,空後,aerial,12,8,,,10,,,UFD,hitbox: Close
@@ -222,6 +251,7 @@ chrom,utilt,上強,ground,10.4,6,,38,,,,UFD,
 chrom,dtilt,下強,ground,9,7,,21,,,,UFD,
 chrom,dashattack,ダッシュ攻撃,ground,12,13,,45,,,,UFD,
 chrom,fsmash,横スマ,smash,18,13,,53,,,,UFD,
+chrom,usmash,上スマ,smash,10,22,last,58,,,,UFD,
 chrom,dsmash,下スマ,smash,12.3,6,front,62,,,,UFD,前→後ろの順。前の段で計算
 chrom,fair,空前,aerial,9,10,,,8,,,UFD,
 chrom,bair,空後,aerial,10.9,8,,,10,,,UFD,
@@ -236,6 +266,7 @@ mr_game_and_watch,nair,空N,aerial,4,7,last,,7,,,UFD,
 meta_knight,dtilt,下強,ground,5,3,,18,,,,UFD,
 meta_knight,dashattack,ダッシュ攻撃,ground,7,7,,32,,,,UFD,hitbox: Early
 meta_knight,fsmash,横スマ,smash,16,24,,41,,,,UFD,
+meta_knight,usmash,上スマ,smash,5,17,last,49,,,,UFD,
 meta_knight,dsmash,下スマ,smash,10,4,front,37,,,,UFD,前→後ろの順。前の段で計算
 meta_knight,nair,空N,aerial,10,6,,,7,,,UFD,hitbox: Early
 meta_knight,uair,空上,aerial,4,6,,,9,,,UFD,
@@ -262,6 +293,8 @@ dark_pit,uair,空上,aerial,5,10,last,,14,,,UFD,
 dark_pit,dair,空下,aerial,10,10,,,12,,,UFD,
 zero_suit_samus,ftilt,横強,ground,8,6,,28,,,,UFD,hitbox: angled
 zero_suit_samus,dashattack,ダッシュ攻撃,ground,8,7,,51,,,,UFD,hitbox: Early
+zero_suit_samus,fsmash,横スマ,smash,11,26,last,64,,,,UFD,
+zero_suit_samus,usmash,上スマ,smash,3,28,last,48,,,,UFD,
 zero_suit_samus,dsmash,下スマ,smash,8,20,,41,,,,UFD,hitbox: Close
 zero_suit_samus,nair,空N,aerial,8,10,,,8,,,UFD,
 zero_suit_samus,bair,空後,aerial,12,8,,,10,,,UFD,hitbox: Far
@@ -278,6 +311,7 @@ snake,utilt,上強,ground,14.5,6,,37,,,,UFD,hitbox: Early
 snake,dtilt,下強,ground,12,6,,30,,,,UFD,
 snake,dashattack,ダッシュ攻撃,ground,11,5,,41,,,,UFD,hitbox: Early
 snake,fsmash,横スマ,smash,22,41,,73,,,,UFD,
+snake,usmash,上スマ,smash,4,11,,54,,,,UFD,発射の動作の当たり方。砲弾は含まない
 snake,dsmash,下スマ,smash,12,8,front,44,,,,UFD,前→後ろの順。前の段で計算
 snake,nair,空N,aerial,12,10,last,,16,,,UFD,
 snake,fair,空前,aerial,14,23,,,19,,,UFD,hitbox: Close
@@ -286,7 +320,9 @@ snake,uair,空上,aerial,14,10,,,15,,,UFD,hitbox: Far
 snake,dair,空下,aerial,10,3,last,,20,,,UFD,
 ike,ftilt,横強,ground,12.5,12,,41,,,,UFD,
 ike,dtilt,下強,ground,8,7,,28,,,,UFD,
+ike,fsmash,横スマ,smash,22,33,front,83,,,,UFD,31F は真上のみ。前は 33F から
 ike,usmash,上スマ,smash,17,25,,70,,,,UFD,hitbox: Early
+ike,dsmash,下スマ,smash,16,13,front,70,,,,UFD,前→後ろの順。前の段で計算
 ike,nair,空N,aerial,7.5,10,,,8,,,UFD,hitbox: Early
 ike,fair,空前,aerial,13,11,,,14,,,UFD,
 ike,bair,空後,aerial,14,7,,,11,,,UFD,
@@ -295,17 +331,21 @@ ike,dair,空下,aerial,15,16,,,14,,,UFD,
 pt_squirtle,ftilt,横強,ground,5,5,,17,,,,UFD,
 pt_squirtle,dtilt,下強,ground,9,8,,29,,,,UFD,
 pt_squirtle,fsmash,横スマ,smash,15,20,,49,,,,UFD,
+pt_squirtle,usmash,上スマ,smash,13,21,last,65,,,,UFD,hitbox: Early
+pt_squirtle,dsmash,下スマ,smash,13,18,front,40,,,,UFD,前→後ろの順。前の段で計算 / 全体は SmashWiki（40F）。UFD の 41F は自身の硬直差 -13 と合わない
 pt_squirtle,nair,空N,aerial,10,4,,,8,,,UFD,hitbox: Early
 pt_squirtle,fair,空前,aerial,7,5,,,6,,,UFD,hitbox: Early
 pt_squirtle,uair,空上,aerial,7,5,,,6,,,UFD,
 pt_ivysaur,dtilt,下強,ground,5.5,4,,31,,,,UFD,
 pt_ivysaur,fsmash,横スマ,smash,16,15,,59,,,,UFD,hitbox: Early
+pt_ivysaur,usmash,上スマ,smash,17,26,,59,,,,UFD,
 pt_ivysaur,dsmash,下スマ,smash,12,13,,45,,,,UFD,hitbox: farther
 pt_ivysaur,fair,空前,aerial,12,14,,,13,,,UFD,
 pt_ivysaur,uair,空上,aerial,15,12,,,11,,,UFD,
 pt_ivysaur,dair,空下,aerial,10,11,,,13,,,UFD,
 pt_charizard,ftilt,横強,ground,11,12,,37,,,,UFD,hitbox: Far
 pt_charizard,dtilt,下強,ground,10,9,,30,,,,UFD,
+pt_charizard,fsmash,横スマ,smash,19,22,,69,,,,UFD,hitbox: Close / UFD のガード硬直 11 はダメージ 19% と合わない
 pt_charizard,usmash,上スマ,smash,11,14,last,46,,,,UFD,
 pt_charizard,dsmash,下スマ,smash,16,14,,60,,,,UFD,
 pt_charizard,nair,空N,aerial,12,8,,,10,,,UFD,hitbox: Far
@@ -325,12 +365,14 @@ lucas,ftilt,横強,ground,11,7,,25,,,,UFD,hitbox: far
 lucas,dtilt,下強,ground,5,3,,15,,,,UFD,
 lucas,dashattack,ダッシュ攻撃,ground,13,13,,37,,,,UFD,hitbox: Far
 lucas,fsmash,横スマ,smash,14,14,,45,,,,UFD,hitbox: Close
+lucas,usmash,上スマ,smash,21,30,last,98,,,,UFD,hitbox: Main Hit
 lucas,dsmash,下スマ,smash,11,39,last,59,,,,UFD,
 lucas,fair,空前,aerial,12.5,9,,,7,,,UFD,hitbox: Far
 lucas,bair,空後,aerial,12,15,,,9,,,UFD,hitbox: medium
 lucas,uair,空上,aerial,11,7,,,7,,,UFD,
 sonic,dtilt,下強,ground,6,6,,27,,,,UFD,
 sonic,fsmash,横スマ,smash,14,18,,47,,,,UFD,
+sonic,usmash,上スマ,smash,3,29,last,61,,,,UFD,
 sonic,dsmash,下スマ,smash,12,12,,54,,,,UFD,
 sonic,nair,空N,aerial,12,6,,,10,,,UFD,hitbox: Early
 sonic,bair,空後,aerial,14,13,,,15,,,UFD,hitbox: Early
@@ -338,7 +380,9 @@ sonic,dair,空下,aerial,8,17,,,21,,,UFD,hitbox: Meteor
 king_dedede,utilt,上強,ground,10,7,,38,,,,UFD,hitbox: Close
 king_dedede,dtilt,下強,ground,10,6,,37,,,,UFD,hitbox: Early
 king_dedede,dashattack,ダッシュ攻撃,ground,16,26,,66,,,,UFD,hitbox: Early
+king_dedede,fsmash,横スマ,smash,25,43,front,77,,,,UFD,40F は真上のみ。前は 43F から; hitbox: Far
 king_dedede,usmash,上スマ,smash,16,17,,67,,,,UFD,
+king_dedede,dsmash,下スマ,smash,13,14,,52,,,,UFD,UFD の硬直差 -31 は自身の全体 52F と合わない（SmashWiki も 52F）
 king_dedede,nair,空N,aerial,12,7,,,9,,,UFD,hitbox: Early
 king_dedede,fair,空前,aerial,12,13,,,18,,,UFD,
 king_dedede,bair,空後,aerial,16,17,,,13,,,UFD,
@@ -346,6 +390,9 @@ king_dedede,dair,空下,aerial,15,22,,,18,,,UFD,hitbox: Meteor
 olimar,ftilt,横強,ground,11,15,,35,,,,UFD,
 olimar,dtilt,下強,ground,6,6,,29,,,,UFD,
 olimar,dashattack,ダッシュ攻撃,ground,4,11,last,37,,,,UFD,
+olimar,fsmash,横スマ,projectile,20.3,11,,42,,,12,UFD,赤ピクミン。飛び道具の倍率 / 全体は SmashWiki（Ver.3.1.0 で 39→42F）。UFD は 39F で硬直差は空欄
+olimar,usmash,上スマ,projectile,18.2,12,,39,,,11,UFD,赤ピクミン。飛び道具の倍率 / UFD の硬直差は空欄
+olimar,dsmash,下スマ,projectile,15.4,10,,38,,,10,UFD,赤ピクミン。飛び道具の倍率 / UFD の硬直差は空欄
 olimar,nair,空N,aerial,2,7,last,,13,,,UFD,
 olimar,fair,空前,aerial,11.9,7,,,9,,,UFD,UFD の硬直差は空欄。ガード硬直 5 は UFD と一致
 olimar,bair,空後,aerial,15.1,10,,,9,,,UFD,UFD の硬直差は空欄。ガード硬直 5 は UFD と一致
@@ -353,6 +400,7 @@ lucario,ftilt,横強,ground,6,15,last,32,,,,UFD,aura x1.0
 lucario,dtilt,下強,ground,5,7,,20,,,,UFD,aura x1.0
 lucario,dashattack,ダッシュ攻撃,ground,10,7,,41,,,,UFD,hitbox: far; aura x1.0
 lucario,fsmash,横スマ,smash,16,19,,54,,,,UFD,hitbox: Close; aura x1.0
+lucario,usmash,上スマ,smash,14,19,last,63,,,,UFD,aura 1.0; hitbox: second far
 lucario,dsmash,下スマ,smash,14,16,,51,,,,UFD,aura x1.0
 lucario,nair,空N,aerial,6,10,last,,5,,,UFD,aura x1.0
 lucario,fair,空前,aerial,6,7,,,9,,,UFD,aura x1.0
@@ -362,6 +410,7 @@ lucario,dair,空下,aerial,6,4,last,,12,,,UFD,aura x1.0
 rob,dtilt,下強,ground,5,3,,14,,,,UFD,
 rob,dashattack,ダッシュ攻撃,ground,7,7,,31,,,,UFD,
 rob,fsmash,横スマ,smash,15,16,,54,,,,UFD,hitbox: Close
+rob,usmash,上スマ,smash,14,14,last,48,,,,UFD,hitbox: Hit 2 Close
 rob,dsmash,下スマ,smash,5,16,last,45,,,,UFD,
 rob,nair,空N,aerial,9.5,14,,,7,,,UFD,hitbox: Final
 rob,fair,空前,aerial,7,6,,,9,,,UFD,
@@ -377,6 +426,7 @@ toon_link,bair,空後,aerial,8,6,,,8,,,UFD,
 toon_link,uair,空上,aerial,14,11,,,13,,,UFD,hitbox: Early
 wolf,dtilt,下強,ground,6,5,,27,,,,UFD,
 wolf,dashattack,ダッシュ攻撃,ground,11,11,,37,,,,UFD,hitbox: Early
+wolf,fsmash,横スマ,smash,15,20,,41,,,,UFD,
 wolf,usmash,上スマ,smash,12,20,last,47,,,,UFD,
 wolf,dsmash,下スマ,smash,16,14,front,43,,,,UFD,1 段目が前、2 段目が後ろ。前の段で計算
 wolf,nair,空N,aerial,12,7,,,9,,,UFD,hitbox: Early
@@ -385,11 +435,15 @@ wolf,uair,空上,aerial,12,7,,,10,,,UFD,
 wolf,dair,空下,aerial,15,16,,,19,,,UFD,hitbox: Far
 villager,ftilt,横強,ground,9,8,,33,,,,UFD,
 villager,dtilt,下強,ground,12,9,,37,,,,UFD,hitbox: Close
+villager,fsmash,横スマ,smash,15,25,,49,,,10,UFD,hitbox: Early。ボウリング玉は本体から離れた判定
+villager,usmash,上スマ,smash,4,33,last,53,,,9,UFD,花火は本体から離れた判定 / UFD の硬直差は -8
+villager,dsmash,下スマ,smash,6,9,front,49,,,,UFD,前→後ろの順。前の段で計算
 villager,nair,空N,aerial,9,3,,,8,,,UFD,hitbox: Early
 villager,uair,空上,aerial,13,6,,,12,,,UFD,hitbox: 3
 villager,dair,空下,aerial,13,11,,,12,,,UFD,hitbox: 3
 mega_man,utilt,上強,ground,17,6,,70,,,,UFD,hitbox: Early
 mega_man,dtilt,下強,ground,8,5,,46,,,,UFD,hitbox: Early
+mega_man,fsmash,横スマ,projectile,11.5,19,,54,,,13,UFD,ためなし
 mega_man,usmash,上スマ,smash,6,31,last,68,,,,UFD,
 mega_man,dsmash,下スマ,smash,17,17,,78,,,,UFD,
 mega_man,fair,空前,aerial,8.5,9,,,11,,,UFD,hitbox: Far
@@ -398,9 +452,14 @@ wii_fit_trainer,ftilt,横強,ground,11,6,,32,,,,UFD,
 wii_fit_trainer,utilt,上強,ground,10,5,,29,,,,UFD,
 wii_fit_trainer,dtilt,下強,ground,13.5,9,,38,,,,UFD,
 wii_fit_trainer,fsmash,横スマ,smash,15.5,16,,56,,,,UFD,
+wii_fit_trainer,usmash,上スマ,smash,18,11,,54,,,,UFD,hitbox: Arms
+wii_fit_trainer,dsmash,下スマ,smash,12,18,,46,,,,UFD,UFD の硬直差 -25 は自身の全体 46F と合わない（SmashWiki も 46F）
 wii_fit_trainer,bair,空後,aerial,13.5,5,,,12,,,UFD,hitbox: Far
 wii_fit_trainer,uair,空上,aerial,10,6,,,9,,,UFD,
 wii_fit_trainer,dair,空下,aerial,13,15,,,12,,,UFD,
+rosalina_and_luma,fsmash,横スマ,smash,12,16,,51,,,,UFD,ロゼッタ本人の判定 / UFD の硬直差 -36 は自身の全体 51F と合わない（SmashWiki も 51F）
+rosalina_and_luma,usmash,上スマ,smash,12,8,,47,,,,UFD,ロゼッタ本人の判定 / UFD の硬直差 -34 は自身の全体 47F と合わない（SmashWiki も 47F）
+rosalina_and_luma,dsmash,下スマ,smash,7,6,front,41,,,,UFD,ロゼッタ本人の判定。前→後ろの順。前の段で計算 / UFD の硬直差は -30
 rosalina_and_luma,nair,空N,aerial,10,9,,,8,,,UFD,hitbox: Early
 rosalina_and_luma,fair,空前,aerial,4,10,last,,16,,,UFD,
 rosalina_and_luma,bair,空後,aerial,11,9,,,10,,,UFD,
@@ -409,6 +468,7 @@ rosalina_and_luma,dair,空下,aerial,8,17,,,12,,,UFD,hitbox: Early / UFD の硬�
 little_mac,utilt,上強,ground,6.5,4,,29,,,,UFD,
 little_mac,dtilt,下強,ground,8,3,,25,,,,UFD,
 little_mac,dashattack,ダッシュ攻撃,ground,10,7,,33,,,,UFD,
+little_mac,fsmash,横スマ,smash,20,14,,43,,,,UFD,hitbox: Normal
 little_mac,usmash,上スマ,smash,21,10,,47,,,,UFD,hitbox: Early
 little_mac,dsmash,下スマ,smash,13,10,front,42,,,,UFD,前→後ろの順。前の段で計算
 little_mac,nair,空N,aerial,2,2,,,10,,,UFD,
@@ -418,6 +478,7 @@ little_mac,dair,空下,aerial,5,7,,,18,,,UFD,hitbox: Strong
 greninja,dtilt,下強,ground,4,5,,22,,,,UFD,
 greninja,dashattack,ダッシュ攻撃,ground,8,7,,28,,,,UFD,
 greninja,fsmash,横スマ,smash,14,13,,49,,,,UFD,
+greninja,usmash,上スマ,smash,14,18,last,51,,,,UFD,
 greninja,dsmash,下スマ,smash,13,11,,49,,,,UFD,hitbox: Far
 greninja,fair,空前,aerial,14,16,,,11,,,UFD,
 mii_brawler,ftilt,横強,ground,8,6,,27,,,,UFD,hitbox: neutral
@@ -439,6 +500,7 @@ mii_swordfighter,uair,空上,aerial,16,11,,,10,,,UFD,hitbox: Early
 mii_gunner,ftilt,横強,ground,13,7,,33,,,,UFD,hitbox: Early
 mii_gunner,utilt,上強,ground,10,5,,37,,,,UFD,hitbox: Early Far
 mii_gunner,dtilt,下強,ground,14,8,,40,,,,UFD,
+mii_gunner,fsmash,横スマ,smash,7.5,40,last,77,,,,UFD,
 mii_gunner,usmash,上スマ,smash,7,27,last,55,,,,UFD,
 mii_gunner,dsmash,下スマ,smash,11.5,9,front,52,,,,UFD,前→後ろの順。前の段で計算
 mii_gunner,nair,空N,aerial,10,8,,,11,,,UFD,
@@ -466,6 +528,7 @@ robin,dtilt,下強,ground,6,7,,21,,,,UFD,
 robin,dashattack,ダッシュ攻撃,ground,10,8,,41,,,,UFD,hitbox: Early
 robin,fsmash,横スマ,smash,16,16,,57,,,,UFD,hitbox: Early
 robin,usmash,上スマ,smash,10,12,,52,,,,UFD,hitbox: Close; 密着の地上の相手には左右の当たり方（Close）
+robin,dsmash,下スマ,smash,12,20,last,56,,,,UFD,サンダーソード。剣（16F）→火花（20F）の順。火花で計算
 robin,fair,空前,aerial,12.5,12,,,11,,,UFD,hitbox: Levin
 robin,bair,空後,aerial,15,9,,,11,,,UFD,hitbox: Early
 robin,uair,空上,aerial,13,10,,,11,,,UFD,hitbox: Early
@@ -474,6 +537,7 @@ shulk,utilt,上強,ground,10,11,,39,,,,UFD,hitbox: Blade
 shulk,dtilt,下強,ground,9.5,10,,31,,,,UFD,hitbox: Blade
 shulk,dashattack,ダッシュ攻撃,ground,12.5,12,,40,,,,UFD,hitbox: Blade
 shulk,fsmash,横スマ,smash,13,23,last,67,,,,UFD,密着では 2 段目も刃（Blade）が当たる
+shulk,usmash,上スマ,smash,13.5,30,last,67,,,,UFD,
 shulk,dsmash,下スマ,smash,6,41,last,82,,,,UFD,密着では刃（Blade）が当たる
 shulk,nair,空N,aerial,8.5,13,,,6,,,UFD,hitbox: Blade
 shulk,fair,空前,aerial,8,14,,,10,,,UFD,hitbox: Blade
@@ -483,6 +547,7 @@ bowser_jr,dtilt,下強,ground,6,23,last,40,,,,UFD,
 bowser_jr,dashattack,ダッシュ攻撃,ground,4,25,last,47,,,,UFD,
 bowser_jr,fsmash,横スマ,smash,11,35,last,55,,,,UFD,
 bowser_jr,usmash,上スマ,smash,6,22,last,53,,,,UFD,
+bowser_jr,dsmash,下スマ,smash,18,12,,56,,,,UFD,全体は SmashWiki（56F）。UFD の 59F は自身の硬直差 -32 と合わない
 bowser_jr,nair,空N,aerial,8,7,,,9,,,UFD,hitbox: far early
 bowser_jr,bair,空後,aerial,14,12,,,14,,,UFD,hitbox: Early Far
 bowser_jr,uair,空上,aerial,10,6,,,9,,,UFD,hitbox: Early
@@ -490,6 +555,7 @@ duck_hunt,ftilt,横強,ground,8,8,,31,,,,UFD,
 duck_hunt,dtilt,下強,ground,8,6,,27,,,,UFD,
 duck_hunt,dashattack,ダッシュ攻撃,ground,10,10,,43,,,,UFD,hitbox: Early
 duck_hunt,fsmash,横スマ,smash,9,29,last,66,,,,UFD,
+duck_hunt,usmash,上スマ,smash,10,28,last,57,,,,UFD,
 duck_hunt,dsmash,下スマ,smash,6,28,last,57,,,,UFD,
 duck_hunt,fair,空前,aerial,10,7,,,9,,,UFD,hitbox: Far
 duck_hunt,bair,空後,aerial,12.5,7,,,14,,,UFD,hitbox: Far
@@ -510,6 +576,7 @@ ken,dair,空下,aerial,12,8,,,15,,,UFD,
 cloud,ftilt,横強,ground,11,9,,35,,,,UFD,
 cloud,dtilt,下強,ground,7,7,,40,,,,UFD,
 cloud,dashattack,ダッシュ攻撃,ground,11,9,,45,,,,UFD,hitbox: Early
+cloud,fsmash,横スマ,smash,13,28,last,66,,,,UFD,hitbox: Final Close
 cloud,usmash,上スマ,smash,13,12,,45,,,,UFD,
 cloud,dsmash,下スマ,smash,3,8,front,49,,,,UFD,2 段目は後ろへの突き。前の段で計算
 cloud,nair,空N,aerial,8,5,,,9,,,UFD,
@@ -519,6 +586,7 @@ cloud,uair,空上,aerial,11,8,,,9,,,UFD,hitbox: Early
 cloud,dair,空下,aerial,13,11,,,16,,,UFD,hitbox: Early
 corrin,ftilt,横強,ground,10.5,8,,34,,,,UFD,
 corrin,dtilt,下強,ground,7.5,5,,30,,,,UFD,
+corrin,fsmash,横スマ,smash,16.7,17,,56,,1.6,,UFD,hitbox: Tipper。ガード硬直の倍率は SmashWiki（1.6）。UFD のガード硬直 17・硬直差 -22 と一致
 corrin,usmash,上スマ,smash,10,13,,51,,,,UFD,hitbox: Close; 密着の地上の相手には側面の当たり方（Close）
 corrin,dsmash,下スマ,smash,11,13,front,48,,,,UFD,hitbox: Sword; 前は剣（11%）。槍の先端は後ろ
 corrin,nair,空N,aerial,7,6,,,10,,,UFD,hitbox: Early
@@ -529,10 +597,12 @@ bayonetta,dtilt,下強,ground,5,7,,28,,,,UFD,hitbox: Close
 bayonetta,dashattack,ダッシュ攻撃,ground,10,15,,42,,,,UFD,hitbox: Early
 bayonetta,fsmash,横スマ,smash,16,17,,66,,,,UFD,hitbox: Far
 bayonetta,usmash,上スマ,smash,17,18,,64,,,,UFD,hitbox: Early
+bayonetta,dsmash,下スマ,smash,16,22,last,65,,,,UFD,hitbox: Early
 bayonetta,bair,空後,aerial,13,11,,,10,,,UFD,hitbox: Far
 inkling,ftilt,横強,ground,9,8,,34,,,,UFD,
 inkling,utilt,上強,ground,6,7,,29,,,,UFD,
 inkling,fsmash,横スマ,smash,16,16,,51,,,,UFD,hitbox: Far
+inkling,usmash,上スマ,smash,15,18,last,57,,,,UFD,インクあり; hitbox: Close
 inkling,dsmash,下スマ,smash,12.5,11,front,49,,,,UFD,前→後ろの順。前の段で計算
 inkling,nair,空N,aerial,7,6,,,5,,,UFD,
 inkling,bair,空後,aerial,10,7,,,6,,,UFD,hitbox: Far
@@ -548,18 +618,21 @@ ridley,dair,空下,aerial,14,11,,,32,,,UFD,hitbox: Early Meteor
 simon,ftilt,横強,ground,12,12,,30,,,,UFD,hitbox: Ball
 simon,dashattack,ダッシュ攻撃,ground,3.5,24,last,54,,,,UFD,
 simon,fsmash,横スマ,smash,18,24,,62,,,,UFD,
+simon,usmash,上スマ,smash,16,16,,53,,,,UFD,hitbox: Ball
 simon,dsmash,下スマ,smash,16,14,front,55,,,,UFD,前→後ろの順。前の段で計算
 simon,nair,空N,aerial,4,8,last,,14,,,UFD,
 simon,dair,空下,aerial,12,13,,,26,,,UFD,hitbox: Early
 richter,ftilt,横強,ground,12,12,,30,,,,UFD,hitbox: Ball
 richter,dashattack,ダッシュ攻撃,ground,3.5,24,last,54,,,,UFD,
 richter,fsmash,横スマ,smash,18,24,,62,,,,UFD,
+richter,usmash,上スマ,smash,16,16,,53,,,,UFD,hitbox: Ball
 richter,dsmash,下スマ,smash,16,14,front,55,,,,UFD,前→後ろの順。前の段で計算
 richter,nair,空N,aerial,4,8,last,,14,,,UFD,
 richter,dair,空下,aerial,12,13,,,26,,,UFD,hitbox: Early
 king_k_rool,ftilt,横強,ground,13,12,,42,,,,UFD,hitbox: Far
 king_k_rool,dtilt,下強,ground,13,13,,42,,,,UFD,hitbox: Frame 13
 king_k_rool,fsmash,横スマ,smash,19,19,,61,,,,UFD,hitbox: neutral far
+king_k_rool,usmash,上スマ,smash,10,22,last,71,,,,UFD,ダメージは SmashWiki（10%）。UFD の 8% は自身のガード硬直 7・硬直差 -42 と合わない
 king_k_rool,dsmash,下スマ,smash,18,22,,63,,,,UFD,hitbox: Body
 king_k_rool,nair,空N,aerial,12,7,,,9,,,UFD,hitbox: Early
 king_k_rool,bair,空後,aerial,19,18,,,14,,,UFD,hitbox: Far
@@ -568,6 +641,7 @@ king_k_rool,dair,空下,aerial,12,14,,,14,,,UFD,hitbox: Early
 isabelle,ftilt,横強,ground,9,8,,36,,,,UFD,
 isabelle,dtilt,下強,ground,13,9,,31,,,,UFD,
 isabelle,fsmash,横スマ,smash,17,14,,45,,,,UFD,
+isabelle,usmash,上スマ,smash,12,14,last,45,,,11,UFD,hitbox: Clean。標識は本体から離れた判定
 isabelle,dsmash,下スマ,smash,10,8,front,43,,,,UFD,前→後ろの順。前の段で計算
 isabelle,nair,空N,aerial,6,5,last,,6,,,UFD,
 isabelle,uair,空上,aerial,10,6,,,9,,,UFD,
@@ -584,12 +658,15 @@ piranha_plant,utilt,上強,ground,9,6,,26,,,,UFD,hitbox: Head
 piranha_plant,dtilt,下強,ground,7,9,,26,,,,UFD,hitbox: Far
 piranha_plant,fsmash,横スマ,smash,19,16,,51,,,,UFD,hitbox: Far
 piranha_plant,usmash,上スマ,smash,12,16,last,51,,,,UFD,
+piranha_plant,dsmash,下スマ,smash,12,10,front,43,,,,UFD,前→後ろの順。前の段で計算
 piranha_plant,fair,空前,aerial,9,7,,,13,,,UFD,hitbox: Close
 piranha_plant,bair,空後,aerial,14.5,14,,,16,,,UFD,
 piranha_plant,uair,空上,aerial,10,7,,,10,,,UFD,
 piranha_plant,dair,空下,aerial,11,9,,,18,,,UFD,hitbox: Early
 joker,ftilt,横強,ground,5,13,last,34,,,,UFD,without Arsene
 joker,fsmash,横スマ,smash,14,16,,47,,,,UFD,without Arsene
+joker,usmash,上スマ,smash,12,10,,51,,,,UFD,without Arsene
+joker,dsmash,下スマ,smash,12,12,front,45,,,,UFD,without Arsene。前→後ろの順。前の段で計算 / 全体は SmashWiki（45F）。UFD の 51F は自身の硬直差 -24/-20 と合わない
 joker,nair,空N,aerial,7,12,,,8,,,UFD,hitbox: front; without Arsene
 joker,fair,空前,aerial,5,7,last,,12,,,UFD,without Arsene
 joker,bair,空後,aerial,9,7,,,9,,,UFD,without Arsene
@@ -598,6 +675,8 @@ joker,dair,空下,aerial,8,13,,,11,,,UFD,hitbox: Knife; without Arsene
 hero,dtilt,下強,ground,7,6,,32,,,,UFD,
 hero,dashattack,ダッシュ攻撃,ground,15,21,,51,,,,UFD,hitbox: Far
 hero,fsmash,横スマ,smash,18,17,,65,,,,UFD,hitbox: Normal
+hero,usmash,上スマ,smash,16,13,,53,,,,UFD,hitbox: Normal
+hero,dsmash,下スマ,smash,13,9,front,55,,,,UFD,hitbox: Normal。前→後ろの順。前の段で計算
 hero,nair,空N,aerial,9,8,,,10,,,UFD,
 hero,bair,空後,aerial,12,18,,,14,,,UFD,hitbox: Early
 hero,uair,空上,aerial,7,6,,,8,,,UFD,
@@ -606,6 +685,7 @@ banjo_and_kazooie,ftilt,横強,ground,9,7,,28,,,,UFD,hitbox: Far
 banjo_and_kazooie,dtilt,下強,ground,6,12,,37,,,,UFD,hitbox: Far
 banjo_and_kazooie,dashattack,ダッシュ攻撃,ground,12,9,,36,,,,UFD,hitbox: Early
 banjo_and_kazooie,fsmash,横スマ,smash,16,19,,52,,,,UFD,
+banjo_and_kazooie,usmash,上スマ,smash,3.6,26,last,65,,,,UFD,
 banjo_and_kazooie,dsmash,下スマ,smash,15,13,,46,,,,UFD,
 banjo_and_kazooie,fair,空前,aerial,15,15,,,11,,,UFD,hitbox: Early
 banjo_and_kazooie,dair,空下,aerial,10,15,,,27,,,UFD,hitbox: Falling
@@ -614,35 +694,44 @@ terry,dtilt,下強,ground,3,6,,16,,,,UFD,
 terry,dashattack,ダッシュ攻撃,ground,13,10,,40,,,,UFD,hitbox: Early
 terry,fsmash,横スマ,smash,18,18,,50,,,,UFD,
 terry,usmash,上スマ,smash,16,10,,41,,,,UFD,hitbox: Early
+terry,dsmash,下スマ,smash,12,8,,40,,,,UFD,
 terry,nair,空N,aerial,7,4,,,7,,,UFD,hitbox: Early
 terry,dair,空下,aerial,17,12,,,16,,,UFD,hitbox: Far
 byleth,utilt,上強,ground,10,9,,34,,,,UFD,
 byleth,dtilt,下強,ground,8,13,,35,,,,UFD,
 byleth,dashattack,ダッシュ攻撃,ground,13,9,,44,,,,UFD,hitbox: Sweet
+byleth,fsmash,横スマ,smash,18,23,,63,,,,UFD,hitbox: Normal Sweet
+byleth,usmash,上スマ,smash,10,28,last,57,,,,UFD,全体は SmashWiki（57F）。UFD の 56F は自身の硬直差 -22 と合わない
 byleth,dsmash,下スマ,smash,23,19,front,74,,,,UFD,前→後ろの順。前の段で計算
 byleth,nair,空N,aerial,3,6,last,,13,,,UFD,
 byleth,uair,空上,aerial,5.5,10,last,,14,,,UFD,
 byleth,dair,空下,aerial,19,22,,,28,,,UFD,
 minmin,utilt,上強,ground,7,5,,41,,,,UFD,hitbox: Clean Right Leg
 minmin,dtilt,下強,ground,7,10,,34,,,,UFD,hitbox: Early
+minmin,fsmash,横スマ,smash,10,16,,55,,,,UFD,ラムラム（ガードされると全体 55F）
 minmin,usmash,上スマ,smash,16,8,,53,,,,UFD,hitbox: Early
 minmin,dsmash,下スマ,smash,15,6,,48,,,,UFD,hitbox: Left Leg
 minmin,uair,空上,aerial,6.5,7,,,8,,,UFD,
 steve,utilt,上強,ground,7.8,6,,16,,,,UFD,iron tools
 steve,dashattack,ダッシュ攻撃,ground,12.48,8,,31,,,,UFD,hitbox: Early; iron tools
 steve,fsmash,横スマ,smash,18,13,,43,,,,UFD,iron tools
+steve,usmash,上スマ,projectile,14,49,last,76,,,10,UFD,マグマブロックは本体から離れた判定。飛び道具の倍率 / UFD の硬直差は -11
+steve,dsmash,下スマ,projectile,14,12,front,51,,,10,UFD,溶岩は飛び道具（反射・吸収できる）。前→後ろの順。前の段で計算 / UFD の硬直差 -34 はシールドのヒットストップ 10F を含まない値
 steve,fair,空前,aerial,12.6,8,,,12,,,UFD,hitbox: Early; iron tools
 steve,bair,空後,aerial,13.8,12,,,12,,,UFD,hitbox: Early; iron tools
 sephiroth,ftilt,横強,ground,12,14,,37,,,,UFD,hitbox: middle
 sephiroth,dtilt,下強,ground,8,9,,42,,,,UFD,hitbox: early
 sephiroth,dashattack,ダッシュ攻撃,ground,13,14,,46,,,,UFD,
 sephiroth,fsmash,横スマ,smash,20,24,,67,,,,UFD,hitbox: middle
+sephiroth,usmash,上スマ,smash,15.5,23,,63,,,,UFD,hitbox: early close
+sephiroth,dsmash,下スマ,smash,16.5,21,,53,,,,UFD,hitbox: Close（地面に当てた場合）
 sephiroth,nair,空N,aerial,8.5,9,,,9,,,UFD,
 sephiroth,fair,空前,aerial,8,13,,,14,,,UFD,hitbox: early close
 sephiroth,bair,空後,aerial,14.5,15,,,16,,,UFD,hitbox: middle
 sephiroth,uair,空上,aerial,11,16,,,21,,,UFD,hitbox: middle
 pyra,dtilt,下強,ground,8,9,,26,,,,UFD,hitbox: Far
 pyra,fsmash,横スマ,smash,20,20,,67,,,,UFD,
+pyra,usmash,上スマ,smash,13.5,17,last,66,,,,UFD,hitbox: early hit 2
 pyra,dsmash,下スマ,smash,10,18,last,47,,,,UFD,
 pyra,nair,空N,aerial,10,11,,,15,,,UFD,hitbox: Early
 pyra,fair,空前,aerial,12,11,,,14,,,UFD,
@@ -655,13 +744,17 @@ mythra,dsmash,下スマ,smash,7.5,14,last,44,,,,UFD,
 mythra,fair,空前,aerial,7,8,,,10,,,UFD,
 mythra,uair,空上,aerial,6,9,,,8,,,UFD,
 kazuya,dashattack,ダッシュ攻撃,ground,14,15,,47,,,,UFD,hitbox: Close
+kazuya,fsmash,横スマ,smash,26,25,,66,,1.75,,UFD,hitbox: Far。ガード硬直の倍率は SmashWiki（1.75）。全体も SmashWiki（66F）。UFD のガード硬直 28・硬直差 -13 と一致
 kazuya,usmash,上スマ,smash,19,12,,47,,,,UFD,hitbox: Early
+kazuya,dsmash,下スマ,smash,17,17,,46,,1.2,,UFD,hitbox: Clean Hand。ガード硬直の倍率は SmashWiki（1.2）。UFD のガード硬直 13・硬直差 -16 と一致
 kazuya,nair,空N,aerial,11,8,,,7,,,UFD,hitbox: Clean Spike
 kazuya,fair,空前,aerial,13,8,,,10,,,UFD,hitbox: Early
 kazuya,bair,空後,aerial,16,11,,,10,,,UFD,hitbox: Clean Sweet
 kazuya,uair,空上,aerial,12,4,,,8,,,UFD,
 sora,dtilt,下強,ground,5.2,9,,31,,,,UFD,
+sora,fsmash,横スマ,smash,15.4,16,,52,,2,,UFD,hitbox: Early。ガード硬直の倍率は SmashWiki（2）。UFD のガード硬直 19 と一致
 sora,usmash,上スマ,smash,14.6,16,last,52,,,,UFD,
+sora,dsmash,下スマ,smash,15.2,20,,55,,,,UFD,hitbox: Close
 sora,nair,空N,aerial,3.8,8,,,9,,,UFD,
 sora,fair,空前,aerial,4.8,10,,,12,,,UFD,
 sora,bair,空後,aerial,13.2,13,,,11,,,UFD,

@@ -22,7 +22,7 @@ export interface Move {
   damage: number;
   startup: number; // grounded moves: the frame of the hit the question assumes (see hit)
   hit: HitPoint; // "": first active frame; last: last hit of a multi-hit move; front: first hit in front (earlier ones are behind)
-  shieldLag: number; // projectiles: the shield's hitlag, which the shooter does not share (0 otherwise)
+  shieldLag: number; // projectiles and smashes that hit with a separate object: the shield's hitlag, which the attacker does not share (0 otherwise)
   total: number | null; // ground moves
   landingLag: number | null; // aerials
   mult: number; // shieldstun multiplier of the move itself (1 unless noted)
@@ -43,6 +43,22 @@ export const FIGHTER_CONDITION: Readonly<Record<string, string>> = {
   lucario: "波導の補正 1.0 倍",
   joker: "アルセーヌなし",
   steve: "道具の素材は鉄",
+  rosalina_and_luma: "チコの攻撃は含まない",
+};
+
+// Conditions of single moves, keyed "fighter:move" (data/ssbu/README.md「前提」)
+export const MOVE_CONDITION: Readonly<Record<string, string>> = {
+  "olimar:fsmash": "赤ピクミン",
+  "olimar:usmash": "赤ピクミン",
+  "olimar:dsmash": "赤ピクミン",
+  "minmin:fsmash": "アームはラムラム",
+  "snake:usmash": "砲弾は含まない",
+  "robin:fsmash": "サンダーソード",
+  "robin:dsmash": "サンダーソード",
+  "hero:fsmash": "会心の一撃なし",
+  "hero:usmash": "会心の一撃なし",
+  "hero:dsmash": "会心の一撃なし",
+  "inkling:usmash": "インクあり",
 };
 
 const TYPE_MULT: Record<MoveKind, number> = { ground: 1, smash: 0.725, aerial: 0.33, special: 1, projectile: 0.29 };
@@ -65,7 +81,7 @@ type AdvantageInput = Pick<Move, "damage" | "kind" | "startup" | "total" | "land
 export function advantage(move: AdvantageInput): number {
   const ss = shieldstun(move.damage, move.kind, move.mult);
   if (move.kind === "aerial") return ss - (move.landingLag ?? NaN);
-  // a projectile does not freeze its shooter, so the defender also loses the shield's hitlag
+  // a projectile or a separate object does not freeze the attacker, so the defender also loses the shield's hitlag
   return ss + (move.shieldLag ?? 0) - ((move.total ?? NaN) - move.startup);
 }
 

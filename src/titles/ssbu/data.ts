@@ -74,8 +74,8 @@ export function parseData(texts: SsbuTexts): SsbuData {
       landingLag: optNum("moves.csv", r, "landing_lag"),
       mult: optNum("moves.csv", r, "shieldstun_mult") ?? 1,
     };
-    if ((kind === "projectile") !== (move.shieldLag > 0)) {
-      throw new Error(`${where("moves.csv", r)}: shield_lag is for projectiles, and required for them`);
+    if (kind === "projectile" ? move.shieldLag <= 0 : move.shieldLag !== 0 && kind !== "smash") {
+      throw new Error(`${where("moves.csv", r)}: shield_lag is required for projectiles, allowed for smashes, and not for other kinds`);
     }
     if (kind === "aerial" ? move.landingLag === null : move.total === null) {
       throw new Error(`${where("moves.csv", r)}: ${kind === "aerial" ? "landing_lag" : "total"} is required`);

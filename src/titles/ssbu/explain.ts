@@ -4,7 +4,7 @@ import { signed } from "../../core/format.ts";
 import type { Verdict } from "../../punish/judge.ts";
 import type { SsbuData } from "./data.ts";
 import type { SsbuQuestion } from "./question.ts";
-import { advantage, FIGHTER_CONDITION, GRAB_PENALTY, grabEscape, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
+import { advantage, FIGHTER_CONDITION, GRAB_PENALTY, grabEscape, MOVE_CONDITION, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
 
 const ONE_ON_ONE = 1.2; // damage multiplier of 1-on-1 matches, shown for reference only
 
@@ -71,9 +71,9 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
   const scale = Math.max(24, 5 * Math.ceil((widest + 1) / 5) + 4);
 
   const ss = shieldstun(move.damage, move.kind, move.mult);
-  const condition = FIGHTER_CONDITION[attacker.id];
+  const conditions = [FIGHTER_CONDITION[attacker.id], MOVE_CONDITION[`${attacker.id}:${move.id}`]].filter((c) => c !== undefined);
   const damageLabel = `${move.hit === "last" ? "最後の段の" : move.hit === "front" ? "前に当たる段の" : ""}ダメージ ${pct(move.damage)}%`;
-  const damageNotes = [...(condition ? [condition] : []), `1on1 のダメージは ${pct(move.damage * ONE_ON_ONE)}%`];
+  const damageNotes = [...conditions, `1on1 のダメージは ${pct(move.damage * ONE_ON_ONE)}%`];
   if (move.kind === "projectile") damageNotes.push("飛び道具は × 0.29");
   if (move.kind === "smash") damageNotes.push("スマッシュ攻撃は × 0.725");
   if (move.kind === "aerial") damageNotes.push("空中攻撃は × 0.33");
@@ -126,7 +126,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
       move.kind === "aerial"
         ? "空中攻撃は着地隙で比べる"
         : move.shieldLag
-          ? "飛び道具で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい"
+          ? `${move.kind === "projectile" ? "飛び道具" : "本体から離れた判定"}で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい`
           : null,
     grabLimits,
   };

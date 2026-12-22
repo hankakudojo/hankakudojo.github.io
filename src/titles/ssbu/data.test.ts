@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { puzzleNumber } from "../../core/day.ts";
 import { ssbu } from "./config.ts";
 import { data } from "./fixture.ts";
+import { advantage, FIGHTER_CONDITION, MOVE_CONDITION } from "./rules.ts";
 
 test("every CSV parses with valid values", () => {
   assert.equal(data.fighters.size, 89);
@@ -22,6 +23,37 @@ test("moves and counterattacks belong to known fighters, without duplicates", ()
     assert.ok(data.fighters.has(id), `oos.csv: unknown fighter ${id}`);
     assert.equal(new Set(opts.map((o) => o.id)).size, opts.length, `oos.csv: duplicate option for ${id}`);
   }
+});
+
+test("every fighter has all three smash attacks", () => {
+  for (const id of data.fighters.keys()) {
+    for (const smash of ["fsmash", "usmash", "dsmash"]) {
+      assert.ok(data.moves.some((m) => m.fighter === id && m.id === smash), `moves.csv: ${id} has no ${smash}`);
+    }
+  }
+});
+
+test("on-shield advantage of smashes with a factor, a separate object or a projectile (UFD)", () => {
+  const adv = (fighter: string, id: string) => {
+    const m = data.moves.find((x) => x.fighter === fighter && x.id === id);
+    assert.ok(m, `${fighter} ${id}`);
+    return advantage(m);
+  };
+  assert.equal(adv("corrin", "fsmash"), -22); // x1.6
+  assert.equal(adv("kazuya", "dsmash"), -16); // x1.2
+  assert.equal(adv("villager", "fsmash"), -4); // the bowling ball
+  assert.equal(adv("isabelle", "usmash"), -12); // the stop sign
+  assert.equal(adv("mega_man", "fsmash"), -18); // a projectile
+});
+
+test("the stated conditions belong to known fighters and moves", () => {
+  for (const id of Object.keys(FIGHTER_CONDITION)) assert.ok(data.fighters.has(id), id);
+  for (const key of Object.keys(MOVE_CONDITION)) assert.ok(data.moves.some((m) => `${m.fighter}:${m.id}` === key), key);
+});
+
+test("the published days never change", () => {
+  const rows = data.schedule.slice(0, 2).map((p) => [p.opponent, ...p.moves].join(" "));
+  assert.deepEqual(rows, ["pt_squirtle ftilt dtilt fsmash nair fair", "roy fsmash dsmash fair bair dair"]);
 });
 
 test("the schedule is numbered 1, 2, 3 ... and uses existing moves", () => {
