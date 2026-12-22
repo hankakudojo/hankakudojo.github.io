@@ -30,7 +30,7 @@ test("search accepts hiragana, width and separators", () => {
 test("the share text of README「成績と比べ合い」", () => {
   const input = {
     title: "反確道場",
-    game: "エキスパート",
+    game: "デイリーエキスパート",
     opponent: "マリオ",
     defender: "ルイージ",
     marks: [true, false, true, true, true],
@@ -42,7 +42,7 @@ test("the share text of README「成績と比べ合い」", () => {
   const text = shareText(input);
   assert.equal(
     text,
-    "反確道場｜エキスパート\nマリオ対面（ルイージ使用）\n\n🟩 🟥 🟩 🟩 🟩\n🎯 4/5 正解 ⏱ 1:52 🔥 4日連続\n\n#反確道場 #スマブラSP\nhttps://hankakudojo.github.io/ssbu/12/",
+    "反確道場｜デイリーエキスパート\nマリオ対面（ルイージ使用）\n\n🟩 🟥 🟩 🟩 🟩\n🎯 4/5 正解 ⏱ 1:52 🔥 4日連続\n\n#反確道場 #スマブラSP\nhttps://hankakudojo.github.io/ssbu/12/",
   );
   assert.ok(shareText({ ...input, marks: [true, true], streak: 1 }).includes("\n🏆 2/2 全問正解！ ⏱ 1:52\n\n"));
   const { opponent, timeMs, streak, ...rest } = input; // the other modes: no time and no streak
