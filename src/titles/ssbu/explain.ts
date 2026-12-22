@@ -135,7 +135,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
           ? `${move.kind === "projectile" ? "飛び道具" : "本体から離れた判定"}で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい`
           : null,
     footstoolNote: footstool ? `${footstool.name}は、踏むまでの F で比べる。着地隙を踏まれた相手は 27〜28F 動けず、続く技まで確定` : null,
-    swingNote: swing ? `${defender.name}の${swing.name}は、出始めが相手の頭上を通るため、攻撃発生（${swing.first}F）から ${swing.startup - swing.first}F 持続し、判定が下りてきたところで比べる` : null,
+    swingNote: swing ? `${defender.name}の${swing.name}は、出始めが相手の頭上を通るため、攻撃発生（${swing.first}F）から持続 ${swing.startup - swing.first}F 目の、判定が下りてきたところで比べる` : null,
     grabLimits,
   };
 }

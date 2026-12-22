@@ -170,7 +170,7 @@ export function candidates(move: Move, attacker: Fighter, defender: Fighter, opt
   return options.map((o) => ({
     id: o.id,
     name: o.name,
-    ...(o.hit === "down" && { note: `攻撃発生から${o.startup - o.first}F持続で判定` }),
+    ...(o.hit === "down" && { note: `攻撃発生から持続${o.startup - o.first}F目でヒット` }),
     priority: priority(o),
     frames: oosFrames(o, defender.jumpsquat),
     limit: punishLimit(o, disadvantage, attacker),

@@ -303,7 +303,7 @@ h1, h2, h3, p { margin: 0; }
 .rule .adv small { font-size: 24px; }
 .rule p { font-size: 14px; line-height: 1.5; }
 .rule h2 { font-size: 16px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
-.chart { --label: 84px; --value: 56px; }
+.chart { --label: 100px; --value: 56px; }
 .chart .line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--ink); }
 .axis { position: relative; height: 36px; margin: 0 var(--value) 0 var(--label); font-size: 12px; line-height: 1.2; color: var(--sub); }
 .axis > div { position: absolute; inset: 0; }
