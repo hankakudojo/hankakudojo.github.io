@@ -1,18 +1,20 @@
-// One play of 今日のお題, one 特訓 set or one ランダム5問クイズ. Saved after every step, so a closed tab resumes where it was.
+// One play of 今日のお題, one 特訓 set, one ランダム5問クイズ or one ○×クイズ. Saved after every step, so a closed tab resumes where it was.
 // The time counts while a question is on screen, closed tab included, and stops during explanations.
 // The options shown are fixed at the start, so a data fix published mid-game does not swap them.
 
-export type Mode = "daily" | "training" | "random";
+// The quizzes with an opponent per question, which leave no record
+export type Quiz = "random" | "ox";
+export type Mode = "daily" | "training" | Quiz;
 
 export interface GameState {
   mode: Mode;
   number: number; // puzzle number of 今日のお題; 0 for the others
-  opponent: string; // empty in ランダム5問クイズ
-  opponents?: string[]; // ランダム5問クイズ: the opponent of each question
+  opponent: string; // empty in the quizzes
+  opponents?: string[]; // the quizzes: the opponent of each question
   defender: string;
   moves: string[]; // move ids, in play order
-  options: string[][]; // option ids shown, per question
-  picks: (string[] | null)[]; // [] means 確定なし
+  options: string[][]; // option ids shown, per question; the one asked about in ○×クイズ
+  picks: (string[] | null)[]; // [] means 確定なし, or × in ○×クイズ
   marks: (boolean | null)[];
   index: number;
   phase: "question" | "explain" | "done";
@@ -74,7 +76,7 @@ export function isGameState(v: unknown): v is GameState {
   const n = g.moves?.length ?? -1;
   const strings = (a: unknown): boolean => Array.isArray(a) && a.every((x) => typeof x === "string");
   return (
-    (g.mode === "random" ? strings(g.opponents) && g.opponents?.length === n : g.mode === "daily" || g.mode === "training") &&
+    (g.mode === "random" || g.mode === "ox" ? strings(g.opponents) && g.opponents?.length === n : g.mode === "daily" || g.mode === "training") &&
     Number.isInteger(g.number) &&
     typeof g.opponent === "string" &&
     typeof g.defender === "string" &&

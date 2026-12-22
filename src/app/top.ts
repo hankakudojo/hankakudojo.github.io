@@ -1,12 +1,12 @@
 // トップ: 自キャラ, 今日のお題 and the way to 特訓
 import { msUntilNextPuzzle, puzzleDate } from "../core/day.ts";
 import { formatCountdown, formatTime } from "../core/format.ts";
-import { answeredCount } from "../core/game.ts";
+import { answeredCount, type Quiz } from "../core/game.ts";
 import { esc } from "../core/html.ts";
 import { currentStreak, isPerfect, scoreOf } from "../core/records.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
-import { openDaily, openRandom } from "./actions.ts";
-import { chosenDefender, data, fighterName, ssbu, today, TITLE, type Screen } from "./context.ts";
+import { openDaily, openQuiz } from "./actions.ts";
+import { chosenDefender, data, fighterName, QUIZ_NAME, ssbu, today, TITLE, type Screen } from "./context.ts";
 import { go } from "./nav.ts";
 import { getGame, getLog, resultOf } from "./state.ts";
 import { recordColumns } from "./stats.ts";
@@ -146,13 +146,13 @@ function trainingRow(): string {
 }
 
 // With another 自キャラ than the one in progress, it starts over
-function randomRow(defender: string | null): string {
-  const pending = getGame("random");
+function quizRow(quiz: Quiz, detail: string, defender: string | null): string {
+  const pending = getGame(quiz);
   const playing = pending !== null && pending.phase !== "done" && pending.defender === defender;
   return rowButton({
-    act: "random",
-    title: "ランダム5問クイズ",
-    detail: playing ? `途中 ${answeredCount(pending)} / ${pending.moves.length}` : "相手も技もおまかせ ・ 何度でも",
+    act: quiz,
+    title: QUIZ_NAME[quiz],
+    detail: playing ? `途中 ${answeredCount(pending)} / ${pending.moves.length}` : detail,
   });
 }
 
@@ -177,8 +177,9 @@ export function topScreen(): Screen {
       }
       ${dailyCard(n, defender)}
       ${staleNote}
+      ${quizRow("ox", "この反撃、間に合う？ ・ やさしめの 10 問", defender)}
       ${trainingRow()}
-      ${randomRow(defender)}
+      ${quizRow("random", "相手も技もおまかせ ・ 何度でも", defender)}
       ${defender ? recordColumns(defender) : ""}
     </main>
     ${siteFoot()}`,
@@ -190,7 +191,8 @@ export function topScreen(): Screen {
         daily: () => openDaily(n, defender ?? getGame("daily")?.defender ?? ""),
         result: () => go({ name: "result", number: n }),
         train: () => go({ name: "train" }),
-        random: () => openRandom(),
+        ox: () => openQuiz("ox"),
+        random: () => openQuiz("random"),
         continue: () => go({ name: "play", mode: "daily" }),
         "resume-stale": () => go({ name: "play", mode: "daily" }),
       });

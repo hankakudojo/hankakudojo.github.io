@@ -12,7 +12,7 @@ export interface SsbuQuestion extends Question {
   disadvantage: number;
 }
 
-function fighter(data: SsbuData, id: string): Fighter {
+export function fighter(data: SsbuData, id: string): Fighter {
   const f = data.fighters.get(id);
   if (!f) throw new Error(`unknown fighter: ${id}`);
   return f;

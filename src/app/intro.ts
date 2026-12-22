@@ -1,9 +1,11 @@
 // The screen before a game: what the answers assume, and how the modes differ.
 // START creates the game after 始め！, so the clock starts with question 1 and not while this is read.
+import type { Quiz } from "../core/game.ts";
 import { esc } from "../core/html.ts";
+import { OX_COUNT } from "../titles/ssbu/ox.ts";
 import { movesOf } from "../titles/ssbu/question.ts";
-import { startDaily, startRandom, startTraining } from "./actions.ts";
-import { chosenDefender, data, fighterName, today, TITLE, type Screen } from "./context.ts";
+import { startDaily, startQuiz, startTraining } from "./actions.ts";
+import { chosenDefender, data, fighterName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { begin } from "./effects.ts";
 import { back, currentRoute, go } from "./nav.ts";
 import { closeButton, header, modeLabel, onAct, pressesOther } from "./ui.ts";
@@ -29,21 +31,26 @@ const RANDOM: readonly Note[] = [
   ["タイムも記録もなし", "成績は残らないので、気軽に挑戦してください。結果の投稿はできます。"],
 ];
 
-// 特訓 against the given opponent, ランダム5問クイズ, or 今日のお題 without either
-export function introScreen({ training, random = false }: { training?: string | undefined; random?: boolean }): Screen {
+const OX: readonly Note[] = [
+  ["よく使う技だけ", "相手の技も自分の反撃も、実戦でよく使うものから出ます。ちょうど間に合うものや、1F だけ足りないものもあります。"],
+  ["タイムも記録もなし", "成績は残らないので、気軽に挑戦してください。結果の投稿はできます。"],
+];
+
+// 特訓 against the given opponent, one of the quizzes, or 今日のお題 without either
+export function introScreen({ training, quiz }: { training?: string | undefined; quiz?: Quiz | undefined }): Screen {
   const n = today();
   const defender = chosenDefender();
   const puzzle = data.schedule[n - 1];
-  const opponent = random ? "" : (training ?? puzzle?.opponent);
-  const total = random ? 5 : training === undefined ? puzzle?.moves.length : movesOf(data, training).length;
+  const opponent = quiz ? "" : (training ?? puzzle?.opponent);
+  const total = quiz ? (quiz === "ox" ? OX_COUNT : 5) : training === undefined ? puzzle?.moves.length : movesOf(data, training).length;
   if (!defender || opponent === undefined || !total) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
-  const daily = training === undefined && !random;
-  const mode = daily ? "今日のお題" : random ? "ランダム5問クイズ" : "特訓";
+  const daily = training === undefined && !quiz;
+  const mode = daily ? "今日のお題" : quiz ? QUIZ_NAME[quiz] : "特訓";
   const start = () =>
     void begin(daily ? "red" : "ink", () => {
       if (currentRoute().name !== "intro") return; // left while 始め！ was coming in
       if (daily) startDaily(n, defender);
-      else if (random) startRandom(defender);
+      else if (quiz) startQuiz(quiz, defender);
       else startTraining(opponent, defender);
     });
   return {
@@ -52,10 +59,10 @@ export function introScreen({ training, random = false }: { training?: string | 
     <main class="page intro">
       <section>
         ${daily ? modeLabel(mode, n) : modeLabel(mode)}
-        <h1 tabindex="-1"><span>${random ? "いろいろな相手" : esc(fighterName(opponent))}の技に、</span><span>${esc(fighterName(defender))}で反撃</span></h1>
-        <p>全 ${total} 問、${daily ? "挑戦は 1 日 1 回です" : "何度でも挑戦できます"}。確定する反撃を、すべて選んでください。ひとつもなければ「確定なし」が正解です。</p>
+        <h1 tabindex="-1"><span>${quiz ? "いろいろな相手" : esc(fighterName(opponent))}の技に、</span><span>${esc(fighterName(defender))}で反撃</span></h1>
+        <p>全 ${total} 問、${daily ? "挑戦は 1 日 1 回です" : "何度でも挑戦できます"}。${quiz === "ox" ? "表示された反撃が間に合うなら ○、間に合わないなら × を選んでください。" : "確定する反撃を、すべて選んでください。ひとつもなければ「確定なし」が正解です。"}</p>
       </section>
-      <dl>${[...PREMISES, ...(daily ? DAILY : random ? RANDOM : TRAINING)].map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join("")}</dl>
+      <dl>${[...PREMISES, ...(daily ? DAILY : quiz === "ox" ? OX : quiz ? RANDOM : TRAINING)].map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join("")}</dl>
     </main>
     <div class="dock"><button type="button" class="btn btn-start ${daily ? "btn-red" : "btn-ink"}" data-act="start">START</button></div>`,
     mount: (root) => onAct(root, { back, start }),

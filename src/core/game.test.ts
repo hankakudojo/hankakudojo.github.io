@@ -61,6 +61,14 @@ test("ランダム5問クイズ has an opponent for each question", () => {
   assert.ok(!isGameState({ ...g, opponents: undefined }));
 });
 
+test("○×クイズ: ○ picks the counterattack asked about, × picks nothing", () => {
+  const g = startGame({ ...setup, mode: "ox", number: 0, opponent: "", opponents: ["mario", "fox"], options: [["upb"], ["grab"]] }, 0);
+  assert.ok(isGameState(g));
+  assert.ok(!isGameState({ ...g, opponents: undefined }));
+  assert.deepEqual([submit(g, ["upb"], ["upb"], 1).marks[0], submit(g, [], ["upb"], 1).marks[0]], [true, false]);
+  assert.deepEqual([submit(g, ["upb"], [], 1).marks[0], submit(g, [], [], 1).marks[0]], [false, true]);
+});
+
 test("a saved game with a broken field is refused", () => {
   const g = startGame({ mode: "daily", number: 3, opponent: "mario", defender: "luigi", moves: ["ftilt", "dtilt"], options: [["upb"], ["grab"]] }, 1000);
   assert.ok(isGameState(g));
