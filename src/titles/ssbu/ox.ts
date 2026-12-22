@@ -1,4 +1,4 @@
-// ○×, the normal way to play (README「○×クイズ」「今日のお題」): one counterattack against one move, in time or not?
+// ○×, the normal way to play (README「○×クイズドリル」「今日のお題」): one counterattack against one move, in time or not?
 // Only what matters most in matches is asked about, down to the exact frame, but never what is obvious.
 import { mulberry32, seedOf, shuffle } from "../../core/random.ts";
 import { judge, type Verdict } from "../../punish/judge.ts";

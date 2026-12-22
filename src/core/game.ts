@@ -1,4 +1,4 @@
-// One play of 今日のお題 (○× or 4択), one 特訓 set, one ランダム5問クイズ or one ○×クイズ. Saved after every step, so a closed tab resumes where it was.
+// One play of 今日のお題 (○× or 4択), one 特訓 set, one ランダム5問クイズ or one ○×クイズドリル. Saved after every step, so a closed tab resumes where it was.
 // The time counts while a question is on screen, closed tab included, and stops during explanations.
 // The options shown are fixed at the start, so a data fix published mid-game does not swap them.
 

@@ -176,7 +176,7 @@ export function trainResultScreen(): Screen {
   };
 }
 
-// ランダム5問クイズ and ○×クイズ
+// ランダム5問クイズ and ○×クイズドリル
 export function quizResultScreen(quiz: Quiz): Screen {
   const leave: Screen = { html: "", mount: () => go({ name: "top" }, { replace: true }) };
   const last = lastQuiz(quiz);
@@ -231,7 +231,7 @@ export function quizResultScreen(quiz: Quiz): Screen {
         share: () => share(root, text),
         // straight on: the explanation was shown before the first set
         again: () => startQuiz(quiz, defender),
-        // ○×クイズ asks about a counterattack of the fighter it was played with
+        // ○×クイズドリル asks about a counterattack of the fighter it was played with
         "retry-wrong": () => startQuiz(quiz, ox ? last.defender : defender, wrong),
       });
     },

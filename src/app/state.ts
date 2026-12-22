@@ -70,10 +70,10 @@ export function clearGame(mode: Mode): void {
   store.remove(`game:${mode}`);
 }
 
-// The last ランダム5問クイズ and the last ○×クイズ, for their result screens. They leave no other record
+// The last ランダム5問クイズ and the last ○×クイズドリル, for their result screens. They leave no other record
 export interface LastQuiz {
   defender: string;
-  questions: { opponent: string; move: string; ok: boolean; option?: string }[]; // option: ○×クイズ only
+  questions: { opponent: string; move: string; ok: boolean; option?: string }[]; // option: ○×クイズドリル only
 }
 
 export function saveQuiz(quiz: Quiz, last: LastQuiz): void {

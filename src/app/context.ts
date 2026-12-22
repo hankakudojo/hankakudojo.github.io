@@ -9,7 +9,7 @@ export { data, ssbu };
 
 export const TITLE = `反確道場 ${ssbu.label}`;
 
-export const QUIZ_NAME: Readonly<Record<Quiz, string>> = { random: "ランダム5問クイズ", ox: "○×クイズ" };
+export const QUIZ_NAME: Readonly<Record<Quiz, string>> = { random: "ランダム5問クイズ", ox: "○×クイズドリル" };
 
 // The two ways to play 今日のお題. エキスパート is the one in 4択
 export const FORMAT: Readonly<Record<Daily, string>> = { "daily-ox": "○×", daily: "エキスパート" };

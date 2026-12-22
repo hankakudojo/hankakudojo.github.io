@@ -1,4 +1,4 @@
-// トップ: 自キャラ, 今日のお題, ○×クイズ and エキスパートモード
+// トップ: 自キャラ, 今日のお題, ○×クイズドリル and エキスパートモード
 import { msUntilNextPuzzle, puzzleDate } from "../core/day.ts";
 import { formatCountdown } from "../core/format.ts";
 import { answeredCount, type Daily, type Quiz } from "../core/game.ts";
@@ -82,7 +82,7 @@ function dailyCard(n: number, defender: string | null): string {
     return heroCard({
       sub: `#1 は ${first.month}月${first.day}日（${first.weekday}）`,
       name: PREPARING,
-      body: `<p class="moves">5 問 ・ 1 日 1 回。○×クイズは今から遊べます</p>`,
+      body: `<p class="moves">5 問 ・ 1 日 1 回。○×クイズドリルは今から遊べます</p>`,
       off: "公開前",
     });
   }

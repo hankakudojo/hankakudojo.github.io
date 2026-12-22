@@ -77,7 +77,7 @@ export function startTraining(opponent: string, defender: string, moveIds?: read
   go({ name: "play", mode: "training" }, { replace: true });
 }
 
-// ランダム5問クイズ and ○×クイズ: choose 自キャラ if there is none yet, go on with one in progress, or explain it before the start
+// ランダム5問クイズ and ○×クイズドリル: choose 自キャラ if there is none yet, go on with one in progress, or explain it before the start
 export function openQuiz(quiz: Quiz, opts: { replace?: boolean } = {}): void {
   const defender = chosenDefender();
   if (!defender) go({ name: "char", then: { kind: quiz } }, opts);
