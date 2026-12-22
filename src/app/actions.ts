@@ -121,7 +121,7 @@ export function endTraining(): void {
 export function finishGame(g: GameState): void {
   countEvent(`finish-${g.mode}`);
   if (g.mode === "daily") {
-    saveDaily(g.number, { opponent: g.opponent, defender: g.defender, marks: marksOf(g), timeMs: g.elapsedMs });
+    saveDaily(g.number, { opponent: g.opponent, moves: g.moves, defender: g.defender, marks: marksOf(g), timeMs: g.elapsedMs });
     clearGame("daily");
     go({ name: "result", number: g.number }, { replace: true });
   } else if (g.mode === "random") {

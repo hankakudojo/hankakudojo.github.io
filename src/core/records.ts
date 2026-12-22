@@ -3,6 +3,7 @@
 
 export interface DailyResult {
   opponent?: string; // not in results saved on 2026-12-22 before #1 changed its opponent
+  moves?: string[]; // the moves asked; not in results saved before #1 changed them, the same day
   defender: string;
   marks: boolean[]; // right or wrong, per question
   timeMs: number;

@@ -161,7 +161,7 @@ export function topScreen(): Screen {
   const defender = chosenDefender();
   const stale = getGame("daily");
   const staleNote =
-    stale && stale.number !== n && !getLog()[stale.number]
+    stale && stale.number !== n && !resultOf(stale.number, stale.opponent)
       ? `<p class="notice">#${stale.number}（${esc(fighterName(stale.opponent))}対面、自キャラ ${esc(fighterName(stale.defender))}）が途中です（今日のお題を始めると消えます）。<button type="button" data-act="resume-stale">続きを解く</button></p>`
       : "";
   return {
