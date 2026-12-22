@@ -12,12 +12,14 @@ import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
 import { gapLine, paceOf, paceOfAll, paceStyle, playReveal, race, type Pace } from "./race.ts";
 import { clearGame, countDrillCorrect, getGame, setGame } from "./state.ts";
-import { breakable, foePanel, header, icon, markIcon, onAct, optionName, pressesOther } from "./ui.ts";
+import { breakable, foePanel, header, icon, markIcon, movePhrase, onAct, optionName, pressesOther } from "./ui.ts";
 
 const quit = (mode: Mode) => () => (mode === "random" || mode === "ox" ? endQuiz(mode) : endTraining());
 
 // a double tap on the button of one screen lands on the next one: ignore taps right after a screen appears
 const SETTLE_MS = 350;
+
+const FINE_MARGIN = 2; // Fine Play!: 反撃確定 seen with this many F to spare, or fewer
 
 // With a pace, the mark of the question just answered waits until it is decided
 function gameBar(g: GameState, p?: Pace): string {
@@ -127,20 +129,19 @@ function oxScreen(g: GameState, q: SsbuQuestion, asked: Verdict): Screen {
     title: `${g.index + 1} 問目 ${TITLE}`,
     html: `${gameBar(g)}
     <main class="q-main ox">
-      ${foePanel(q.attacker.name, q.move.name)}
+      ${foePanel(q.attacker.name, q.move.name, asked.name)}
       <section class="us-panel" aria-label="反撃">
-        <p class="small sub">${esc(q.defender.name)}の反撃</p>
-        <p class="us-name">${optionName(asked.name)}</p>
+        <p class="q-move">${movePhrase(q.defender.name, asked.name, "で反撃", q.move.name)}</p>
         ${asked.note ? `<p class="small sub">${esc(asked.note)}</p>` : ""}
       </section>
     </main>
     <div class="dock">
-      <p class="q-ask">この反撃は間に合う？</p>
+      <p class="q-ask">この反撃は確定する？</p>
       <div class="ox-btns">
-        <button type="button" class="btn btn-line" data-act="yes">${icon.right}<span>間に合う</span></button>
-        <button type="button" class="btn btn-line" data-act="no">${icon.wrong}<span>間に合わない</span></button>
+        <button type="button" class="btn btn-line" data-act="yes">反撃確定</button>
+        <button type="button" class="btn btn-line" data-act="no">非確定</button>
       </div>
-      <p class="keys">キー 1 で ○ ・ 2 で ×</p>
+      <p class="keys">キー 1 で反撃確定 ・ 2 で非確定</p>
     </div>`,
     mount(root) {
       const shownAt = performance.now();
@@ -181,14 +182,14 @@ function chart(e: Explanation): string {
       return `<li class="${r.right ? "" : "miss"}">
         <span class="nm">${optionName(r.name)}${r.note ? `<small>${breakable(r.note, "から")}</small>` : ""}</span>
         <span class="trk" aria-hidden="true"><i class="fill ${r.punishes ? "bg-yes" : "bg-no"}" style="width:${at(r.frames)};--f:${r.frames}"></i><i class="ticks"></i>${line}</span>
-        <span class="fv num at-reveal ${r.punishes ? "yes" : "no"}">${r.frames}F<span class="sr">${r.punishes ? "確定" : "確定せず"}</span>${slip}</span>
+        <span class="fv num at-reveal ${r.punishes ? "yes" : "no"}">${r.frames}F<span class="sr">${r.punishes ? "反撃確定" : "非確定"}</span>${slip}</span>
       </li>`;
     })
     .join("");
   return `<div class="chart" style="--scale:${e.scale}">
     <div class="axis num" aria-hidden="true"><div>${axis.join("")}${shared ? `<i class="line" style="left:${at(e.limit)}"></i><b class="at-reveal" style="left:${at(e.limit)}">境目 ${e.limit}F</b>` : ""}</div></div>
     <ul>${rows}</ul>
-    <div class="key" aria-hidden="true"><span><i class="bg-yes"></i>確定</span><span><i class="bg-no"></i>確定せず</span><span class="unit">1 目盛り = 1F</span></div>
+    <div class="key" aria-hidden="true"><span><i class="bg-yes"></i>反撃確定</span><span><i class="bg-no"></i>非確定</span><span class="unit">1 目盛り = 1F</span></div>
   </div>`;
 }
 
@@ -220,12 +221,14 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
   const extra = e.rows.filter((r) => !r.right && !r.punishes).length;
   const slips = [...(missed ? [`選び漏れ ${missed}`] : []), ...(extra ? [`誤選択 ${extra}`] : [])].join(" ・ ");
   const asked = isOx(g.mode) ? e.rows[0] : undefined;
-  const answer = asked ? (asked.punishes ? "○ 間に合う" : "× 間に合わない") : e.answerText;
+  const answer = asked ? (asked.punishes ? "反撃確定" : "非確定") : e.answerText;
   const p = asked ? paceOf(asked) : paceOfAll(e);
   const combo = comboAt(g.marks, g.index);
-  // what makes this answer worth a word: 1F away from the other one, or several right in a row
+  // what makes this answer worth a word: a counterattack with 2F or less to spare, 1F away from the other answer,
+  // or several right in a row
+  const fine = asked !== undefined && asked.punishes && asked.margin <= FINE_MARGIN;
   const close = asked !== undefined && (asked.margin === 0 || Math.abs(asked.margin) === 1);
-  const praise = e.correct ? [...(close ? [asked.margin ? "1F を見極めた" : "ちょうどを見極めた"] : []), ...(combo > 1 ? [`${combo} 連続正解`] : [])] : close ? ["惜しい！"] : [];
+  const praise = e.correct ? [...(fine ? ['<b class="fine">Fine Play!</b>'] : close ? ["1F を見極めた"] : []), ...(combo > 1 ? [`${combo} 連続正解`] : [])] : close ? ["惜しい！"] : [];
   const last = g.index + 1 >= g.moves.length;
   const disputeTitle = `[異論] ${q.attacker.name} ${q.move.name} × ${q.defender.name}`;
   const disputeQuestion = `ssbu/${q.defender.id}/${q.attacker.id}/${q.move.id}`;

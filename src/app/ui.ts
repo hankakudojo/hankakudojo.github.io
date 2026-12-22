@@ -56,19 +56,31 @@ export function splitForm(name: string): [base: string, form: string] {
   return [base, form];
 }
 
+// ガード解除弱（短押し） -> ガード解除, 弱 and （短押し）
+function splitPrefix(name: string): [prefix: string, rest: string, form: string] {
+  const [base, form] = splitForm(name);
+  const [, prefix = "", rest = base] = /^(ガード解除|ジャンプ)(.+)$/.exec(base) ?? [];
+  return [prefix, rest, form];
+}
+
 // ガード解除弱（短押し） -> a small ガード解除 before a bold 弱, so options that share the prefix differ at a glance,
 // and a small （短押し） after it
 export function optionName(name: string): string {
-  const [base, form] = splitForm(name);
-  const [, prefix = "", rest = base] = /^(ガード解除|ジャンプ)(.+)$/.exec(base) ?? [];
+  const [prefix, rest, form] = splitPrefix(name);
   return `${prefix ? `<span class="prefix">${prefix}</span>` : ""}<b>${esc(rest)}</b>${form ? `<small class="form">${esc(form)}</small>` : ""}`;
+}
+
+// ドンキーコングの ダッシュ攻撃 をガード, or ロイの 上スマ で反撃: the two sides of a question, in the same words and sizes
+// `beside` is the move on the other side: when either name is long, both are set smaller
+export function movePhrase(who: string, name: string, tail: string, beside = ""): string {
+  const [prefix, rest, form] = splitPrefix(name);
+  return `<span class="op">${esc(who)}の${prefix ? `<wbr><span class="pre">${prefix}</span>` : ""}</span><span class="mv${[rest, splitPrefix(beside)[1]].some((n) => [...n].length > 4) ? " long" : ""}">${esc(rest)}</span>${form ? `<span class="form">${esc(form)}</span>` : ""}<span class="gd">${tail}</span>`;
 }
 
 // The opponent's move, on the slanted panel that opens every question. In 解説 it is a strip, with the frame
 // advantage at its end
-export function foePanel(foe: string, move: string): string {
-  const [base, form] = splitForm(move);
-  return `<div class="foe-panel"><h1 class="q-move" tabindex="-1"><span class="op">${esc(foe)}の</span><span class="mv${[...base].length > 4 ? " long" : ""}">${esc(base)}</span>${form ? `<span class="form">${esc(form)}</span>` : ""}<span class="gd">をガード</span></h1></div>`;
+export function foePanel(foe: string, move: string, beside = ""): string {
+  return `<div class="foe-panel"><h1 class="q-move" tabindex="-1">${movePhrase(foe, move, "をガード", beside)}</h1></div>`;
 }
 
 // A name that may break only at ・, spaces and the like, and before （; or a text, after the given characters
