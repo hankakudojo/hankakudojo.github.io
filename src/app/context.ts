@@ -1,6 +1,6 @@
 // What every screen needs: the data, today's puzzle number, names and the chosen fighter
 import { puzzleNumber } from "../core/day.ts";
-import type { Quiz } from "../core/game.ts";
+import type { Daily, Quiz } from "../core/game.ts";
 import { ssbu } from "../titles/ssbu/config.ts";
 import { data } from "../titles/ssbu/load.ts";
 import { getDefender } from "./state.ts";
@@ -9,7 +9,10 @@ export { data, ssbu };
 
 export const TITLE = `反確道場 ${ssbu.label}`;
 
-export const QUIZ_NAME: Readonly<Record<Quiz, string>> = { random: "ランダム5問クイズ", ox: "○×クイズ" };
+export const QUIZ_NAME: Readonly<Record<Quiz, string>> = { random: "ランダム5問クイズ", ox: "○×クイズドリル" };
+
+// The two ways to play 今日のお題. エキスパート is the one in 4択
+export const FORMAT: Readonly<Record<Daily, string>> = { "daily-ox": "○×", daily: "エキスパート" };
 
 export interface Screen {
   title?: string;
@@ -25,6 +28,11 @@ export function today(now = new Date()): number {
     if (Number.isInteger(forced) && forced > 0) return forced;
   }
   return puzzleNumber(now, ssbu.start);
+}
+
+// ?expert opens エキスパートモード ahead of its day, in the dev server only
+export function expertOpen(): boolean {
+  return ssbu.expertOpen || (import.meta.env.DEV && new URLSearchParams(location.search).has("expert"));
 }
 
 export function fighterName(id: string): string {

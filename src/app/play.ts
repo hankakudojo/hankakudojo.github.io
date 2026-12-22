@@ -1,5 +1,5 @@
 // 問題 and 解説 (design boards Question / Explain), for every mode
-import { advance, opponentOf, submit, type GameState, type Mode } from "../core/game.ts";
+import { advance, isDaily, isOx, opponentOf, submit, type GameState, type Mode } from "../core/game.ts";
 import { signed } from "../core/format.ts";
 import { esc } from "../core/html.ts";
 import { explain, type Explanation, type ExplainRow } from "../titles/ssbu/explain.ts";
@@ -28,7 +28,7 @@ function gameBar(g: GameState): string {
     .join("");
   return header(
     // 今日のお題 is played once a day, so it only pauses (the logo); the others can be left for good at any point
-    g.mode !== "daily"
+    !isDaily(g.mode)
       ? `<p class="ctx"><span>自キャラ</span><b>${esc(fighterName(g.defender))}</b></p><button type="button" class="label-btn" data-act="quit">${g.mode === "training" ? "特訓" : "クイズ"}を終了</button>`
       : `<p class="ctx num"><b>${what}</b><span class="note">${note}</span></p>`,
     `<span class="sr">${g.moves.length} 問中 ${g.index + 1} 問目</span>
@@ -123,7 +123,7 @@ function questionScreen(g: GameState, q: SsbuQuestion): Screen {
   };
 }
 
-// ○×クイズ: one counterattack, answered with a single press
+// ○×: one counterattack, answered with a single press
 function oxScreen(g: GameState, q: SsbuQuestion, asked: Verdict): Screen {
   return {
     title: `${g.index + 1} 問目 ${TITLE}`,
@@ -197,7 +197,7 @@ function chart(e: Explanation, ox: boolean): string {
 function calc(e: Explanation, ox: boolean): string {
   const line = (label: string, value: string) => `<div class="ln"><span>${label}</span><b class="num">${value}</b></div>`;
   const row = (r: ExplainRow) => line(`<strong>${esc(r.name)}</strong> ${esc(r.detail)}`, `${r.frames}F`);
-  // in ○×クイズ there is only the one asked about: always in sight
+  // in ○× there is only the one asked about: always in sight
   const open = e.rows.filter((r) => ox || !r.right);
   const others = e.rows.filter((r) => !open.includes(r));
   const notes = [...e.damageNotes, ...(e.advantageNote ? [e.advantageNote] : []), ...(e.footstoolNote ? [e.footstoolNote] : []), ...(e.swingNote ? [e.swingNote] : []), ...e.grabLimits.map((g) => g.note)];
@@ -220,7 +220,7 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
   const missed = e.rows.filter((r) => !r.right && r.punishes).length;
   const extra = e.rows.filter((r) => !r.right && !r.punishes).length;
   const slips = [...(missed ? [`選び漏れ ${missed}`] : []), ...(extra ? [`誤選択 ${extra}`] : [])].join(" ・ ");
-  const asked = g.mode === "ox" ? q.options[0] : undefined;
+  const asked = isOx(g.mode) ? q.options[0] : undefined;
   const side = asked
     ? asked.punishes ? "○ 間に合う" : "× 間に合わない"
     : slips || (q.answer.length ? "" : "確定なし");
@@ -285,7 +285,7 @@ export function playScreen(mode: Mode): Screen {
   }
   if (g.phase !== "question") return explainScreen(g, q);
   const [asked] = q.options;
-  if (g.mode !== "ox") return questionScreen(g, q);
+  if (!isOx(g.mode)) return questionScreen(g, q);
   if (asked) return oxScreen(g, q, asked);
   clearGame(mode); // the counterattack asked about is no longer in the data
   return { html: "", mount: () => go({ name: "top" }, { replace: true }) };

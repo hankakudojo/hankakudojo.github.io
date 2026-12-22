@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mulberry32 } from "../../core/random.ts";
 import { data } from "./fixture.ts";
-import { oxPicks, OX_COUNT } from "./ox.ts";
+import { oxDaily, oxPicks, OX_COUNT } from "./ox.ts";
 import { questionWithOptions } from "./question.ts";
 import { priority } from "./rules.ts";
 
@@ -43,4 +43,32 @@ test("the main counterattacks take turns", () => {
     const ids = new Set(oxPicks(data, d, mulberry32(1)).map((p) => p.option));
     assert.ok(ids.size >= 4, `${d}: ${[...ids]}`);
   }
+});
+
+test("今日のお題 in ○× asks about the moves of the day, the same for everyone", () => {
+  let days = 0, close = 0, oneSided = 0, uneven = 0;
+  for (const puzzle of data.schedule) {
+    for (const [d, options] of data.oos) {
+      const picks = oxDaily(data, puzzle, d);
+      const at = `#${puzzle.number} ${d}`;
+      assert.deepEqual(picks.map((p) => p.move.id), puzzle.moves, at);
+      let yes = 0;
+      for (const { move, option } of picks) {
+        const [v] = questionWithOptions(data, puzzle.opponent, move.id, d, [option]).options;
+        const o = options.find((x) => x.id === option);
+        assert.ok(v && o && priority(o) >= 2, `${at} ${move.id}`);
+        if (v.punishes) yes++;
+        if (v.margin <= 5 && v.margin >= -6) close++;
+      }
+      days++;
+      if (yes === 0 || yes === 5) oneSided++;
+      if (yes < 2 || yes > 3) uneven++;
+    }
+  }
+  assert.ok(close / (days * 5) >= 0.8, `close ${close / (days * 5)}`);
+  assert.ok(oneSided / days <= 0.02, `one-sided ${oneSided / days}`);
+  assert.ok(uneven / days <= 0.2, `uneven ${uneven / days}`);
+  const [first] = data.schedule;
+  assert.ok(first);
+  assert.deepEqual(oxDaily(data, first, "ness"), oxDaily(data, first, "ness"));
 });

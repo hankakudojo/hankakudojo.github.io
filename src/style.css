@@ -115,11 +115,10 @@ h1, h2, h3, p { margin: 0; }
 
 /* Cards and tags */
 .card { position: relative; background: var(--rivets), var(--tex-card), var(--card); border: 2px solid var(--ink); border-radius: 4px; }
-.press { box-shadow: 4px 4px 0 var(--ink); }
 .prefix { font-size: 12px; font-weight: 400; color: var(--sub); margin-right: 8px; }
 .tag {
   align-self: flex-start; display: inline-block; padding: 3px 10px; transform: skewX(-12deg);
-  font-size: 12px; font-weight: 700; color: var(--card); background: var(--ink); line-height: 1.5;
+  font-size: 12px; font-weight: 700; color: var(--card); background: var(--ink); line-height: 1.5; white-space: nowrap;
 }
 .tag-red { background: var(--tex-red), var(--red); }
 
@@ -135,8 +134,8 @@ h1, h2, h3, p { margin: 0; }
 .btn:disabled, .btn[aria-disabled="true"] { background: var(--fill); color: var(--muted); box-shadow: none; border-color: transparent; cursor: default; }
 .btn-sm { height: 48px; }
 /* A press sinks the button onto its shadow; letting go springs it back */
-.btn, .btn-mini, .row-btn, .pick, .foe, .hero.press { transition: transform 160ms cubic-bezier(0.3, 2.2, 0.5, 1), box-shadow 160ms; }
-.btn-ink:active:not(:disabled), .btn-red:active, .hero.press:has(.whole:active) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); transition-duration: 40ms; }
+.btn, .btn-mini, .row-btn, .pick, .foe { transition: transform 160ms cubic-bezier(0.3, 2.2, 0.5, 1), box-shadow 160ms; }
+.btn-ink:active:not(:disabled), .btn-red:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); transition-duration: 40ms; }
 .btn-line:active:not(:disabled), .row-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); transition-duration: 40ms; }
 .btn-mini:active, .pick:active, .foe:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); transition-duration: 40ms; }
 .btn-mini { flex: none; height: 44px; padding: 0 16px; background: var(--card); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -159,47 +158,46 @@ h1, h2, h3, p { margin: 0; }
 .me b { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
 .hero { overflow: hidden; }
 .hero .in { container-type: inline-size; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
-.hero .head { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sub); }
+.hero .head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--sub); }
 /* the name shrinks until its longest word and 対面 (46px) fit on a line of the card */
 .hero .nm { font-family: var(--font-display); font-weight: 700; font-size: min(44px, calc((100cqi - 46px) / var(--n))); line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
 /* the last word keeps 対面 beside it */
 .hero .nm span { display: inline-block; white-space: nowrap; }
 .hero .nm small { font-size: 18px; margin-left: 8px; }
 .hero .moves { font-size: 14px; color: var(--ink2); word-break: keep-all; overflow-wrap: anywhere; }
-.hero .state { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; }
-.hero .state b { font-size: 18px; }
+/* the labels shrink with the card and never wrap: the longest have 6 characters, in half its width */
+.hero .gos { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hero .go {
-  width: 100%; height: 60px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   border: 0; border-top: 2px solid var(--ink); background: var(--tex-red), var(--red); color: var(--card); cursor: pointer;
-  font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0.1em;
+  font-family: var(--font-display); font-weight: 700;
 }
-.hero .go.whole::after { content: ""; position: absolute; inset: 0; } /* the whole card presses the button */
+.hero .go + .go { border-left: 2px solid var(--ink); }
+.hero .go b { font-size: min(20px, 7cqi); line-height: 1.3; white-space: nowrap; }
+.hero .go span { display: flex; align-items: center; gap: 4px; font-size: min(15px, 5.6cqi); line-height: 1.4; white-space: nowrap; }
+.hero .go:active:not(.off) { background: var(--ink); color: var(--card); }
 .hero .go:focus-visible { outline-offset: -6px; }
 .hero .go.light { background: var(--card); color: var(--ink); }
-.hero .go.long { font-size: 17px; letter-spacing: 0.04em; }
 .hero .go.off { background: var(--fill); color: var(--muted); font-size: 17px; cursor: default; }
-.mini-marks { display: flex; gap: 4px; flex-wrap: wrap; }
-.mini-marks i { width: 24px; height: 24px; border: 1.5px dashed var(--ink); border-radius: 3px; display: grid; place-items: center; color: var(--card); }
-.mini-marks i[class] { border-style: solid; }
-.mini-marks svg { width: 14px; height: 14px; }
 .ok-bg { background: var(--green); }
 .ng-bg { background: var(--tex-red), var(--red); }
-.recent { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 4px; }
-.week { display: flex; gap: 5px; }
-.week .day { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; line-height: 1.4; color: var(--sub); }
+.recent { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 4px; }
+.week { display: grid; grid-template-columns: auto repeat(var(--days), minmax(0, 24px)); gap: 4px; max-width: 100%; align-items: center; justify-items: center; font-size: 12px; line-height: 1.4; color: var(--sub); }
+.week .way { white-space: nowrap; justify-self: start; font-size: 11px; line-height: 1.1; font-weight: 700; }
 .week .box {
-  width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--card);
+  width: 100%; height: 24px; border: 2px solid var(--ink); border-radius: 4px; background: var(--ink); color: var(--card);
   display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
 }
 .week .box.perfect { background: var(--green); }
 .week .box.empty { background: transparent; border-style: dashed; }
 .week .today { color: var(--ink); font-weight: 700; }
-.streak { font-size: 12px; line-height: 1.4; color: var(--sub); text-align: right; white-space: nowrap; }
+.streak { margin-left: auto; font-size: 12px; line-height: 1.4; color: var(--sub); text-align: right; white-space: nowrap; }
 .streak b { display: block; font-size: 20px; color: var(--ink); }
 .copied:empty { display: none; }
 .h2 { font-size: 14px; font-weight: 700; }
 .notice { font-size: 13px; color: var(--sub); }
 .notice button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--ink); font-size: 13px; min-height: 32px; }
+
 
 /* Lists of fighters */
 .search { padding: 16px 20px 12px; position: relative; }
@@ -222,21 +220,25 @@ h1, h2, h3, p { margin: 0; }
 
 /* Before 今日のお題 */
 .intro { gap: 18px; font-size: 15px; }
-.intro h1 { margin-top: 8px; font-family: var(--font-display); font-size: 22px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
-.intro h1 span { display: inline-block; } /* break between the two fighters first */
+.intro h1 { margin-top: 8px; display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-size: 40px; line-height: 1.2; letter-spacing: 0.06em; }
+.intro h1::before { content: ""; width: 9px; height: 36px; background: var(--red); transform: skewX(-12deg); }
+.intro .vs { font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.intro .vs span { display: inline-block; } /* break between the two fighters first */
 .intro p { margin-top: 6px; line-height: 1.7; }
 .intro dl { margin: 0; border-bottom: 1px solid var(--rule); }
 .intro dl div { padding: 10px 0; border-top: 1px solid var(--rule); }
-.intro dt { font-size: 16px; font-weight: 700; }
+.intro dt { font-family: var(--font-display); font-size: 21px; line-height: 1.35; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
 .intro dd { margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
 
 .btn-start { font-size: 20px; letter-spacing: 0.16em; }
 @media (max-height: 700px) {
   .intro { gap: 12px; padding-top: 14px; font-size: 14px; }
-  .intro h1 { font-size: 20px; line-height: 1.3; }
+  .intro h1 { margin-top: 4px; font-size: 34px; }
+  .intro h1::before { height: 30px; }
+  .intro .vs { font-size: 17px; }
   .intro p { margin-top: 4px; line-height: 1.55; }
   .intro dl div { padding: 6px 0; }
-  .intro dt { font-size: 15px; line-height: 1.4; }
+  .intro dt { font-size: 20px; line-height: 1.3; }
   .intro dd { margin-top: 0; font-size: 13px; line-height: 1.5; }
 }
 
@@ -283,7 +285,7 @@ h1, h2, h3, p { margin: 0; }
   .opts { gap: 4px; }
   .opt, .opt-none { min-height: 44px; }
 }
-/* ○×クイズ: the counterattack asked about, and the two answers */
+/* ○×クイズドリル: the counterattack asked about, and the two answers */
 .ox-card { flex: 1; max-height: 220px; min-height: 104px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
 .ox-card p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; font-family: var(--font-display); font-size: 40px; line-height: 1.25; }
 .ox-card .prefix { font-size: 20px; }

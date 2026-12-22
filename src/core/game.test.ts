@@ -61,7 +61,7 @@ test("ランダム5問クイズ has an opponent for each question", () => {
   assert.ok(!isGameState({ ...g, opponents: undefined }));
 });
 
-test("○×クイズ: ○ picks the counterattack asked about, × picks nothing", () => {
+test("○×クイズドリル: ○ picks the counterattack asked about, × picks nothing", () => {
   const g = startGame({ ...setup, mode: "ox", number: 0, opponent: "", opponents: ["mario", "fox"], options: [["upb"], ["grab"]] }, 0);
   assert.ok(isGameState(g));
   assert.ok(!isGameState({ ...g, opponents: undefined }));
@@ -72,6 +72,7 @@ test("○×クイズ: ○ picks the counterattack asked about, × picks nothing"
 test("a saved game with a broken field is refused", () => {
   const g = startGame({ mode: "daily", number: 3, opponent: "mario", defender: "luigi", moves: ["ftilt", "dtilt"], options: [["upb"], ["grab"]] }, 1000);
   assert.ok(isGameState(g));
+  assert.ok(isGameState({ ...g, mode: "daily-ox" }));
   for (const broken of [
     { ...g, number: "<b>3</b>" },
     { ...g, index: 0.5 },

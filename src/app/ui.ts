@@ -34,9 +34,9 @@ export const closeButton = `<button type="button" class="icon-btn" data-act="bac
 // The name of a page, below the header
 export const pageTitle = (title: string) => `<h1 class="page-title" tabindex="-1">${esc(title)}</h1>`;
 
-// 今日のお題 #12, above a heading, as on the card of the top
-export function modeLabel(name: string, number?: number): string {
-  return `<p class="mode num"><span class="tag${number === undefined ? "" : " tag-red"}">${name}</span>${number === undefined ? "" : `#${number}`}</p>`;
+// 今日のお題 #12 ・ ○×, above a heading, as on the card of the top
+export function modeLabel(name: string, number?: number, format = ""): string {
+  return `<p class="mode num"><span class="tag${number === undefined ? "" : " tag-red"}">${name}</span>${number === undefined ? "" : `#${number}${format && ` ・ ${format}`}`}</p>`;
 }
 
 export function siteFoot(): string {

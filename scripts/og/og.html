@@ -42,8 +42,10 @@ main { flex: 1; display: flex; align-items: center; gap: 44px; padding: 0 64px 0
     radial-gradient(circle at calc(100% - 10px) 10px, var(--rivet)), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--rivet)),
     var(--tex-card), #FCFAF5;
 }
-.opt { height: 54px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; background: #FCFAF5; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 28px; font-weight: 700; }
-.opt::after { content: ""; width: 26px; height: 26px; border: 2px solid #2A241F; border-radius: 3px; }
+.ask { height: 96px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; background: #F6F2EA; display: flex; align-items: center; justify-content: center; font-size: 60px; line-height: 1; }
+.ox { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+.ox div { height: 126px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; box-shadow: 4px 4px 0 #2A241F; background: #FCFAF5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 26px; font-weight: 700; }
+.ox svg { width: 66px; height: 66px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 </style>
 </head>
 <body>
@@ -60,13 +62,14 @@ main { flex: 1; display: flex; align-items: center; gap: 44px; padding: 0 64px 0
       <div class="sub"><b>毎日 5 問</b>スマブラSP の反確クイズ</div>
     </section>
     <section class="q">
-      <div style="font-size:25px;font-weight:700;color:#5E554B">ピカチュウ対面（マリオ使用）</div>
-      <div style="display:flex;align-items:baseline;gap:12px"><span class="d" style="font-size:64px;line-height:1.1">横強</span><span class="d" style="font-size:36px">をガード</span></div>
-      <div style="font-size:25px;font-weight:700;color:#5E554B;margin-bottom:4px">確定する反撃はどれ？</div>
-      <div class="opt">上B</div>
-      <div class="opt">空N</div>
-      <div class="opt">つかみ</div>
-      <div class="opt">ガード解除下強</div>
+      <div style="font-size:25px;font-weight:700;color:#5E554B">マルス対面（マリオ使用）</div>
+      <div style="display:flex;align-items:baseline;gap:12px"><span class="d" style="font-size:64px;line-height:1.1">下強</span><span class="d" style="font-size:36px">をガード</span></div>
+      <div class="ask d">つかみ</div>
+      <div style="font-size:28px;font-weight:700;text-align:center;margin-top:2px">この反撃、間に合う？</div>
+      <div class="ox">
+        <div><svg viewBox="0 0 24 24" style="color:#2E6F4E"><circle cx="12" cy="12" r="8"/></svg>間に合う</div>
+        <div><svg viewBox="0 0 24 24" style="color:#B8352A"><path d="M5 5l14 14M19 5L5 19"/></svg>間に合わない</div>
+      </div>
     </section>
   </main>
 </div>

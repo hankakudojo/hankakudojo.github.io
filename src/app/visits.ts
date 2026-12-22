@@ -20,10 +20,11 @@ declare global {
 }
 
 const EVENTS = {
-  "finish-daily": "今日のお題を解き終えた",
+  "finish-daily": "今日のお題（エキスパート）を解き終えた",
+  "finish-daily-ox": "今日のお題（○×）を解き終えた",
   "finish-training": "特訓を解き終えた",
   "finish-random": "ランダム5問クイズを解き終えた",
-  "finish-ox": "○×クイズを解き終えた",
+  "finish-ox": "○×クイズドリルを解き終えた",
   "share-x": "「X に投稿」を押した",
   "share-copy": "「共有」「結果をコピー」を押した",
 } as const;
