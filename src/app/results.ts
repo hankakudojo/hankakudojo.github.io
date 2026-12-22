@@ -10,6 +10,7 @@ import { OX_COUNT } from "../titles/ssbu/ox.ts";
 import { findMove, movesOf, questionWithOptions } from "../titles/ssbu/question.ts";
 import { advantage } from "../titles/ssbu/rules.ts";
 import { openDaily, openQuiz, openTraining, startQuiz, startTraining, takeGain } from "./actions.ts";
+import { adSlot, fillAd } from "./ads.ts";
 import { growBelt, rankCard } from "./belt.ts";
 import { perfectFx } from "./celebrate.ts";
 import { chosenDefender, data, expertOpen, fighterName, FORMAT, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
@@ -135,8 +136,10 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
         <div class="small sub">日本時間 0:00 に更新</div>
       </section>
     </main>
+    ${adSlot()}
     ${siteFoot()}`,
     mount(root) {
+      fillAd(root);
       onAct(root, {
         back,
         share: () => share(root, text),
