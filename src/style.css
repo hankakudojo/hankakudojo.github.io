@@ -172,8 +172,14 @@ h1, h2, h3, p { margin: 0; }
 .hero .go span { display: flex; align-items: center; gap: 4px; font-size: min(15px, 5.6cqi); line-height: 1.4; white-space: nowrap; }
 .hero .go:active:not(.off) { background: var(--ink); color: var(--card); }
 .hero .go:focus-visible { outline-offset: -6px; }
-.hero .go.light { background: var(--card); color: var(--ink); }
+.hero .go.done { background: var(--fill); color: var(--sub); }
+.hero .go.done svg:first-child { width: 17px; height: 17px; }
 .hero .go.off { background: var(--fill); color: var(--muted); font-size: 17px; cursor: default; }
+/* all of today's is played */
+.hero.over { background: var(--rivets), var(--tex-card), var(--fill); }
+.hero.over .tag { background: var(--muted); }
+.hero.over .nm { color: var(--sub); }
+.hero.over .recent { border-color: var(--pale); }
 .ok-bg { background: var(--green); }
 .ng-bg { background: var(--tex-red), var(--red); }
 .recent { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 4px; }

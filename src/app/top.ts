@@ -50,11 +50,12 @@ interface Hero {
   body: string;
   buttons?: string;
   off?: string; // text of the bar when there is nothing to press
+  over?: boolean; // everything open today is played: the card turns gray
 }
 
 // 今日のお題, the main thing on this screen
-function heroCard({ sub, name, body, buttons = "", off = "" }: Hero): string {
-  return `<section class="card hero" aria-label="今日のお題">
+function heroCard({ sub, name, body, buttons = "", off = "", over = false }: Hero): string {
+  return `<section class="card hero${over ? " over" : ""}" aria-label="今日のお題">
     <div class="in">
       <div class="head"><span class="tag tag-red">今日のお題</span><span class="num">${sub}</span></div>
       <p class="nm" style="--n:${longestPart(name)}">${name === PREPARING ? PREPARING : facing(name)}</p>
@@ -69,8 +70,8 @@ function wayButton(mode: Daily, n: number, opponent: string): string {
   const done = resultOf(mode, n, opponent);
   const saved = done ? null : savedDaily(mode, n);
   const state = done ? `結果 ${scoreOf(done)} / ${done.marks.length}` : saved ? `再開 ${answeredCount(saved)} / ${saved.moves.length}` : "開始";
-  return `<button type="button" class="go${done ? " light" : ""}" data-act="${mode}" aria-label="${esc(`今日のお題 #${n} ${fighterName(opponent)}対面 ${FORMAT[mode]} ${state}`)}">
-    <b>${FORMAT[mode]}</b><span class="num">${state}${icon.chevron}</span>
+  return `<button type="button" class="go${done ? " done" : ""}" data-act="${mode}" aria-label="${esc(`今日のお題 #${n} ${fighterName(opponent)}対面 ${FORMAT[mode]} ${state}`)}">
+    <b>${FORMAT[mode]}</b><span class="num">${done ? icon.check : ""}${state}${icon.chevron}</span>
   </button>`;
 }
 
@@ -92,7 +93,8 @@ function dailyCard(n: number, defender: string | null): string {
   if (!puzzle) return heroCard({ sub, name: PREPARING, body: "", off: "準備中" });
   const { opponent } = puzzle;
   // the moves are left for the questions to reveal
-  const body = ways().every((mode) => resultOf(mode, n, opponent))
+  const over = ways().every((mode) => resultOf(mode, n, opponent));
+  const body = over
     ? `次のお題まで <b class="num" data-countdown>${formatCountdown(msUntilNextPuzzle(new Date()))}</b>`
     : !defender
       ? "自キャラを選んで始めます"
@@ -104,6 +106,7 @@ function dailyCard(n: number, defender: string | null): string {
     name: fighterName(opponent),
     body: `<p class="moves">${body}</p>${week(n)}`,
     buttons: ways().map((mode) => wayButton(mode, n, opponent)).join("") + (expertOpen() ? "" : lockedWay()),
+    over,
   });
 }
 
