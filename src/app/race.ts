@@ -39,7 +39,7 @@ export function race(r: ExplainRow, e: Explanation, foe: string): string {
     <p class="ln"><span>${esc(foe)}${until}</span><b class="num at-reveal">${limit}F</b></p>
     <div class="lanes" aria-hidden="true">
       <div class="lane"><i class="fill them" style="width:${at(limit)};--f:${limit}"></i></div>
-      <div class="lane"><i class="late" style="left:${at(limit)}"></i><i class="fill us${r.punishes ? " in" : ""}" style="width:${at(r.frames)};--f:${r.frames}"></i><i class="ticks"></i></div>
+      <div class="lane"><i class="late" style="left:${at(limit)}"></i><i class="fill us" style="width:${at(r.frames)};--f:${r.frames}"></i><i class="ticks"></i></div>
       <i class="line" style="left:${at(limit)}"></i>
     </div>
     <div class="axis num" aria-hidden="true">${axis.join("")}</div>
@@ -49,7 +49,7 @@ export function race(r: ExplainRow, e: Explanation, foe: string): string {
 
 // How much it had to spare or missed by, in large type
 export function gapLine(r: ExplainRow): string {
-  const text = !r.punishes ? `<b class="num">${-r.margin}F</b>足りない` : r.margin ? `<b class="num">${r.margin}F</b>の余裕で確定` : "<b>ちょうど</b>間に合う";
+  const text = !r.punishes ? `<b class="num">${-r.margin}F</b>足りず非確定` : r.margin ? `<b class="num">${r.margin}F</b>の猶予で反撃確定` : "<b>ちょうど</b>で反撃確定";
   return `<h2 class="gap at-reveal">${text}</h2>`;
 }
 

@@ -164,12 +164,12 @@ export function topScreen(): Screen {
         defender
           ? `<h1 class="sr" tabindex="-1">反確道場 ${esc(ssbu.label)}</h1>
       <section class="me"><span class="small sub">自キャラ</span><b>${breakable(fighterName(defender))}</b><button type="button" class="btn-mini" data-act="char" aria-label="自キャラを変更">変更</button></section>`
-          : `<div class="hello"><h1 tabindex="-1">反撃確定を<wbr>見極めろ！</h1><p>相手の技をガードしたあと、<b>どの反撃が間に合うか</b>を答えるクイズ。<span>毎日 5 問。</span></p></div>
+          : `<div class="hello"><h1 tabindex="-1">反撃確定を<wbr>見極めろ！</h1><p>相手の技をガードしたあと、<b>どの反撃が確定するか</b>を答えるクイズ。<span>毎日 5 問。</span></p></div>
       ${rowButton({ act: "char", title: "自キャラを選択", detail: "反撃に使うキャラ ・ あとから変更できます", main: true })}`
       }
       ${dailyCard(n)}
       ${ways().map((mode) => staleNote(mode, n)).join("")}
-      ${quizRow("ox", "この反撃、間に合う？ ・ 10 問", defender, done)}
+      ${quizRow("ox", "この反撃、確定する？ ・ 10 問", defender, done)}
       ${expert}
       ${rankCard()}
       ${defender && (Object.keys(daysLog()).length || expertOpen()) ? recordColumns(defender) : ""}

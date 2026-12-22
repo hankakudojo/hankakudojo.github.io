@@ -1,5 +1,5 @@
 /* Palette, type and textures from the design canvas (反確道場 画面設計).
-   Shadows mark what can be pressed. Green and red mark 確定, right or wrong, and 正答率 (red until perfect);
+   Shadows mark what can be pressed. Green and red mark right or wrong, and 正答率 (red until perfect), never 反撃確定 or 非確定;
    the only other red is 開始. エキスパートモード swaps the colors below for dark ones (.dark). */
 :root {
   --paper: #f4f2ee;
@@ -18,7 +18,8 @@
   --green-lit: #3f9468;
   --brass: #a6824a;
   --edge: var(--ink); /* borders and the shadows of buttons */
-  --yes: var(--green); /* 確定 as text and bars */
+  --perfect: var(--green); /* 全問正解 as text and bars */
+  --hit: var(--brass); /* 反撃確定 as text and bars */
   --slip: var(--red); /* red as text */
   --tick: rgba(42, 36, 31, 0.2);
   /* the same in both themes: the header, and text on it and on red and green */
@@ -51,7 +52,8 @@
   --pale: #5e554b;
   --red-wash: #451f19;
   --edge: #94815f;
-  --yes: #63c08f;
+  --perfect: #63c08f;
+  --hit: #e3cd9e;
   --slip: #f2907f;
   --tick: rgba(20, 17, 14, 0.45);
   --panel: #3a3028;
@@ -328,8 +330,8 @@ h1, h2, h3, p { margin: 0; }
 .foe span { font-size: 12px; color: var(--sub); }
 .foe > i { position: absolute; inset: auto 0 0; height: 6px; background: var(--fill); } /* 正答率 */
 .foe > i i { display: block; height: 100%; background: var(--slip); }
-.foe.done > i i { background: var(--yes); }
-.foe.done span { color: var(--yes); font-weight: 700; }
+.foe.done > i i { background: var(--perfect); }
+.foe.done span { color: var(--perfect); font-weight: 700; }
 .empty-list { padding: 24px 20px; font-size: 13px; color: var(--sub); }
 
 /* Before 今日のお題 */
@@ -385,9 +387,7 @@ h1, h2, h3, p { margin: 0; }
 .q-move .mv { display: inline-block; white-space: nowrap; }
 .us-panel { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; padding: 8px 0; }
 .q-main.ox .us-panel { flex: 1; max-height: 300px; animation: from-right 160ms ease-out backwards; }
-.us-name { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; font-family: var(--font-display); font-size: 48px; line-height: 1.2; }
-.us-name .prefix { font-size: 22px; font-weight: 700; }
-.us-name .form { font-size: 18px; color: var(--sub); }
+.q-move .pre { white-space: nowrap; }
 .q-move { font-family: var(--font-display); font-weight: 700; line-height: 1.3; }
 .q-move .op { display: block; font-size: 22px; }
 .q-move .mv { font-size: 48px; }
@@ -418,14 +418,11 @@ h1, h2, h3, p { margin: 0; }
   .q-main.ox .q-move .mv { font-size: 72px; line-height: 1.15; }
   .q-main.ox .q-move .mv.long { font-size: 50px; }
   .q-main.ox .q-move .gd { display: block; margin: 4px 0 0; }
-  .q-main.ox .us-name { font-size: 64px; }
-  .q-main.ox .us-name .prefix { font-size: 26px; }
 }
 /* short windows: the 6 choices and 決定 still fit without scrolling */
 @media (max-height: 700px) {
   .foe-panel { --cut: 14px; padding-top: 10px; padding-bottom: calc(8px + var(--cut)); }
   .q-main { padding-bottom: 10px; gap: 8px; }
-  .us-name { font-size: 40px; }
   .dock .q-ask { font-size: 16px; margin-bottom: 6px; }
   .q-move .op { font-size: 19px; }
   .q-move .mv { font-size: 36px; }
@@ -447,10 +444,7 @@ h1, h2, h3, p { margin: 0; }
 }
 /* ○×: the two answers */
 .ox-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.dock .ox-btns .btn { height: 96px; padding: 0 4px; flex-direction: column; font-size: 16px; }
-.ox-btns svg { width: 42px; height: 42px; }
-.ox-btns [data-act="yes"] svg { color: var(--green); }
-.ox-btns [data-act="no"] svg { color: var(--red); }
+.dock .ox-btns .btn { height: 96px; padding: 0 4px; font-family: var(--font-display); font-size: 26px; }
 @media (max-height: 700px) { .dock .ox-btns .btn { height: 76px; } }
 
 .dock { position: sticky; bottom: 0; padding: 12px calc(var(--side) + 20px) 16px; background: var(--card); border-top: 2px solid var(--edge); }
@@ -485,10 +479,8 @@ h1, h2, h3, p { margin: 0; }
 .lane i, .lanes .line { position: absolute; inset-block: 0; }
 .lane .fill { left: 0; animation: run calc(var(--f) * 1s / var(--fps)) linear var(--lead) backwards; }
 .lane .them { background: var(--ink); }
-/* gray until it is decided; green only when it is in time */
-.lane .us { background: var(--muted); }
-.lane .us.in { background: var(--yes); animation: run calc(var(--f) * 1s / var(--fps)) linear var(--lead) backwards, tint 1ms linear var(--reveal) backwards; }
-@keyframes tint { from, to { background: var(--muted); } }
+/* one color, in time or not: the line tells, and green and red are for the answer */
+.lane .us { background: var(--hit); }
 /* past the limit: the opponent can move again */
 .lane .late { right: 0; background: repeating-linear-gradient(-58deg, transparent 0 5px, var(--tick) 5px 7px); }
 .lane .ticks { inset-inline: 0; background:
@@ -509,6 +501,7 @@ h1, h2, h3, p { margin: 0; }
 .verdict svg { width: 36px; height: 36px; flex: none; }
 .verdict h1 { font-family: var(--font-display); font-size: 24px; font-weight: 700; }
 .verdict .praise { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; line-height: 1.4; font-weight: 700; }
+.verdict .fine { font-family: var(--font-display); font-size: 20px; line-height: 1.2; white-space: nowrap; }
 .chart { --label: 100px; --value: 56px; }
 .chart .line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--ink); }
 .axis { position: relative; height: 36px; margin: 0 var(--value) 0 var(--label); font-size: 12px; line-height: 1.2; color: var(--sub); }
@@ -542,9 +535,9 @@ h1, h2, h3, p { margin: 0; }
 .key { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--sub); }
 .key i { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
 .key .unit { margin-left: auto; }
-.yes { color: var(--yes); }
+.yes { color: var(--hit); }
 .no { color: var(--muted); }
-.bg-yes { background: var(--yes); }
+.bg-yes { background: var(--hit); }
 .bg-no { background: var(--muted); }
 .calc { background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 14px 0; font-size: 13px; }
 .calc .ln { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 3px 0; color: var(--sub); }

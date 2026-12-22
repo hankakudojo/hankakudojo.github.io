@@ -13,7 +13,7 @@ import { breakable, closeButton, header, longestPart, modeLabel, onAct, pressesO
 type Note = readonly [title: string, text: string];
 
 // Many skip this screen, so each title says the rule by itself and the text stays one short sentence
-const ANSWER_OX: Note = ["○ か × で答える", "その反撃が間に合うなら ○ です。"];
+const ANSWER_OX: Note = ["反撃確定か非確定かを答える", "相手が動けるようになる前に当たれば反撃確定です。"];
 const ANSWER_PICK: Note = ["確定する反撃をすべて選ぶ", "ひとつもなければ「確定なし」です。"];
 const PREMISES: readonly Note[] = [
   ["正面・密着でガード", "距離や向きのずれはないものとします。"],

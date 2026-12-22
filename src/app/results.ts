@@ -126,7 +126,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
       ${shareButtons(text)}
       ${expertNote()}
       ${rankCard()}
-      ${next ? rowButton({ act: "other", title: `${FORMAT[other]}に挑戦`, detail: other === "daily" ? "同じ 5 つの技で、確定する反撃をすべて選択" : "同じ 5 つの技で、反撃が間に合うかを判定", dark: other === "daily" }) : ""}
+      ${next ? rowButton({ act: "other", title: `${FORMAT[other]}に挑戦`, detail: other === "daily" ? "同じ 5 つの技で、確定する反撃をすべて選択" : "同じ 5 つの技で、反撃が確定するかを判定", dark: other === "daily" }) : ""}
       ${expertOpen() ? "" : rowButton({ act: "drill", title: QUIZ_NAME.ox, detail: `いろいろな相手の ${OX_COUNT} 問 ・ 何度でも` })}
       ${expertOpen() ? rowButton({ act: "train", title: `${opponent}対面を特訓`, detail: `全 ${movesOf(data, puzzle.opponent).length} 問 ・ 何度でも`, dark: true }) : ""}
       <section class="sect"><h2 class="h2">記録</h2>${resultStats(mode)}</section>
@@ -287,5 +287,5 @@ export function quizResultScreen(quiz: Quiz): Screen {
 function oxCells(defender: string, q: LastQuiz["questions"][number], against: string): string {
   const v = questionWithOptions(data, q.opponent, q.move, defender, [q.option ?? ""]).options[0];
   if (!v) throw new Error(`unknown counterattack: ${defender} ${q.option}`);
-  return `<span class="nm"><small>${against}</small>${esc(v.name)}</span><span class="adv num">${v.punishes ? (v.margin ? `${v.margin}F 余裕` : "ちょうど") : `${-v.margin}F 不足`}</span>`;
+  return `<span class="nm"><small>${against}</small>${esc(v.name)}</span><span class="adv num">${v.punishes ? (v.margin ? `${v.margin}F 猶予` : "ちょうど") : `${-v.margin}F 不足`}</span>`;
 }

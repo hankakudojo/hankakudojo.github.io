@@ -14,53 +14,53 @@
 :root {
   --tex-red: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.7%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.988 0 0 0 0 0.98 0 0 0 0 0.961 1.5 0 0 0 -0.92%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") 0 0 / 160px 160px;
   --tex-card: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%271.1%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.165 0 0 0 0 0.141 0 0 0 0 0.122 1.2 0 0 0 -0.8%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") 0 0 / 160px 160px;
-  --rivet: #E3CD9E 0 1.5px, #A6824A 2.4px 3.9px, transparent 4.6px;
+  --ink: #2A241F; --paper: #F4F2EE; --card: #FBFAF7; --sub: #5E554B; --red: #B8352A; --brass: #A6824A;
 }
 body { margin: 0; }
 .og {
-  position: relative;
-  width: 1200px; height: 630px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column;
-  background: #F4F2EE; color: #2A241F;
+  position: relative; width: 1200px; height: 630px; box-sizing: border-box; overflow: hidden;
+  background: var(--paper); color: var(--ink);
   font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
 }
-.d { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700; }
-main { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 57px 0 47px; }
-.copy { flex: none; display: flex; flex-direction: column; }
-.name { font-size: 127px; line-height: 1.1; white-space: nowrap; margin-left: -2px; }
-.sub { margin-bottom: 10px; font-size: 44px; line-height: 1.3; font-weight: 700; white-space: nowrap; }
-.daily { position: absolute; left: 53px; top: 53px; font-size: 40px; line-height: 1.3; color: #FBFAF7; background: var(--tex-red), #B8352A; padding: 6px 6px 6px 18px; transform: skewX(-10deg); }
-.q {
-  zoom: 1.155; width: 474px; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 18px 26px 24px;
-  border: 3px solid #2A241F; border-radius: 6px; box-shadow: 8px 8px 0 #2A241F;
-  background: radial-gradient(circle at 10px 10px, var(--rivet)), radial-gradient(circle at 10px calc(100% - 10px), var(--rivet)),
-    radial-gradient(circle at calc(100% - 10px) 10px, var(--rivet)), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--rivet)),
-    var(--tex-card), #FBFAF7;
+.og b, .og p { margin: 0; font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700; white-space: nowrap; }
+/* the site: its name, and what there is to play */
+.copy { position: absolute; left: 50px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.tag { display: inline-block; padding: 5px 20px 6px; transform: skewX(-12deg); color: var(--card); background: var(--ink); font-size: 31px; line-height: 1.4; }
+.tag > span { display: inline-block; transform: skewX(12deg); }
+.red { background: var(--tex-red), var(--red); }
+.daily { font-size: 40px; margin-left: 5px; }
+.sub { font-size: 42px; line-height: 1.3; margin-top: 44px !important; }
+.name { font-size: 132px; line-height: 1.12; margin-left: -3px !important; }
+.modes { display: flex; gap: 12px; margin: 40px 0 0 5px; }
+/* a question, as on its screen: the opponent at the top left, the counterattack at the bottom right */
+.q { position: absolute; right: 0; top: 0; bottom: 0; width: 540px; background: var(--paper); border-left: 5px solid var(--ink); box-shadow: -7px 0 0 var(--brass); }
+.foe { position: absolute; inset: 0 0 auto; height: 268px; box-sizing: border-box; padding: 24px 34px; color: var(--card); background: var(--tex-card), var(--ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 58px), 0 100%); }
+.foe::before {
+  content: ""; position: absolute; inset: 0; --dash: rgba(252, 250, 245, 0.2);
+  background: repeating-linear-gradient(173.6deg, transparent 0 13px, var(--dash) 13px 15px, transparent 15px 34px, var(--dash) 34px 38px, transparent 38px 46px, var(--dash) 46px 48px, transparent 48px 76px, var(--dash) 76px 79px, transparent 79px 100px);
+  mask: linear-gradient(262deg, #000 0, rgba(0, 0, 0, 0.25) 26%, transparent 52%);
 }
-.ask { height: 96px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; background: #F4F2EE; display: flex; align-items: center; justify-content: center; font-size: 60px; line-height: 1; }
-.ox { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
-.ox div { height: 126px; box-sizing: border-box; border: 2px solid #2A241F; border-radius: 4px; box-shadow: 4px 4px 0 #2A241F; background: #FBFAF7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 26px; font-weight: 700; }
-.ox svg { width: 66px; height: 66px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.foe p { position: relative; }
+.us { position: absolute; right: 34px; top: 243px; text-align: right; }
+.s { display: block; font-size: 34px; line-height: 1.3; }
+.l { display: block; font-size: 92px; line-height: 1.12; }
+.dock { position: absolute; inset: auto 0 0; height: 160px; box-sizing: border-box; padding: 24px 30px 0; background: var(--card); border-top: 4px solid var(--ink); display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.dock b { height: 104px; box-sizing: border-box; border: 4px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 var(--ink); background: var(--card); display: grid; place-items: center; font-size: 46px; }
 </style>
 </head>
 <body>
 <div class="og">
-  <b class="daily">毎日特訓！</b>
-  <main>
-    <section class="copy">
-      <div class="sub">スマブラSPの反撃確定クイズ</div>
-      <div class="d name">反確道場</div>
-    </section>
-    <section class="q">
-      <div style="font-size:25px;font-weight:700;color:#5E554B">マルス対面（マリオ使用）</div>
-      <div style="display:flex;align-items:baseline;gap:12px"><span class="d" style="font-size:64px;line-height:1.1">下強</span><span class="d" style="font-size:36px">をガード</span></div>
-      <div class="ask d">つかみ</div>
-      <div style="font-size:28px;font-weight:700;text-align:center;margin-top:2px">この反撃、間に合う？</div>
-      <div class="ox">
-        <div><svg viewBox="0 0 24 24" style="color:#2E6F4E"><circle cx="12" cy="12" r="8"/></svg>間に合う</div>
-        <div><svg viewBox="0 0 24 24" style="color:#B8352A"><path d="M5 5l14 14M19 5L5 19"/></svg>間に合わない</div>
-      </div>
-    </section>
-  </main>
+  <section class="copy">
+    <b class="tag red daily"><span>毎日特訓！</span></b>
+    <p class="sub">スマブラSPの反撃確定クイズ</p>
+    <p class="name">反確道場</p>
+    <div class="modes"><b class="tag"><span>今日のお題</span></b><b class="tag"><span>○×クイズドリル</span></b></div>
+  </section>
+  <section class="q">
+    <div class="foe"><p><span class="s">マルスの</span><span class="l">下強</span><span class="s">をガード</span></p></div>
+    <p class="us"><span class="s">マリオの</span><span class="l">つかみ</span><span class="s">で反撃</span></p>
+    <div class="dock"><b>反撃確定</b><b>非確定</b></div>
+  </section>
 </div>
 </body>
 </html>
