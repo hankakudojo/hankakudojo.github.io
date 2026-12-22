@@ -19,7 +19,7 @@ test("the design's example: Mario ftilt against Luigi", () => {
     { id: "grab", name: "つかみ", bonus: 2, limit: 15, note: "つかみはガード不可。マリオが避ける最速の手段はその場回避（3F 目から無敵）" },
   ]);
   const fair = e.rows.find((r) => r.id === "fair");
-  assert.equal(fair?.detail, `踏み切り ${data.fighters.get("luigi")?.jumpsquat} + 発生 7 + 持続 2`);
+  assert.equal(fair?.detail, `踏み切り ${data.fighters.get("luigi")?.jumpsquat} + ヒット 9`);
   assert.equal(e.rows.find((r) => r.id === "drop_jab")?.detail.startsWith("ガード解除 11 + 発生"), true);
   assert.equal(e.correct, e.rows.every((r) => r.right));
 });
@@ -28,20 +28,20 @@ test("a forward aerial that starts above the opponent counts from the frame it c
   const q = questionWithOptions(data, "bowser", "fsmash", "samus", ["nair", "fair"]);
   const [nair, fair] = q.options;
   // サムス's 空前 comes out on 6F but reaches a grounded opponent only with its last blast
-  assert.deepEqual([fair?.frames, fair?.note], [33, "攻撃発生から持続24F目でヒット"]);
+  assert.deepEqual([fair?.frames, fair?.note], [33, "攻撃発生から持続25F目でヒット"]);
   assert.equal(nair?.note, undefined);
   const e = explain(data, q, []);
-  assert.equal(e.rows.find((r) => r.id === "fair")?.detail, "踏み切り 3 + 発生 6 + 持続 24");
-  assert.equal(e.swingNote, "サムスの空前は、出始めが相手の頭上を通るため、攻撃発生（6F）から持続 24F 目の、判定が下りてきたところで比べる");
+  assert.equal(e.rows.find((r) => r.id === "fair")?.detail, "踏み切り 3 + ヒット 30");
+  assert.equal(e.swingNote, "サムスの空前は、出始めが相手の頭上を通るため、発生（6F）ではなく、判定が下りてくる持続 25F 目（30F）で比べる");
   assert.equal(explain(data, questionWithOptions(data, "bowser", "fsmash", "samus", ["nair"]), []).swingNote, null);
 });
 
 test("アイク's 空N swings down from above: it comes out on 10F, but counts from 13F", () => {
   const q = questionWithOptions(data, "mario", "fsmash", "ike", ["nair", "upb"]);
-  assert.deepEqual([q.options[0]?.frames, q.options[0]?.note], [16, "攻撃発生から持続3F目でヒット"]);
+  assert.deepEqual([q.options[0]?.frames, q.options[0]?.note], [16, "攻撃発生から持続4F目でヒット"]);
   const e = explain(data, q, []);
-  assert.equal(e.rows.find((r) => r.id === "nair")?.detail, "踏み切り 3 + 発生 10 + 持続 3");
-  assert.equal(e.swingNote, "アイクの空Nは、出始めが相手の頭上を通るため、攻撃発生（10F）から持続 3F 目の、判定が下りてきたところで比べる");
+  assert.equal(e.rows.find((r) => r.id === "nair")?.detail, "踏み切り 3 + ヒット 13");
+  assert.equal(e.swingNote, "アイクの空Nは、出始めが相手の頭上を通るため、発生（10F）ではなく、判定が下りてくる持続 4F 目（13F）で比べる");
 });
 
 test("an aerial is compared by its landing lag", () => {

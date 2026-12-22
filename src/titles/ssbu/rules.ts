@@ -164,13 +164,16 @@ export function offered(options: readonly OosOption[], move: AdvantageInput, att
   return able.flatMap((o) => (!outclassed.includes(o) ? [o] : back.includes(o) ? [{ ...o, freq: 0 as const }] : []));
 }
 
+// Which active frame of the move hits: the first active frame counts as 持続 1F 目
+export const activeFrame = (opt: Pick<OosOption, "startup" | "first">): number => opt.startup - opt.first + 1;
+
 // Every counterattack of the defender against one move, ready for judge()
 export function candidates(move: Move, attacker: Fighter, defender: Fighter, options: readonly OosOption[]): Candidate[] {
   const disadvantage = -advantage(move);
   return options.map((o) => ({
     id: o.id,
     name: o.name,
-    ...(o.hit === "down" && { note: `攻撃発生から持続${o.startup - o.first}F目でヒット` }),
+    ...(o.hit === "down" && { note: `攻撃発生から持続${activeFrame(o)}F目でヒット` }),
     priority: priority(o),
     frames: oosFrames(o, defender.jumpsquat),
     limit: punishLimit(o, disadvantage, attacker),

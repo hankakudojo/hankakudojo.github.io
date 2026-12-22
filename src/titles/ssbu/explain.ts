@@ -4,7 +4,7 @@ import { signed } from "../../core/format.ts";
 import type { Verdict } from "../../punish/judge.ts";
 import type { SsbuData } from "./data.ts";
 import type { SsbuQuestion } from "./question.ts";
-import { advantage, FIGHTER_CONDITION, GRAB_PENALTY, grabEscape, MOVE_CONDITION, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
+import { activeFrame, advantage, FIGHTER_CONDITION, GRAB_PENALTY, grabEscape, MOVE_CONDITION, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
 
 const ONE_ON_ONE = 1.2; // damage multiplier of 1-on-1 matches, shown for reference only
 
@@ -42,7 +42,7 @@ export interface GrabLimit {
 
 function detail(opt: OosOption | undefined, jumpsquat: number): string {
   if (!opt) return "";
-  const hit = opt.hit === "down" ? `発生 ${opt.first} + 持続 ${opt.startup - opt.first}` : `${opt.hit === "front" ? "前に出る" : "発生"} ${opt.startup}`;
+  const hit = `${{ "": "発生", front: "前に出る", down: "ヒット" }[opt.hit]} ${opt.startup}`;
   switch (opt.type) {
     case "upb":
     case "usmash":
@@ -135,7 +135,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
           ? `${move.kind === "projectile" ? "飛び道具" : "本体から離れた判定"}で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい`
           : null,
     footstoolNote: footstool ? `${footstool.name}は、踏むまでの F で比べる。着地隙を踏まれた相手は 27〜28F 動けず、続く技まで確定` : null,
-    swingNote: swing ? `${defender.name}の${swing.name}は、出始めが相手の頭上を通るため、攻撃発生（${swing.first}F）から持続 ${swing.startup - swing.first}F 目の、判定が下りてきたところで比べる` : null,
+    swingNote: swing ? `${defender.name}の${swing.name}は、出始めが相手の頭上を通るため、発生（${swing.first}F）ではなく、判定が下りてくる持続 ${activeFrame(swing)}F 目（${swing.startup}F）で比べる` : null,
     grabLimits,
   };
 }
