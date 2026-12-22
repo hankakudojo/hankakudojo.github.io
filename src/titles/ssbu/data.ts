@@ -26,7 +26,7 @@ export interface SsbuTexts {
 
 const MOVE_KINDS: readonly MoveKind[] = ["ground", "smash", "aerial", "special", "projectile"];
 const HITS: readonly HitPoint[] = ["", "last", "front"];
-const OPTION_TYPES: readonly OptionType[] = ["upb", "usmash", "aerial", "grab", "cmdgrab", "drop"];
+const OPTION_TYPES: readonly OptionType[] = ["upb", "usmash", "aerial", "footstool", "grab", "cmdgrab", "drop"];
 
 function where(file: string, row: Row): string {
   return `${file}: ${row["fighter"] ?? row["id"] ?? row["number"]} ${row["id"] ?? ""}`.trim();
@@ -48,6 +48,11 @@ function oneOf<T extends string>(file: string, row: Row, key: string, allowed: r
   return v;
 }
 
+// "1" or empty
+function flag(file: string, row: Row, key: string): boolean {
+  return oneOf(file, row, key, ["", "1"]) === "1";
+}
+
 export function parseData(texts: SsbuTexts): SsbuData {
   const fighters = new Map<string, Fighter>();
   for (const r of parseCsv(texts.fighters)) {
@@ -56,6 +61,7 @@ export function parseData(texts: SsbuTexts): SsbuData {
       name: r["name"] ?? "",
       jumpsquat: num("fighters.csv", r, "jumpsquat"),
       spotdodge: num("fighters.csv", r, "spotdodge"),
+      short: flag("fighters.csv", r, "short"),
     });
   }
 
@@ -93,7 +99,9 @@ export function parseData(texts: SsbuTexts): SsbuData {
       type: oneOf("oos.csv", r, "type", OPTION_TYPES),
       startup: num("oos.csv", r, "startup"),
       front: oneOf("oos.csv", r, "hit", ["", "front"] as const) === "front",
-      main: oneOf("oos.csv", r, "main", ["", "1"] as const) === "1",
+      freq: Number(oneOf("oos.csv", r, "freq", ["0", "1", "2", "3"] as const)) as OosOption["freq"],
+      max: flag("oos.csv", r, "max"),
+      missesShort: flag("oos.csv", r, "misses_short"),
     });
   }
 

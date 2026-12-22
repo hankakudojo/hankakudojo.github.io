@@ -1,7 +1,9 @@
 // Pick the choices of one question from the judged counterattacks (README「選択肢（5 択）」):
-// - what people use out of shield (main) and what is close to the limit come first. main counts as
-//   MAIN_BONUS closer, so a main one near the limit is always shown
-// - a second plain counterattack at the same distance from the limit counts as REPEAT farther.
+// - what people use out of shield (priority, given by the title) and what is close to the limit come
+//   first. Each priority level counts as PRIORITY_STEP closer. Past NEAR frames from the limit, distance
+//   counts half: with that much room, what people actually use matters more than the exact frames
+// - a second counterattack of a low priority (below COMMON) at the same distance from the limit
+//   counts as REPEAT farther.
 //   Distance, not frames: a grab and an aerial with the same frames can differ, because the
 //   grab's limit is later
 // - each question leans to one side of the limit by up to LEAN, so how many of the five punish varies
@@ -13,7 +15,9 @@ import { mulberry32, seedOf } from "../core/random.ts";
 import type { Verdict } from "./judge.ts";
 
 export const CHOICES = 5;
-export const MAIN_BONUS = 6;
+export const PRIORITY_STEP = 3;
+export const COMMON = 2;
+export const NEAR = 6;
 export const REPEAT = 3;
 export const LEAN = 3;
 
@@ -25,7 +29,8 @@ export interface Question {
 // How far from the limit, 0 on both sides of it:
 // punishes exactly at the limit (margin 0) -> 0, misses by 1F (margin -1) -> 0, misses by 2F -> 1
 function closeness(v: Verdict): number {
-  return v.punishes ? v.margin : -v.margin - 1;
+  const frames = v.punishes ? v.margin : -v.margin - 1;
+  return frames <= NEAR ? frames : NEAR + (frames - NEAR) / 2;
 }
 
 // A fixed number in [0, 1) per key and counterattack, independent of the other counterattacks
@@ -39,7 +44,7 @@ export function chooseOptions(verdicts: readonly Verdict[], key: string, choices
   const rest = verdicts.map((v, pos) => ({
     v,
     pos,
-    rank: closeness(v) - (v.main ? MAIN_BONUS : 0) + (v.punishes ? lean : -lean),
+    rank: closeness(v) - (v.priority ?? 0) * PRIORITY_STEP + (v.punishes ? lean : -lean),
     draw: draw(key, v.id),
   }));
   type Entry = (typeof rest)[number];
@@ -47,7 +52,7 @@ export function chooseOptions(verdicts: readonly Verdict[], key: string, choices
   // Take the first in rank among those that pass
   const take = (pass: (e: Entry) => boolean): Entry | undefined => {
     const seen = new Set(picked.map((p) => p.v.margin));
-    const rank = (e: Entry) => e.rank + (!e.v.main && seen.has(e.v.margin) ? REPEAT : 0);
+    const rank = (e: Entry) => e.rank + ((e.v.priority ?? 0) < COMMON && seen.has(e.v.margin) ? REPEAT : 0);
     const best = rest.filter(pass).sort((a, b) => rank(a) - rank(b) || a.draw - b.draw || a.pos - b.pos)[0];
     if (!best) return undefined;
     rest.splice(rest.indexOf(best), 1);

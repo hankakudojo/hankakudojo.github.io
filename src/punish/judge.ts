@@ -6,7 +6,7 @@ export interface Candidate {
   name: string;
   frames: number; // frames until the counterattack hits
   limit: number; // latest frame at which it is still guaranteed
-  main?: boolean; // a common choice for this defender: preferred when picking the choices
+  priority?: number; // 0 (default) and up: how much it is preferred when picking the choices
 }
 
 export interface Verdict extends Candidate {

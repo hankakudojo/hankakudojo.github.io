@@ -144,7 +144,7 @@ function calc(e: Explanation): string {
   const line = (label: string, value: string) => `<div class="ln"><span>${label}</span><b class="num">${value}</b></div>`;
   const row = (r: ExplainRow) => line(`<strong>${esc(r.name)}</strong> ${esc(r.detail)}`, `${r.frames}F`);
   const others = e.rows.filter((r) => r.right);
-  const notes = [...e.damageNotes, ...(e.advantageNote ? [e.advantageNote] : []), ...e.grabLimits.map((g) => g.note)];
+  const notes = [...e.damageNotes, ...(e.advantageNote ? [e.advantageNote] : []), ...(e.footstoolNote ? [e.footstoolNote] : []), ...e.grabLimits.map((g) => g.note)];
   return `<section class="calc" aria-label="計算">
     ${line(`<strong>ガード硬直</strong> ${esc(e.damageLabel)}`, `${e.shieldstun}F`)}
     ${line(`<strong>硬直差</strong> ${esc(e.advantageFormula)}`, `${signed(e.advantage)}F`)}

@@ -71,14 +71,14 @@ test("a punishing grab is never dropped for an aerial with the same frames", () 
 });
 
 test("a repeated margin gives way to a new one that is about as close, and which one shows varies by key", () => {
-  // margins: 9, 3, -1, -1, -1, -4, -4, -6
-  const dup = verdictsOf([3, 13, 13, 13, 16, 16, 18, 9].map((f, i) => [`d${i}`, f, 12]));
+  // margins: 17, -1, -1, -1, -4, -4, -6, 3
+  const dup = verdictsOf([5, 23, 23, 23, 26, 26, 28, 19].map((f, i) => [`d${i}`, f, 22]));
   const picked13 = new Set<string>();
   for (const key of keys) {
     const q = chooseOptions(dup, key);
     assert.equal(q.options.length, 5);
-    const near = q.options.filter((o) => o.frames === 13);
-    assert.ok(near.length >= 1 && q.options.some((o) => o.frames === 9) && q.options.some((o) => o.frames === 16), key);
+    const near = q.options.filter((o) => o.frames === 23);
+    assert.ok(near.length >= 1 && q.options.some((o) => o.frames === 19) && q.options.some((o) => o.frames === 26), key);
     near.forEach((o) => picked13.add(o.id));
   }
   assert.equal(picked13.size, 3);
@@ -97,11 +97,11 @@ test("a counterattack far from the limit does not change the question", () => {
   for (const key of keys) assert.deepEqual(chooseOptions(more, key), chooseOptions(verdicts, key));
 });
 
-test("a common counterattack (main) is shown more often than a plain one at the same distance", () => {
-  // o3 (main) and o3b share every frame; o0 is far below the limit, o9 far above it
+test("a common counterattack is shown more often than a plain one at the same distance", () => {
+  // o3 (common) and o3b share every frame; o0 is far below the limit, o9 far above it
   const rows: Candidate[] = [
-    { id: "o0", name: "o0", frames: 3, limit: 10, main: true },
-    { id: "o3", name: "o3", frames: 9, limit: 10, main: true },
+    { id: "o0", name: "o0", frames: 3, limit: 10, priority: 2 },
+    { id: "o3", name: "o3", frames: 9, limit: 10, priority: 2 },
     { id: "o3b", name: "o3b", frames: 9, limit: 10 },
     { id: "o5", name: "o5", frames: 11, limit: 10 },
     { id: "o6", name: "o6", frames: 12, limit: 10 },
@@ -120,12 +120,22 @@ test("a common counterattack (main) is shown more often than a plain one at the 
   assert.ok(far > 0); // 7F under the limit, but common: still shown at times
 });
 
+test("with room to spare, a common counterattack comes before a plain one that is closer", () => {
+  // 46F of time: everything lands, so what people use matters more than which one is slower
+  const rows = [["usmash", 9, 3], ["nair", 6, 3], ["fair", 19, 0], ["drop_ftilt", 16, 1], ["drop_dtilt", 16, 1], ["drop_dsmash", 16, 1], ["drop_fsmash", 26, 2]]
+    .map(([id, frames, priority]) => ({ id, name: id, frames, limit: 46, priority }) as Candidate);
+  for (const key of keys) {
+    const ids = chooseOptions(judge(rows), key).options.map((o) => o.id);
+    for (const id of ["usmash", "nair", "drop_fsmash"]) assert.ok(ids.includes(id), `${key}: ${ids}`);
+  }
+});
+
 test("common counterattacks near the limit are always shown, even at the same distance", () => {
   // The reported case: 空N 8F and つかみ 10F (limit 8F) both miss by 2F, and only one of them was shown
   const ness: Candidate[] = [
-    ["usmash", 10, 6, true], ["nair", 8, 6, true], ["fair", 11, 6, false], ["db", 10, 6, false], ["grab", 10, 8, true],
-    ["drop_jab", 14, 6, false], ["drop_ftilt", 18, 6, false], ["drop_dtilt", 14, 6, false], ["drop_fsmash", 32, 6, false],
-  ].map(([id, frames, limit, main]) => ({ id, name: id, frames, limit, main }) as Candidate);
+    ["usmash", 10, 6, 3], ["nair", 8, 6, 3], ["fair", 11, 6, 1], ["db", 10, 6, 1], ["grab", 10, 8, 2],
+    ["drop_jab", 14, 6, 1], ["drop_ftilt", 18, 6, 1], ["drop_dtilt", 14, 6, 1], ["drop_fsmash", 32, 6, 2],
+  ].map(([id, frames, limit, priority]) => ({ id, name: id, frames, limit, priority }) as Candidate);
   for (const key of keys) {
     const ids = chooseOptions(judge(ness), key).options.map((o) => o.id);
     for (const id of ["usmash", "nair", "grab"]) assert.ok(ids.includes(id), `${key}: ${ids}`);

@@ -114,7 +114,8 @@ test("a projectile adds the shield's hitlag, which its shooter does not share (U
 
 test("the defender's common counterattacks are marked, and ones that miss in front are gone", () => {
   const ness = data.oos.get("ness") ?? [];
-  assert.deepEqual(ness.filter((o) => o.main).map((o) => o.id).sort(), ["grab", "nair", "usmash"]);
+  assert.deepEqual(ness.filter((o) => o.freq === 3).map((o) => o.id).sort(), ["nair", "usmash"]);
+  assert.equal(ness.find((o) => o.id === "grab")?.freq, 2);
   assert.ok(!ness.some((o) => o.id === "drop_utilt"));
   assert.ok(!movesOf(data, "ness").some((m) => m.id === "utilt"));
 });

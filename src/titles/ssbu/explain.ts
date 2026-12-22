@@ -27,6 +27,7 @@ export interface Explanation {
   advantage: number;
   advantageFormula: string; // 7 −（全体 25 − 発生 5）
   advantageNote: string | null;
+  footstoolNote: string | null;
   grabLimits: GrabLimit[]; // つかみ and command grabs shown here, whose limit is later
 }
 
@@ -48,6 +49,8 @@ function detail(opt: OosOption | undefined, jumpsquat: number): string {
     case "aerial":
     case "cmdgrab":
       return `踏み切り ${jumpsquat} + ${hit}`;
+    case "footstool":
+      return `踏み切り ${jumpsquat} + 踏み ${opt.startup}`;
     case "grab":
       return `${hit} + つかみの遅れ ${GRAB_PENALTY}`;
     case "drop":
@@ -83,6 +86,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
   const adv = advantage(move);
   const limit = -adv;
   const shown = (type: OosOption["type"]) => rows.find((r) => opts.find((o) => o.id === r.id)?.type === type);
+  const footstool = shown("footstool");
   const grabLimits: GrabLimit[] = [];
   const grab = shown("grab");
   if (grab) {
@@ -128,6 +132,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
         : move.shieldLag
           ? `${move.kind === "projectile" ? "飛び道具" : "本体から離れた判定"}で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい`
           : null,
+    footstoolNote: footstool ? `${footstool.name}は、踏むまでの F で比べる。着地隙を踏まれた相手は 27〜28F 動けず、続く技まで確定` : null,
     grabLimits,
   };
 }

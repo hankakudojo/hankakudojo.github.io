@@ -3,7 +3,7 @@ import { shuffle } from "../../core/random.ts";
 import { judge } from "../../punish/judge.ts";
 import { chooseOptions, type Question } from "../../punish/question.ts";
 import type { Puzzle, SsbuData } from "./data.ts";
-import { advantage, candidates, type Fighter, type Move } from "./rules.ts";
+import { advantage, candidates, offered, type Fighter, type Move } from "./rules.ts";
 
 export interface SsbuQuestion extends Question {
   move: Move;
@@ -29,7 +29,7 @@ export function questionFor(data: SsbuData, move: Move, defenderId: string, key:
   const defender = fighter(data, defenderId);
   const options = data.oos.get(defenderId);
   if (!options?.length) throw new Error(`no counterattacks in oos.csv: ${defenderId}`);
-  const verdicts = judge(candidates(move, attacker, defender, options));
+  const verdicts = judge(candidates(move, attacker, defender, offered(options, move, attacker, defender.jumpsquat)));
   return { ...chooseOptions(verdicts, key), move, attacker, defender, disadvantage: -advantage(move) };
 }
 
@@ -54,7 +54,7 @@ export function trainingQuestions(
 }
 
 // A question whose options were fixed earlier (a saved game), judged with the current data.
-// An option since removed from the data drops out.
+// An option since removed from the data drops out; one no longer offered against this opponent stays.
 export function questionWithOptions(
   data: SsbuData,
   opponentId: string,

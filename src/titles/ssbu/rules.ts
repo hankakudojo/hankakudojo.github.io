@@ -5,13 +5,14 @@ import type { Candidate } from "../../punish/judge.ts";
 export type MoveKind = "ground" | "smash" | "aerial" | "special" | "projectile";
 // Which hit of the move the question assumes (data/ssbu/README.md「moves.csv」)
 export type HitPoint = "" | "last" | "front";
-export type OptionType = "upb" | "usmash" | "aerial" | "grab" | "cmdgrab" | "drop";
+export type OptionType = "upb" | "usmash" | "aerial" | "footstool" | "grab" | "cmdgrab" | "drop";
 
 export interface Fighter {
   id: string;
   name: string;
   jumpsquat: number;
   spotdodge: number; // first intangible frame of spot dodge
+  short: boolean; // stands low enough that high attacks miss it (see OosOption.missesShort)
 }
 
 export interface Move {
@@ -34,7 +35,9 @@ export interface OosOption {
   type: OptionType;
   startup: number; // the frame it first hits an opponent in front
   front: boolean; // an earlier hitbox comes out behind, so startup is the first one in front
-  main: boolean; // a common out-of-shield choice of this fighter: shown more often (README「選択肢（5 択）」)
+  freq: 0 | 1 | 2 | 3; // how often it is used out of shield: 3 first choice, 2 common, 1 depends on the situation, 0 hardly ever
+  max: boolean; // the most damage this fighter gets at that speed (最大反撃)
+  missesShort: boolean; // tends to miss short opponents, so it is not offered against them
 }
 
 // Fighters whose moves change with a state; the data assumes this state (data/ssbu/README.md「前提」)
@@ -95,6 +98,9 @@ export function oosFrames(opt: Pick<OosOption, "type" | "startup">, jumpsquat: n
     case "cmdgrab":
       // an aerial or a special done from a jump starts on the first airborne frame (matches UFD's OoS figures)
       return jumpsquat + opt.startup;
+    case "footstool":
+      // up to the footstool itself: the opponent is then stuck for 27-28F, long enough for the follow-up
+      return jumpsquat + opt.startup;
     case "grab":
       return opt.startup + GRAB_PENALTY;
     case "drop":
@@ -127,13 +133,30 @@ export function punishLimit(
   }
 }
 
+// How much an option is preferred when picking the choices (README「選択肢（5 択）」).
+// A 最大反撃 is worth knowing however rarely it is used, so it never falls below a common one
+export function priority(opt: Pick<OosOption, "freq" | "max">): number {
+  return opt.max ? Math.max(opt.freq, 2) : opt.freq;
+}
+
+// The options a question may offer against this move
+export function offered(options: readonly OosOption[], move: AdvantageInput, attacker: Pick<Fighter, "short">, jumpsquat: number): OosOption[] {
+  return options.filter((o) => {
+    if (attacker.short && o.missesShort) return false;
+    // A footstool stuns an opponent in landing lag, but not one still in the motion of a ground move.
+    // Sources put the fastest one at the first or the second airborne frame, so it is left out where that frame decides the answer
+    if (o.type === "footstool") return move.kind === "aerial" && -advantage(move) !== oosFrames(o, jumpsquat);
+    return true;
+  });
+}
+
 // Every counterattack of the defender against one move, ready for judge()
 export function candidates(move: Move, attacker: Fighter, defender: Fighter, options: readonly OosOption[]): Candidate[] {
   const disadvantage = -advantage(move);
   return options.map((o) => ({
     id: o.id,
     name: o.name,
-    main: o.main,
+    priority: priority(o),
     frames: oosFrames(o, defender.jumpsquat),
     limit: punishLimit(o, disadvantage, attacker),
   }));

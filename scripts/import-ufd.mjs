@@ -182,9 +182,9 @@ function parseSpotDodge(html) {
 const csv = (rows) => rows.map((r) => r.map((v) => (v ?? "")).join(",")).join("\n") + "\n";
 
 await mkdir(CACHE, { recursive: true });
-const fighters = [["id", "name", "jumpsquat", "spotdodge"]];
+const fighters = [["id", "name", "jumpsquat", "spotdodge", "short"]];
 const moves = [["fighter", "id", "name", "kind", "damage", "startup", "hit", "total", "landing_lag", "shieldstun_mult", "shield_lag", "source", "note"]];
-const oos = [["fighter", "id", "name", "type", "startup", "hit", "main", "source", "note"]];
+const oos = [["fighter", "id", "name", "type", "startup", "hit", "freq", "max", "misses_short", "source", "note"]];
 const report = { skipped: [], mismatched: [], oosMismatch: [] };
 
 for (const [slug, jaName] of Object.entries(FIGHTERS)) {
@@ -194,7 +194,7 @@ for (const [slug, jaName] of Object.entries(FIGHTERS)) {
   const jumpsquat = JUMPSQUAT[slug] ?? 3;
   const spotdodge = parseSpotDodge(html);
   if (spotdodge === null) throw new Error(`${slug}: spot dodge intangibility not found`);
-  fighters.push([slug, jaName, jumpsquat, spotdodge]);
+  fighters.push([slug, jaName, jumpsquat, spotdodge, ""]);
   const parsed = parseMoves(html);
 
   for (const m of parsed) {
@@ -234,7 +234,7 @@ for (const [slug, jaName] of Object.entries(FIGHTERS)) {
       report.oosMismatch.push(`${slug} ${ufdName}: ours ${frames} / UFD ${ufdOos[ufdName]}`);
       continue;
     }
-    oos.push([slug, id, name, type, m.firstActive, "", "", "UFD", ""]);
+    oos.push([slug, id, name, type, m.firstActive, "", 1, "", "", "UFD", ""]);
   }
 }
 
