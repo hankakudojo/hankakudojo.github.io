@@ -6,7 +6,8 @@ import { esc } from "../core/html.ts";
 import { currentStreak, isPerfect, scoreOf, type DailyResult } from "../core/records.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
 import { openDaily, openQuiz, savedDaily } from "./actions.ts";
-import { chosenDefender, data, expertOpen, fighterName, FORMAT, QUIZ_NAME, ssbu, today, TITLE, type Screen } from "./context.ts";
+import { chosenDefender, data, expertLeft, expertOpen, fighterName, FORMAT, QUIZ_NAME, ssbu, today, TITLE, type Screen } from "./context.ts";
+import { expertNote } from "./expert.ts";
 import { go } from "./nav.ts";
 import { daysLog, getGame, getLog, resultOf } from "./state.ts";
 import { recordColumns } from "./stats.ts";
@@ -74,7 +75,7 @@ function wayButton(mode: Daily, n: number, opponent: string): string {
 }
 
 // 4択 before エキスパートモード is open
-const comingWay = `<div class="go off"><b>${FORMAT.daily}</b><span>近日開放予定</span></div>`;
+const lockedWay = () => `<div class="go off"><b>${FORMAT.daily}</b><span class="num">あと ${expertLeft()} 問で開放</span></div>`;
 
 function dailyCard(n: number, defender: string | null): string {
   if (n < 1) {
@@ -102,7 +103,7 @@ function dailyCard(n: number, defender: string | null): string {
     sub,
     name: fighterName(opponent),
     body: `<p class="moves">${body}</p>${week(n)}`,
-    buttons: ways().map((mode) => wayButton(mode, n, opponent)).join("") + (expertOpen() ? "" : comingWay),
+    buttons: ways().map((mode) => wayButton(mode, n, opponent)).join("") + (expertOpen() ? "" : lockedWay()),
   });
 }
 
@@ -140,8 +141,8 @@ export function topScreen(): Screen {
   const n = today();
   const defender = chosenDefender();
   const expert = expertOpen()
-    ? `<section class="sect"><h2 class="h2">エキスパートモード</h2>${trainingRow()}${quizRow("random", "相手も技もおまかせの 4択 ・ 何度でも", defender)}</section>`
-    : "";
+    ? `<section class="sect"><h2 class="h2">エキスパートモード</h2>${expertNote()}${trainingRow()}${quizRow("random", "相手も技もおまかせの 4択 ・ 何度でも", defender)}</section>`
+    : expertNote();
   return {
     title: TITLE,
     html: `

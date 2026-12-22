@@ -19,6 +19,7 @@ export interface GameState {
   defender: string;
   moves: string[]; // move ids, in play order
   options: string[][]; // option ids shown, per question; the one asked about in ○×
+  retry?: true; // only questions missed before
   picks: (string[] | null)[]; // [] means 確定なし, or × in ○×
   marks: (boolean | null)[];
   index: number;
@@ -27,7 +28,7 @@ export interface GameState {
   shownAt: number | null; // when the current question was shown; null outside questions
 }
 
-export type GameSetup = Pick<GameState, "mode" | "number" | "opponent" | "opponents" | "defender" | "moves" | "options">;
+export type GameSetup = Pick<GameState, "mode" | "number" | "opponent" | "opponents" | "defender" | "moves" | "options" | "retry">;
 
 export function startGame(setup: GameSetup, now: number): GameState {
   return {

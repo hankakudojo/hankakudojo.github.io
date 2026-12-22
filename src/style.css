@@ -64,12 +64,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .bar .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .bar a, .bar button { color: var(--card); }
-.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; flex: none; text-decoration: none; }
-.seal {
-  width: 28px; height: 28px; display: grid; place-items: center; flex: none;
-  background: var(--tex-red), var(--red); color: var(--card); border-radius: 4px; box-shadow: 0 0 0 2px var(--brass);
-  font-family: var(--font-display); font-weight: 700; font-size: 16px;
-}
+.brand { display: flex; align-items: center; min-height: 44px; flex: none; text-decoration: none; }
 .brand .name { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.08em; }
 .label-btn {
   height: 36px; padding: 0 12px; cursor: pointer; flex: none; position: relative;
@@ -88,7 +83,7 @@ h1, h2, h3, p { margin: 0; }
 .ctx:not(:last-child) b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 359px) {
   .ctx i { display: none; }
-  .brand:has(~ .label-btn):has(~ .ctx) .name { display: none; } /* 自キャラ and 特訓を終了 take its place */
+  .brand:has(~ .label-btn):has(~ .ctx) .name { font-size: 15px; letter-spacing: 0; } /* room for 自キャラ and 特訓を終了 */
 }
 .steps { margin: 4px 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .steps span { height: 16px; border-radius: 2px; display: grid; place-items: center; font-size: 11px; line-height: 1; font-weight: 700; background: #4b4239; }
@@ -198,6 +193,14 @@ h1, h2, h3, p { margin: 0; }
 .notice { font-size: 13px; color: var(--sub); }
 .notice button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--ink); font-size: 13px; min-height: 32px; }
 
+/* エキスパートモード: how far it is, and that it has opened */
+.expert-note { font-size: 13px; line-height: 1.6; padding: 10px 14px 12px; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; display: flex; flex-direction: column; gap: 6px; }
+.expert-note p:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.expert-note b { font-size: 14px; }
+.expert-note strong { font-size: 20px; }
+.expert-note.open { border: 2px solid var(--green); gap: 2px; }
+.gauge { display: block; height: 8px; background: var(--fill); }
+.gauge i { display: block; height: 100%; background: var(--ink); }
 
 /* Lists of fighters */
 .search { padding: 16px 20px 12px; position: relative; }

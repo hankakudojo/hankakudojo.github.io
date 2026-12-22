@@ -12,7 +12,7 @@ import { currentRoute, go, initNav, type Route } from "./nav.ts";
 import { charScreen, trainScreen } from "./pickers.ts";
 import { playScreen } from "./play.ts";
 import { quizResultScreen, resultScreen, trainResultScreen } from "./results.ts";
-import { STORE_PREFIX } from "./state.ts";
+import { setExpertSeen, STORE_PREFIX } from "./state.ts";
 import { topScreen } from "./top.ts";
 
 // The screens of エキスパートモード. The browser's history may lead to one before it is open
@@ -32,7 +32,10 @@ function isExpert(route: Route): boolean {
 }
 
 function build(route: Route): Screen {
-  if (isExpert(route) && !expertOpen()) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
+  if (isExpert(route)) {
+    if (!expertOpen()) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
+    setExpertSeen();
+  }
   switch (route.name) {
     case "top":
       return topScreen();

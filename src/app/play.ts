@@ -9,7 +9,7 @@ import { endQuiz, endTraining, finishGame } from "./actions.ts";
 import { data, fighterName, today, TITLE, type Screen } from "./context.ts";
 import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
-import { clearGame, getGame, setGame } from "./state.ts";
+import { clearGame, countDrillCorrect, getGame, setGame } from "./state.ts";
 import { breakable, header, icon, markIcon, onAct, optionName, pressesOther } from "./ui.ts";
 
 const quit = (mode: Mode) => () => (mode === "random" || mode === "ox" ? endQuiz(mode) : endTraining());
@@ -152,7 +152,10 @@ function oxScreen(g: GameState, q: SsbuQuestion, asked: Verdict): Screen {
         if (performance.now() - shownAt < SETTLE_MS) return;
         const latest = getGame(g.mode);
         if (!latest || latest.index !== g.index || latest.phase !== "question") return refresh();
-        setGame(submit(latest, yes ? [asked.id] : [], q.answer, Date.now()));
+        const answered = submit(latest, yes ? [asked.id] : [], q.answer, Date.now());
+        setGame(answered);
+        // towards エキスパートモード, except for questions already explained once
+        if (g.mode === "ox" && !answered.retry && answered.marks[g.index]) countDrillCorrect();
         refresh();
       };
       onAct(root, { yes: () => answer(true), no: () => answer(false), quit: quit(g.mode) });

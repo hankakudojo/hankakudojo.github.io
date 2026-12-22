@@ -22,7 +22,7 @@ export const icon = {
 export function header(right: string, below = ""): string {
   return `<header class="bar">
     <div class="row">
-      <a class="brand" href="./" data-act="home" aria-label="反確道場 ホームへ"><span class="seal" aria-hidden="true">反</span><span class="name">反確道場</span></a>
+      <a class="brand" href="./" data-act="home" aria-label="反確道場 ホームへ"><span class="name">反確道場</span></a>
       ${right}
     </div>
     ${below}

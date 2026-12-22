@@ -1,12 +1,12 @@
 // 遊び方: the rules, how the answer is worked out, and what the questions assume.
 // Written in short polite sentences that talk to the player, unlike the terse labels elsewhere
-import { expertOpen, TITLE, type Screen } from "./context.ts";
+import { expertOpen, ssbu, TITLE, type Screen } from "./context.ts";
 import { back } from "./nav.ts";
 import { closeButton, header, onAct, pageTitle, siteFoot } from "./ui.ts";
 
 // Before and after エキスパートモード opens
-const COMING = `<h3>エキスパートモード（近日開放予定）</h3>
-        <p>4 つの反撃から、確定するものをすべて選ぶ 4択のモードです。開放まで、○×で腕をみがいてお待ちください。</p>`;
+const LOCKED = `<h3>エキスパートモード</h3>
+        <p>4 つの反撃から、確定するものをすべて選ぶ 4択のモードです。○×で ${ssbu.expertAt} 問正解すると開放されます。今日のお題の○×と、○×クイズドリルの正解を合わせて数えます。まちがえた問題の解き直しは数えません。</p>`;
 const EXPERT = `<h3>エキスパートモード</h3>
         <p>4択に挑戦するモードです。4 つの反撃から、確定するものをすべて選びます。ひとつもなければ「確定なし」が正解です。次の 3 つで遊べます。</p>
         <h3>今日のお題 エキスパート</h3>
@@ -34,7 +34,7 @@ export function helpScreen(): Screen {
         <p>解説を読んでいる間は時計が止まるので、あわてなくて大丈夫です。途中で自キャラを変えたときは、始める前の画面で、最初からか続きからかを選べます。</p>
         <h3>○×クイズドリル</h3>
         <p>いろいろな相手の技に ○×で答える 10 問です。何度でも挑戦できます。出るのは、実戦でよく使う技だけ。結果の投稿もできます。</p>
-        ${expertOpen() ? EXPERT : COMING}
+        ${expertOpen() ? EXPERT : LOCKED}
       </section>
       <section>
         <h2>確定の判定</h2>
@@ -67,7 +67,7 @@ export function helpScreen(): Screen {
       <section>
         <h2>記録</h2>
         <p>記録は、このブラウザの中だけに保存します。ログインはありませんし、サーバーにも送りません。</p>
-        <p>そのかわり、端末やブラウザを変えたり、閲覧データを消したりすると、記録は途切れてしまいます。Safari では、7 日間開かないと消えることもあります。続けて遊ぶときは、ホーム画面に追加しておくと安心です。</p>
+        <p>そのかわり、端末やブラウザを変えたり、閲覧データを消したりすると、記録は途切れてしまいます。エキスパートモードも、正解の数え直しになります。Safari では、7 日間開かないと消えることもあります。続けて遊ぶときは、ホーム画面に追加しておくと安心です。</p>
       </section>
       <section>
         <h2>異論と修正</h2>
