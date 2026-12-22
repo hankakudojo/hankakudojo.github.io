@@ -627,11 +627,11 @@ h1, h2, h3, p { margin: 0; }
 .help ul { margin: 8px 0 0; padding-left: 1.2em; font-size: 14px; line-height: 1.7; }
 .help li + li { margin-top: 6px; }
 
-/* The ad (ads.ts): one fixed size, away from the buttons above and the links below. Unseen until it is filled */
+/* The ad (ads.ts): one fixed size, away from the buttons above and the links below. Gone when there is no ad to show */
 .ad { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px 0; }
-.ad:not(:has([data-ad-status="filled"])) { height: 0; padding: 0; overflow: hidden; visibility: hidden; }
+.ad:has([data-ad-status="unfilled"]) { display: none; }
 .ad-label { font-size: 11px; color: var(--sub); }
-.ad .adsbygoogle { display: block; flex: none; width: 320px; height: 100px; }
+.ad .adsbygoogle { flex: none; }
 
 .site-foot { padding: 8px 20px 28px; font-size: 12px; line-height: 1.8; color: var(--sub); text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .site-foot a, .site-foot .link { color: var(--sub); }
