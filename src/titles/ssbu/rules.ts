@@ -5,13 +5,16 @@ import type { Candidate } from "../../punish/judge.ts";
 export type MoveKind = "ground" | "smash" | "aerial" | "special" | "projectile";
 // Which hit of the move the question assumes (data/ssbu/README.md「moves.csv」)
 export type HitPoint = "" | "last" | "front";
-export type OptionType = "upb" | "usmash" | "aerial" | "grab" | "cmdgrab" | "drop";
+// Which hit of a counterattack the frames count to (data/ssbu/README.md「oos.csv」)
+export type OosHit = "" | "front" | "down";
+export type OptionType = "upb" | "usmash" | "aerial" | "footstool" | "grab" | "cmdgrab" | "drop";
 
 export interface Fighter {
   id: string;
   name: string;
   jumpsquat: number;
   spotdodge: number; // first intangible frame of spot dodge
+  short: boolean; // stands low enough that high attacks miss it (see OosOption.missesShort)
 }
 
 export interface Move {
@@ -22,10 +25,11 @@ export interface Move {
   damage: number;
   startup: number; // grounded moves: the frame of the hit the question assumes (see hit)
   hit: HitPoint; // "": first active frame; last: last hit of a multi-hit move; front: first hit in front (earlier ones are behind)
-  shieldLag: number; // projectiles: the shield's hitlag, which the shooter does not share (0 otherwise)
+  shieldLag: number; // projectiles and smashes that hit with a separate object: the shield's hitlag, which the attacker does not share (0 otherwise)
   total: number | null; // ground moves
   landingLag: number | null; // aerials
   mult: number; // shieldstun multiplier of the move itself (1 unless noted)
+  use: 0 | 1 | 2 | 3; // how often it is seen in matches (3 = most)
 }
 
 export interface OosOption {
@@ -33,8 +37,12 @@ export interface OosOption {
   name: string;
   type: OptionType;
   startup: number; // the frame it first hits an opponent in front
-  front: boolean; // an earlier hitbox comes out behind, so startup is the first one in front
-  main: boolean; // a common out-of-shield choice of this fighter: shown more often (README「選択肢（5 択）」)
+  hit: OosHit; // "": first active frame; front: earlier ones come out behind; down: earlier ones pass over the head, and the swing comes down on this frame
+  freq: 0 | 1 | 2 | 3; // how often it is used out of shield: 3 first choice, 2 common, 1 depends on the situation, 0 hardly ever
+  max: boolean; // the most damage this fighter gets at that speed (最大反撃)
+  missesShort: boolean; // tends to miss short opponents, so it is not offered against them
+  combo: boolean; // starts combos, which pays more than its own damage
+  better: string[]; // options of the same fighter that are as fast and hit harder: this one is rarely worth using
 }
 
 // Fighters whose moves change with a state; the data assumes this state (data/ssbu/README.md「前提」)
@@ -42,12 +50,28 @@ export const FIGHTER_CONDITION: Readonly<Record<string, string>> = {
   ice_climbers: "ポポのみ（ナナなし）",
   lucario: "波導の補正 1.0 倍",
   joker: "アルセーヌなし",
-  steve: "道具の素材は鉄",
+  rosalina_and_luma: "チコの攻撃は含まない",
+};
+
+// Conditions of single moves, keyed "fighter:move" (data/ssbu/README.md「前提」)
+export const MOVE_CONDITION: Readonly<Record<string, string>> = {
+  "olimar:fsmash": "赤ピクミン",
+  "olimar:usmash": "赤ピクミン",
+  "olimar:dsmash": "赤ピクミン",
+  "minmin:fsmash": "アームはラムラム",
+  "snake:usmash": "砲弾は含まない",
+  "robin:fsmash": "サンダーソード",
+  "robin:dsmash": "サンダーソード",
+  "hero:fsmash": "会心の一撃なし",
+  "hero:usmash": "会心の一撃なし",
+  "hero:dsmash": "会心の一撃なし",
+  "inkling:usmash": "インクあり",
 };
 
 const TYPE_MULT: Record<MoveKind, number> = { ground: 1, smash: 0.725, aerial: 0.33, special: 1, projectile: 0.29 };
 const SHIELDSTUN_CAP = 60;
 export const SHIELD_DROP = 11;
+const ENOUGH = 6; // options to choose the four from
 export const GRAB_PENALTY = 4; // grabbing after the shield was hit
 
 // Before the 60F cap. The epsilon guards against float error when the product is an exact integer
@@ -65,7 +89,7 @@ type AdvantageInput = Pick<Move, "damage" | "kind" | "startup" | "total" | "land
 export function advantage(move: AdvantageInput): number {
   const ss = shieldstun(move.damage, move.kind, move.mult);
   if (move.kind === "aerial") return ss - (move.landingLag ?? NaN);
-  // a projectile does not freeze its shooter, so the defender also loses the shield's hitlag
+  // a projectile or a separate object does not freeze the attacker, so the defender also loses the shield's hitlag
   return ss + (move.shieldLag ?? 0) - ((move.total ?? NaN) - move.startup);
 }
 
@@ -78,6 +102,9 @@ export function oosFrames(opt: Pick<OosOption, "type" | "startup">, jumpsquat: n
     case "aerial":
     case "cmdgrab":
       // an aerial or a special done from a jump starts on the first airborne frame (matches UFD's OoS figures)
+      return jumpsquat + opt.startup;
+    case "footstool":
+      // up to the footstool itself: the opponent is then stuck for 27-28F, long enough for the follow-up
       return jumpsquat + opt.startup;
     case "grab":
       return opt.startup + GRAB_PENALTY;
@@ -111,13 +138,39 @@ export function punishLimit(
   }
 }
 
+// How much an option is preferred when picking the choices (README「選択肢（4 択）」).
+// A 最大反撃 is worth knowing however rarely it is used, so it never falls below a common one.
+// One that has to wait for the swing to come down is a level lower than it would be: it is slow and easy to misjudge
+export function priority(opt: Pick<OosOption, "freq" | "max" | "hit">): number {
+  return (opt.max ? Math.max(opt.freq, 2) : opt.freq) - (opt.hit === "down" ? 1 : 0);
+}
+
+// The options a question may offer against this move
+export function offered(options: readonly OosOption[], move: AdvantageInput, attacker: Pick<Fighter, "short">, jumpsquat: number): OosOption[] {
+  const able = options.filter((o) => {
+    if (attacker.short && o.missesShort) return false;
+    // A footstool stuns an opponent in landing lag, but not one still in the motion of a ground move.
+    // Sources put the fastest one at the first or the second airborne frame, so it is left out where that frame decides the answer
+    if (o.type === "footstool") return move.kind === "aerial" && -advantage(move) !== oosFrames(o, jumpsquat);
+    return true;
+  });
+  // Nobody uses an option when another is as fast and hits harder, unless it starts combos. The quickest of these come back,
+  // as the least preferred, for fighters with too few others to make different questions
+  const outclassed = able.filter((o) => !o.combo && o.better.some((id) => able.some((b) => b.id === id)));
+  const back = [...outclassed]
+    .sort((a, b) => priority(b) - priority(a) || oosFrames(a, jumpsquat) - oosFrames(b, jumpsquat))
+    .slice(0, Math.max(0, ENOUGH - (able.length - outclassed.length)));
+  return able.flatMap((o) => (!outclassed.includes(o) ? [o] : back.includes(o) ? [{ ...o, freq: 0 as const }] : []));
+}
+
 // Every counterattack of the defender against one move, ready for judge()
 export function candidates(move: Move, attacker: Fighter, defender: Fighter, options: readonly OosOption[]): Candidate[] {
   const disadvantage = -advantage(move);
   return options.map((o) => ({
     id: o.id,
     name: o.name,
-    main: o.main,
+    ...(o.hit === "down" && { note: `${o.startup}F目の持続で判定` }),
+    priority: priority(o),
     frames: oosFrames(o, defender.jumpsquat),
     limit: punishLimit(o, disadvantage, attacker),
   }));

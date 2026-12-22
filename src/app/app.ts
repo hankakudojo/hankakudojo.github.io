@@ -10,7 +10,7 @@ import { introScreen } from "./intro.ts";
 import { currentRoute, initNav, type Route } from "./nav.ts";
 import { charScreen, trainScreen } from "./pickers.ts";
 import { playScreen } from "./play.ts";
-import { resultScreen, trainResultScreen } from "./results.ts";
+import { randomResultScreen, resultScreen, trainResultScreen } from "./results.ts";
 import { STORE_PREFIX } from "./state.ts";
 import { topScreen } from "./top.ts";
 
@@ -25,7 +25,7 @@ function build(route: Route): Screen {
     case "char":
       return charScreen(route.then);
     case "intro":
-      return introScreen(route.opponent);
+      return introScreen(route.random ? { random: true } : { training: route.opponent });
     case "play":
       return playScreen(route.mode);
     case "result":
@@ -34,6 +34,8 @@ function build(route: Route): Screen {
       return trainScreen();
     case "train-result":
       return trainResultScreen();
+    case "random-result":
+      return randomResultScreen();
     default:
       return topScreen(); // the browser's history may hold a screen that no longer exists
   }
@@ -81,7 +83,7 @@ export function startApp(): void {
   // another tab saved a result or a game: redraw the screens that show records (not a game in progress)
   window.addEventListener("storage", (e) => {
     const route = currentRoute();
-    if ((e.key === null || e.key.startsWith(STORE_PREFIX)) && ["top", "result", "train", "train-result"].includes(route.name)) render(route);
+    if ((e.key === null || e.key.startsWith(STORE_PREFIX)) && ["top", "result", "train", "train-result", "random-result"].includes(route.name)) render(route);
   });
   initEffects();
   initNav(render);

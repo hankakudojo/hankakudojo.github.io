@@ -3,18 +3,19 @@
 // returns to the top with the game saved, and an answered question cannot be reopened.
 import type { Mode } from "../core/game.ts";
 
-export type Then = { kind: "daily" } | { kind: "train"; opponent: string };
+export type Then = { kind: "daily" } | { kind: "train"; opponent: string } | { kind: "random" };
 
 export type Route =
   | { name: "top" }
   | { name: "help" }
   | { name: "about" }
   | { name: "char"; then?: Then }
-  | { name: "intro"; opponent?: string } // with an opponent: 特訓
+  | { name: "intro"; opponent?: string; random?: boolean } // with an opponent: 特訓; neither: 今日のお題
   | { name: "play"; mode: Mode }
   | { name: "result"; number: number }
   | { name: "train" }
-  | { name: "train-result" };
+  | { name: "train-result" }
+  | { name: "random-result" };
 
 interface Entry {
   route: Route;
@@ -44,7 +45,7 @@ export function initNav(render: (route: Route) => void): void {
   base = current.depth;
   // a share page /ssbu/12/ opens the app at /ssbu/
   const path = location.pathname.replace(/\/\d+\/?$/, "/");
-  history.replaceState(current, "", path + location.search);
+  history.replaceState(current, "", path + location.search + location.hash); // the hash: see visits.ts
   window.addEventListener("popstate", (e) => {
     moving = false;
     current = isEntry(e.state) ? e.state : { route: { name: "top" }, depth: 0 };

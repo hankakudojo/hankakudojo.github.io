@@ -4,7 +4,7 @@ import { signed } from "../../core/format.ts";
 import type { Verdict } from "../../punish/judge.ts";
 import type { SsbuData } from "./data.ts";
 import type { SsbuQuestion } from "./question.ts";
-import { advantage, FIGHTER_CONDITION, GRAB_PENALTY, grabEscape, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
+import { advantage, FIGHTER_CONDITION, GRAB_PENALTY, grabEscape, MOVE_CONDITION, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
 
 const ONE_ON_ONE = 1.2; // damage multiplier of 1-on-1 matches, shown for reference only
 
@@ -27,6 +27,8 @@ export interface Explanation {
   advantage: number;
   advantageFormula: string; // 7 −（全体 25 − 発生 5）
   advantageNote: string | null;
+  footstoolNote: string | null;
+  swingNote: string | null;
   grabLimits: GrabLimit[]; // つかみ and command grabs shown here, whose limit is later
 }
 
@@ -40,7 +42,7 @@ export interface GrabLimit {
 
 function detail(opt: OosOption | undefined, jumpsquat: number): string {
   if (!opt) return "";
-  const hit = `${opt.front ? "前に出る" : "発生"} ${opt.startup}`;
+  const hit = `${{ "": "発生", front: "前に出る", down: "振り下ろし" }[opt.hit]} ${opt.startup}`;
   switch (opt.type) {
     case "upb":
     case "usmash":
@@ -48,6 +50,8 @@ function detail(opt: OosOption | undefined, jumpsquat: number): string {
     case "aerial":
     case "cmdgrab":
       return `踏み切り ${jumpsquat} + ${hit}`;
+    case "footstool":
+      return `踏み切り ${jumpsquat} + 踏み ${opt.startup}`;
     case "grab":
       return `${hit} + つかみの遅れ ${GRAB_PENALTY}`;
     case "drop":
@@ -71,9 +75,9 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
   const scale = Math.max(24, 5 * Math.ceil((widest + 1) / 5) + 4);
 
   const ss = shieldstun(move.damage, move.kind, move.mult);
-  const condition = FIGHTER_CONDITION[attacker.id];
+  const conditions = [FIGHTER_CONDITION[attacker.id], MOVE_CONDITION[`${attacker.id}:${move.id}`]].filter((c) => c !== undefined);
   const damageLabel = `${move.hit === "last" ? "最後の段の" : move.hit === "front" ? "前に当たる段の" : ""}ダメージ ${pct(move.damage)}%`;
-  const damageNotes = [...(condition ? [condition] : []), `1on1 のダメージは ${pct(move.damage * ONE_ON_ONE)}%`];
+  const damageNotes = [...conditions, `1on1 のダメージは ${pct(move.damage * ONE_ON_ONE)}%`];
   if (move.kind === "projectile") damageNotes.push("飛び道具は × 0.29");
   if (move.kind === "smash") damageNotes.push("スマッシュ攻撃は × 0.725");
   if (move.kind === "aerial") damageNotes.push("空中攻撃は × 0.33");
@@ -83,6 +87,8 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
   const adv = advantage(move);
   const limit = -adv;
   const shown = (type: OosOption["type"]) => rows.find((r) => opts.find((o) => o.id === r.id)?.type === type);
+  const footstool = shown("footstool");
+  const swing = opts.find((o) => o.hit === "down" && rows.some((r) => r.id === o.id));
   const grabLimits: GrabLimit[] = [];
   const grab = shown("grab");
   if (grab) {
@@ -126,8 +132,10 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
       move.kind === "aerial"
         ? "空中攻撃は着地隙で比べる"
         : move.shieldLag
-          ? "飛び道具で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい"
+          ? `${move.kind === "projectile" ? "飛び道具" : "本体から離れた判定"}で止まるのはガードした側だけのため、シールドのヒットストップの分だけ不利が小さい`
           : null,
+    footstoolNote: footstool ? `${footstool.name}は、踏むまでの F で比べる。着地隙を踏まれた相手は 27〜28F 動けず、続く技まで確定` : null,
+    swingNote: swing ? `${defender.name}の${swing.name}は、出始めが相手の頭上を通るため、判定が下りてくる ${swing.startup}F 目で比べる` : null,
     grabLimits,
   };
 }

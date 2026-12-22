@@ -55,12 +55,19 @@ export function optionName(name: string): string {
   return `${prefix ? `<span class="prefix">${prefix}</span>` : ""}<b>${esc(rest)}</b>`;
 }
 
-// A name that may break only at ・, spaces and the like
-const nameParts = (name: string) => name.match(/[^・\s&/]+[・\s&/]*|[・\s&/]+/g) ?? [name];
-export const breakable = (name: string) => nameParts(name).map(esc).join("<wbr>");
+// A name that may break only at ・, spaces and the like, and before （; or a text, after the given characters
+const nameParts = (name: string, at = "・\\s&/") => name.match(new RegExp(`（?[^${at}（]+[${at}]*|[${at}]+`, "g")) ?? [name];
+export const breakable = (name: string, at?: string) => nameParts(name, at).map(esc).join("<wbr>");
 
 // Longest part in characters, from which the stylesheet sizes a large name so that no word is cut
 export const longestPart = (name: string) => Math.max(...nameParts(name).map((p) => [...p.trim()].length));
+
+// A large name followed by 対面, which never stands on a line of its own
+export const facing = (name: string) => {
+  const parts = nameParts(name).map(esc);
+  const last = parts.pop() ?? "";
+  return [...parts, `<span>${last}<small>対面</small></span>`].join("<wbr>");
+};
 
 // A full-width button that opens another screen: title, one line of detail, chevron
 export function rowButton(opts: { act: string; title: string; detail: string; label?: string; aria?: string }): string {

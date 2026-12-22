@@ -30,6 +30,14 @@ export function getLog(): DailyLog {
   return log;
 }
 
+// The result of #n against the opponent the schedule has now. #1 was published with ゼニガメ and changed
+// the same day: a result from before stays in the records, but does not count as having played the new one
+export function resultOf(n: number, opponent: string): DailyResult | undefined {
+  const r = getLog()[n];
+  const played = r?.opponent ?? (n === 1 ? "pt_squirtle" : opponent);
+  return played === opponent ? r : undefined;
+}
+
 export function saveDaily(n: number, result: DailyResult): void {
   store.set("daily-log", { ...getLog(), [n]: result });
 }
@@ -45,6 +53,22 @@ export function setGame(g: GameState): void {
 
 export function clearGame(mode: Mode): void {
   store.remove(`game:${mode}`);
+}
+
+// The last ランダム5問クイズ, for its result screen. It leaves no other record
+export interface LastRandom {
+  defender: string;
+  questions: { opponent: string; move: string; ok: boolean }[];
+}
+
+export function saveRandom(last: LastRandom): void {
+  store.set("random-last", last);
+}
+
+export function lastRandom(): LastRandom | null {
+  const l = store.get<LastRandom | null>("random-last", null);
+  const ok = (q: Partial<LastRandom["questions"][number]> | null) => !!q && typeof q.opponent === "string" && typeof q.move === "string" && typeof q.ok === "boolean";
+  return l && typeof l.defender === "string" && Array.isArray(l.questions) && l.questions.length > 0 && l.questions.every(ok) ? l : null;
 }
 
 // 特訓: per 自キャラ and opponent (README「キャラを選んで特訓」)

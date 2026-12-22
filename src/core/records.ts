@@ -2,6 +2,7 @@
 // The log is keyed by puzzle number; a puzzle is in the log once all its questions are answered.
 
 export interface DailyResult {
+  opponent?: string; // not in results saved on 2026-12-22 before #1 changed its opponent
   defender: string;
   marks: boolean[]; // right or wrong, per question
   timeMs: number;

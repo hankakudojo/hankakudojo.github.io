@@ -4,7 +4,7 @@ import { answeredCount } from "../core/game.ts";
 import { esc } from "../core/html.ts";
 import { matches } from "../core/kana.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
-import { openDaily, openTraining } from "./actions.ts";
+import { openDaily, openRandom, openTraining } from "./actions.ts";
 import { chosenDefender, data, fighterName, today, TITLE, type Screen } from "./context.ts";
 import { back, go, type Then } from "./nav.ts";
 import { getGame, lastTraining, setDefender, trainingCounts, trainingRecords } from "./state.ts";
@@ -64,6 +64,7 @@ export function charScreen(then?: Then): Screen {
           setDefender(id);
           if (then?.kind === "daily") openDaily(today(), id, { replace: true });
           else if (then?.kind === "train") openTraining(then.opponent, { replace: true });
+          else if (then?.kind === "random") openRandom({ replace: true });
           else back();
         },
       });

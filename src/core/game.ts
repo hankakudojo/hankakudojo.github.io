@@ -1,13 +1,14 @@
-// One play of 今日のお題 or one 特訓 set. Saved after every step, so a closed tab resumes where it was.
+// One play of 今日のお題, one 特訓 set or one ランダム5問クイズ. Saved after every step, so a closed tab resumes where it was.
 // The time counts while a question is on screen, closed tab included, and stops during explanations.
 // The options shown are fixed at the start, so a data fix published mid-game does not swap them.
 
-export type Mode = "daily" | "training";
+export type Mode = "daily" | "training" | "random";
 
 export interface GameState {
   mode: Mode;
-  number: number; // puzzle number of 今日のお題; 0 for 特訓
-  opponent: string;
+  number: number; // puzzle number of 今日のお題; 0 for the others
+  opponent: string; // empty in ランダム5問クイズ
+  opponents?: string[]; // ランダム5問クイズ: the opponent of each question
   defender: string;
   moves: string[]; // move ids, in play order
   options: string[][]; // option ids shown, per question
@@ -19,7 +20,7 @@ export interface GameState {
   shownAt: number | null; // when the current question was shown; null outside questions
 }
 
-export type GameSetup = Pick<GameState, "mode" | "number" | "opponent" | "defender" | "moves" | "options">;
+export type GameSetup = Pick<GameState, "mode" | "number" | "opponent" | "opponents" | "defender" | "moves" | "options">;
 
 export function startGame(setup: GameSetup, now: number): GameState {
   return {
@@ -53,6 +54,11 @@ export function advance(g: GameState, now: number): GameState {
   return { ...g, index: g.index + 1, phase: "question", shownAt: now };
 }
 
+// The opponent of the question on screen
+export function opponentOf(g: GameState): string {
+  return g.opponents?.[g.index] ?? g.opponent;
+}
+
 export function answeredCount(g: GameState): number {
   return g.marks.filter((m) => m !== null).length;
 }
@@ -68,7 +74,7 @@ export function isGameState(v: unknown): v is GameState {
   const n = g.moves?.length ?? -1;
   const strings = (a: unknown): boolean => Array.isArray(a) && a.every((x) => typeof x === "string");
   return (
-    (g.mode === "daily" || g.mode === "training") &&
+    (g.mode === "random" ? strings(g.opponents) && g.opponents?.length === n : g.mode === "daily" || g.mode === "training") &&
     Number.isInteger(g.number) &&
     typeof g.opponent === "string" &&
     typeof g.defender === "string" &&

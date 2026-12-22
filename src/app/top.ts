@@ -5,12 +5,12 @@ import { answeredCount } from "../core/game.ts";
 import { esc } from "../core/html.ts";
 import { currentStreak, isPerfect, scoreOf } from "../core/records.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
-import { openDaily } from "./actions.ts";
-import { chosenDefender, data, fighterName, moveName, ssbu, today, TITLE, type Screen } from "./context.ts";
+import { openDaily, openRandom } from "./actions.ts";
+import { chosenDefender, data, fighterName, ssbu, today, TITLE, type Screen } from "./context.ts";
 import { go } from "./nav.ts";
-import { getGame, getLog } from "./state.ts";
+import { getGame, getLog, resultOf } from "./state.ts";
 import { recordColumns } from "./stats.ts";
-import { breakable, header, icon, longestPart, markIcon, onAct, rowButton, siteFoot } from "./ui.ts";
+import { breakable, facing, header, icon, longestPart, markIcon, onAct, rowButton, siteFoot } from "./ui.ts";
 
 function dateLabel(n: number): string {
   const d = puzzleDate(n, ssbu.start);
@@ -71,7 +71,7 @@ function heroCard({ sub, name, body, go, off = "" }: Hero): string {
   return `<section class="card hero${actions.length ? " press" : ""}" aria-label="今日のお題">
     <div class="in">
       <div class="head"><span class="tag tag-red">今日のお題</span><span class="num">${sub}</span></div>
-      <p class="nm" style="--n:${longestPart(name)}">${breakable(name)}${name === PREPARING ? "" : "<small>対面</small>"}</p>
+      <p class="nm" style="--n:${longestPart(name)}">${name === PREPARING ? PREPARING : facing(name)}</p>
       ${body}
     </div>
     ${buttons.join("") || `<div class="go off">${off}</div>`}
@@ -94,7 +94,7 @@ function dailyCard(n: number, defender: string | null): string {
   if (!puzzle) return heroCard({ sub, name: PREPARING, body: "", go: null, off: "準備中" });
   const name = fighterName(puzzle.opponent);
   const aria = `今日のお題 #${n} ${name}対面`;
-  const done = getLog()[n];
+  const done = resultOf(n, puzzle.opponent);
   if (done) {
     return heroCard({
       sub,
@@ -105,7 +105,7 @@ function dailyCard(n: number, defender: string | null): string {
     });
   }
   const saved = getGame("daily");
-  if (saved && saved.number === n) {
+  if (saved && saved.number === n && saved.opponent === puzzle.opponent) {
     const progress = `<p class="state num">${miniMarks(saved.marks)}<b>${answeredCount(saved)} / ${saved.moves.length}</b>解答済み</p>`;
     // 自キャラ was changed on the way: start over with it, or go on as before
     if (defender !== null && defender !== saved.defender) {
@@ -122,11 +122,11 @@ function dailyCard(n: number, defender: string | null): string {
     }
     return heroCard({ sub, name, body: `${progress}${week(n)}`, go: { act: "daily", text: "再開", aria: `${aria} 再開` } });
   }
-  const moves = puzzle.moves.map((id) => esc(moveName(puzzle.opponent, id))).join("・<wbr>");
+  // the moves are left for the questions to reveal
   return heroCard({
     sub,
     name,
-    body: `<p class="moves">${moves}</p>${week(n)}`,
+    body: `<p class="moves">1日一回だけチャレンジできます</p>${week(n)}`,
     go: defender
       ? { act: "daily", text: "開始", aria: `${aria} 開始` }
       : { act: "choose-daily", text: "自キャラを選んで開始", aria: `${aria} 自キャラを選んで開始` },
@@ -142,6 +142,17 @@ function trainingRow(): string {
       pending && pending.phase !== "done"
         ? `途中 ${esc(fighterName(pending.opponent))}対面 ${answeredCount(pending)} / ${pending.moves.length}`
         : `${trainingOpponents(data).length} キャラから相手を選択 ・ 何度でも`,
+  });
+}
+
+// With another 自キャラ than the one in progress, it starts over
+function randomRow(defender: string | null): string {
+  const pending = getGame("random");
+  const playing = pending !== null && pending.phase !== "done" && pending.defender === defender;
+  return rowButton({
+    act: "random",
+    title: "ランダム5問クイズ",
+    detail: playing ? `途中 ${answeredCount(pending)} / ${pending.moves.length}` : "相手も技もおまかせ ・ 何度でも",
   });
 }
 
@@ -167,6 +178,7 @@ export function topScreen(): Screen {
       ${dailyCard(n, defender)}
       ${staleNote}
       ${trainingRow()}
+      ${randomRow(defender)}
       ${defender ? recordColumns(defender) : ""}
     </main>
     ${siteFoot()}`,
@@ -178,6 +190,7 @@ export function topScreen(): Screen {
         daily: () => openDaily(n, defender ?? getGame("daily")?.defender ?? ""),
         result: () => go({ name: "result", number: n }),
         train: () => go({ name: "train" }),
+        random: () => openRandom(),
         continue: () => go({ name: "play", mode: "daily" }),
         "resume-stale": () => go({ name: "play", mode: "daily" }),
       });
