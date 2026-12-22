@@ -5,7 +5,7 @@ import { dailyQuestions, findMove, movesOf, randomMoves, randomQuestions, traini
 import type { Move } from "../titles/ssbu/rules.ts";
 import { chosenDefender, data } from "./context.ts";
 import { backTo, go } from "./nav.ts";
-import { clearGame, getGame, resultOf, saveDaily, saveQuiz, saveTraining, setGame, type LastQuiz } from "./state.ts";
+import { clearGame, countRandomCorrect, getGame, resultOf, saveDaily, saveQuiz, saveTraining, setGame, type LastQuiz } from "./state.ts";
 import { countEvent } from "./visits.ts";
 
 // The game of 今日のお題 #n in progress, if any
@@ -130,9 +130,21 @@ export function endTraining(): void {
   backTo({ name: "train" });
 }
 
+// Right answers the game just finished has added to 段位, for the result to show once
+let gained = 0;
+export function takeGain(): number {
+  const n = gained;
+  gained = 0;
+  return n;
+}
+
 // Record a finished game and show its result in place of the game
 export function finishGame(g: GameState): void {
   countEvent(`finish-${g.mode}`);
+  // a retry of the missed ones counts in 特訓 only, where it is on record
+  const counts = !g.retry;
+  gained = counts ? marksOf(g).filter(Boolean).length : 0;
+  if (g.mode === "random" && counts) countRandomCorrect(gained);
   if (isDaily(g.mode)) {
     saveDaily(g.mode, g.number, { opponent: g.opponent, moves: g.moves, defender: g.defender, marks: marksOf(g), timeMs: g.elapsedMs });
     clearGame(g.mode);

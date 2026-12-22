@@ -1,4 +1,4 @@
-// The big moments: ○ or × over the whole screen, 全問正解, and the opening of エキスパートモード.
+// The big moments: ○ or × over the whole screen, louder with every right answer in a row, 全問正解, and the opening of エキスパートモード.
 // They lie on top without taking presses, and the next screen clears them, so nothing has to be waited
 // for. Only the opening covers the screen, once, and any press ends it. None runs when the OS asks for
 // less motion: the screens below say the same things.
@@ -85,21 +85,37 @@ function shake(power: number, delay: number): void {
 const RIGHT = '<circle cx="12" cy="12" r="8" pathLength="1"/>';
 const WRONG = '<path d="M5 5l14 14" pathLength="1"/><path d="M19 5L5 19" pathLength="1"/>';
 
-// ○ or × is stamped over the screen, then flies to its place in the band of the explanation
-export function answerFx(ok: boolean, place: Element | null): void {
+// ○ or × is stamped over the screen, then flies to its place in the band of the explanation. A single right answer
+// leaves room: rays from the 2nd in a row, a gold ring from the 3rd, and more shards each time
+export function answerFx(ok: boolean, place: Element | null, combo = 1): void {
   if (calm()) return;
+  navigator.vibrate?.(ok ? 15 + 5 * Math.min(combo, 5) : [25, 45, 25]);
   const lines = ok ? RIGHT : WRONG;
-  const el = layer(ok ? "ok" : "ng", `<i class="wash"></i><i class="rays"></i>${ok ? '<i class="ring"></i><i class="ring late"></i>' : ""}<svg class="big" viewBox="0 0 24 24"><g class="rim">${lines}</g><g>${lines}</g></svg>`, 1300);
+  const el = layer(ok ? "ok" : "ng", `<i class="wash"></i>${ok && combo > 1 ? '<i class="rays"></i>' : ""}${ok ? '<i class="ring"></i>' : ""}${ok && combo > 2 ? '<i class="ring late"></i>' : ""}<svg class="big" viewBox="0 0 24 24"><g class="rim">${lines}</g><g>${lines}</g></svg>`, 1300);
   const big = el.querySelector<SVGElement>(".big");
   if (big && place) {
     const [from, to] = [big.getBoundingClientRect(), place.getBoundingClientRect()];
     const goal = `translate(${to.x + to.width / 2 - from.x - from.width / 2}px, ${to.y + to.height / 2 - from.y - from.height / 2}px) scale(${to.width / from.width})`;
     const at = (scale: number, offset: number, opacity = 1) => ({ transform: `translate(0, 0) scale(${scale})`, opacity, offset });
-    big.animate([ok ? at(2.6, 0, 0) : at(1.25, 0), at(0.86, 0.22), at(1.08, 0.32), at(1, 0.4), { ...at(1, 0.62), easing: "cubic-bezier(0.6, 0, 0.9, 0.5)" }, { transform: goal, opacity: 1, offset: 0.98 }, { transform: goal, opacity: 0, offset: 1 }], { duration: 720, fill: "both" });
+    big.animate([ok ? at(2.6, 0, 0) : at(1.25, 0), at(0.86, 0.22), at(1.08, 0.32), at(1, 0.4), { ...at(1, 0.62), easing: "cubic-bezier(0.6, 0, 0.9, 0.5)" }, { transform: goal, opacity: 1, offset: 0.98 }, { transform: goal, opacity: 0, offset: 1 }], { duration: 640, fill: "both" });
   }
-  if (ok) burst(el, OK, { count: 34, reach: 300, delay: 130 });
-  else burst(el, NG, { count: 20, reach: 210, fall: 340, delay: 170 });
-  shake(ok ? 4 : 11, ok ? 140 : 90);
+  const heat = Math.min(combo, 6);
+  if (ok) burst(el, combo > 2 ? PARTY : OK, { count: 12 + heat * 7, reach: 200 + heat * 30, delay: 130 });
+  else burst(el, NG, { count: 14, reach: 190, fall: 340, delay: 170 });
+  shake(ok ? 2 + heat : 8, ok ? 140 : 90);
+}
+
+// A small burst from a part of the screen, on top of whatever else is running
+export function sparksAt(from: Element): void {
+  if (calm()) return;
+  const r = from.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "fx sparks";
+  el.setAttribute("aria-hidden", "true");
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1500);
+  burst(el, GOLD, { x: 16, y: ((r.y + r.height / 2) / innerHeight) * 100, count: 26, reach: 190, ms: 1000 });
+  navigator.vibrate?.([20, 40, 60]);
 }
 
 export function perfectFx(): void {
