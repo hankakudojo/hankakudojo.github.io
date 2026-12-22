@@ -49,10 +49,18 @@ export function siteFoot(): string {
 // ○ and × of an answered question; the size comes from the stylesheet
 export const markIcon = (ok: boolean) => (ok ? icon.right : icon.wrong);
 
-// ガード解除弱 -> a small ガード解除 before a bold 弱, so options that share the prefix differ at a glance
+// 横強（長押し） -> 横強 and （長押し）: how the move is entered, or its own name
+export function splitForm(name: string): [base: string, form: string] {
+  const [, base = name, form = ""] = /^(.+?)(（.+）)$/.exec(name) ?? [];
+  return [base, form];
+}
+
+// ガード解除弱（短押し） -> a small ガード解除 before a bold 弱, so options that share the prefix differ at a glance,
+// and a small （短押し） after it
 export function optionName(name: string): string {
-  const [, prefix = "", rest = name] = /^(ガード解除|ジャンプ)(.+)$/.exec(name) ?? [];
-  return `${prefix ? `<span class="prefix">${prefix}</span>` : ""}<b>${esc(rest)}</b>`;
+  const [base, form] = splitForm(name);
+  const [, prefix = "", rest = base] = /^(ガード解除|ジャンプ)(.+)$/.exec(base) ?? [];
+  return `${prefix ? `<span class="prefix">${prefix}</span>` : ""}<b>${esc(rest)}</b>${form ? `<small class="form">${esc(form)}</small>` : ""}`;
 }
 
 // A name that may break only at ・, spaces and the like, and before （; or a text, after the given characters

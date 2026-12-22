@@ -15,7 +15,7 @@ import { SITE } from "./links.ts";
 import { back, backTo, go, home } from "./nav.ts";
 import { daysLog, lastQuiz, lastTraining, resultOf, trainingRecords, type LastQuiz } from "./state.ts";
 import { resultStats } from "./stats.ts";
-import { breakable, closeButton, header, icon, markIcon, modeLabel, onAct, pageTitle, rowButton, siteFoot } from "./ui.ts";
+import { breakable, closeButton, header, icon, markIcon, modeLabel, onAct, pageTitle, rowButton, siteFoot, splitForm } from "./ui.ts";
 
 // Share sheet on phones, copy on computers (README「成績と比べ合い」)
 function canShareSheet(): boolean {
@@ -64,6 +64,12 @@ async function share(root: HTMLElement, text: string): Promise<void> {
   }
 }
 
+// Five names side by side: how a move is entered goes below it, without the parentheses
+function tileName(name: string): string {
+  const [base, form] = splitForm(name);
+  return `<span>${esc(base)}${form ? `<small>${esc(form.slice(1, -1))}</small>` : ""}</span>`;
+}
+
 export function resultScreen(n: number, mode: Daily = "daily"): Screen {
   const puzzle = data.schedule[n - 1];
   const result = puzzle && resultOf(mode, n, puzzle.opponent);
@@ -87,7 +93,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
   const marks = result.marks
     .map((m, i) => {
       const id = puzzle.moves[i];
-      return `<li style="--i:${i}"><span class="mk ${m ? "ok-bg" : "ng-bg"}" role="img" aria-label="${m ? "正解" : "不正解"}">${markIcon(m)}</span>${id ? esc(moveName(puzzle.opponent, id)) : ""}</li>`;
+      return `<li style="--i:${i}"><span class="mk ${m ? "ok-bg" : "ng-bg"}" role="img" aria-label="${m ? "正解" : "不正解"}">${markIcon(m)}</span>${id ? tileName(moveName(puzzle.opponent, id)) : ""}</li>`;
     })
     .join("");
   return {
