@@ -8,7 +8,7 @@ import { savedDaily, startDaily, startQuiz, startTraining } from "./actions.ts";
 import { chosenDefender, data, fighterName, FORMAT, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { begin } from "./effects.ts";
 import { back, currentRoute, go } from "./nav.ts";
-import { closeButton, header, modeLabel, onAct, pressesOther } from "./ui.ts";
+import { breakable, closeButton, header, longestPart, modeLabel, onAct, pressesOther } from "./ui.ts";
 
 type Note = readonly [title: string, text: string];
 
@@ -23,6 +23,9 @@ const PREMISES: readonly Note[] = [
 // What the quizzes ask about. Time, records and sharing are not rules: 遊び方 has them
 const RANDOM: Note = ["相手は毎回おまかせ", "5 問とも相手がちがいます。"];
 const OX: Note = ["よく使う技だけ", "1F だけ足りない反撃もあります。"];
+
+// One half of the slanted band: the opponent on the dark side, 自キャラ on the light one
+const side = (role: string, name: string) => `<p><small>${role}</small><b style="--n:${longestPart(name)}">${breakable(name)}</b></p>`;
 
 // 特訓 against the given opponent, one of the quizzes, or 今日のお題 (in 4択 unless told otherwise)
 export function introScreen({ training, quiz, daily: way = "daily" }: { training?: string | undefined; quiz?: Quiz | undefined; daily?: Daily | undefined }): Screen {
@@ -51,10 +54,9 @@ export function introScreen({ training, quiz, daily: way = "daily" }: { training
     html: `${header(closeButton)}
     <main class="page intro">
       <section>
-        ${daily ? modeLabel(mode, n, FORMAT[way]) : modeLabel(mode)}
+        <div class="top-line">${daily ? modeLabel(mode, n, FORMAT[way]) : modeLabel(mode)}<p class="num">全 ${total} 問 ・ ${daily ? "1 日 1 回" : "何度でも"}</p></div>
+        <div class="vs">${side("相手の技", quiz ? "おまかせ" : fighterName(opponent))}${side("反撃", fighterName(defender))}</div>
         <h1 tabindex="-1">ルール</h1>
-        <p class="vs"><span>${quiz ? "いろいろな相手" : esc(fighterName(opponent))}の技に、</span><span>${esc(fighterName(defender))}で反撃</span></p>
-        <p>全 ${total} 問 ・ ${daily ? "1 日 1 回" : "何度でも"}</p>
         ${before ? `<p class="notice">${esc(before)}で解いている途中です。${esc(fighterName(defender))}で START を押すと、${esc(before)}の解答とタイムは消えます。<button type="button" data-act="continue">${esc(before)}で続きから</button></p>` : ""}
       </section>
       <dl>${notes.map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join("")}</dl>

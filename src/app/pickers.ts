@@ -5,7 +5,7 @@ import { esc } from "../core/html.ts";
 import { matches } from "../core/kana.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
 import { openDaily, openQuiz, openTraining } from "./actions.ts";
-import { chosenDefender, data, fighterName, today, TITLE, type Screen } from "./context.ts";
+import { chosenDefender, data, fighterName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { back, go, type Then } from "./nav.ts";
 import { getGame, lastTraining, setDefender, trainingCounts, trainingRecords } from "./state.ts";
 import { breakable, closeButton, header, icon, onAct, pageTitle, rowButton } from "./ui.ts";
@@ -39,6 +39,14 @@ function mountSearch(root: HTMLElement): void {
 
 const playable = (id: string) => (data.oos.get(id)?.length ?? 0) > 0;
 
+// What the fighter is chosen for: the list may come up on the way to a game
+function purpose(then?: Then): string {
+  const opponent = then?.kind === "train" ? then.opponent : then?.kind === "daily" || then?.kind === "daily-ox" ? data.schedule[today() - 1]?.opponent : undefined;
+  if (opponent) return `${fighterName(opponent)}の技に反撃するキャラを選んでください。`;
+  if (then?.kind === "ox" || then?.kind === "random") return `${QUIZ_NAME[then.kind]}で、反撃に使うキャラを選んでください。`;
+  return "反撃に使うキャラを選んでください。";
+}
+
 export function charScreen(then?: Then): Screen {
   const current = chosenDefender();
   const fighters = [...data.fighters.values()].filter((f) => playable(f.id));
@@ -52,6 +60,7 @@ export function charScreen(then?: Then): Screen {
     title: `自キャラ選択 ${TITLE}`,
     html: `${header(closeButton)}
     ${pageTitle("自キャラ選択")}
+    <p class="purpose">${esc(purpose(then))}${current ? "" : "<wbr><span>あとから変更できます。</span>"}</p>
     ${searchBox(fighters.length)}
     <div class="grid2">${items}</div>
     <p class="empty-list" data-empty hidden>該当するキャラがいません</p>`,

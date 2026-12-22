@@ -68,6 +68,24 @@ export function countDrillCorrect(): void {
   store.set("ox-drill-correct", typeof n === "number" && Number.isInteger(n) && n > 0 ? n + 1 : 1);
 }
 
+// ランダム5問クイズ leaves no record of its own: only its right answers are counted, for 段位
+function randomCorrect(): number {
+  const n = store.get<unknown>("random-correct", 0);
+  return typeof n === "number" && Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+export function countRandomCorrect(n: number): void {
+  store.set("random-correct", randomCorrect() + n);
+}
+
+// Every right answer in this browser, whatever the 自キャラ: what 段位 is made of. All but the counter above
+// comes from the records, so what was played before 段位 existed counts too
+export function totalCorrect(): number {
+  const daily = Object.values(getLog("daily")).reduce((sum, r) => sum + scoreOf(r), 0);
+  const training = Object.values(book()).flatMap((mine) => Object.values(mine)).reduce((sum, r) => sum + r.correct, 0);
+  return oxCorrect() + daily + training + randomCorrect();
+}
+
 // Whether a screen of エキスパートモード has been opened: until then, the app says that it is open
 export function expertSeen(): boolean {
   return store.get<unknown>("expert-seen", false) === true;

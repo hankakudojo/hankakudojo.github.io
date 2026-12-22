@@ -1,29 +1,31 @@
 // 問題 and 解説 (design boards Question / Explain), for every mode
 import { advance, isDaily, isOx, opponentOf, submit, type GameState, type Mode } from "../core/game.ts";
+import { comboAt } from "../core/rank.ts";
 import { signed } from "../core/format.ts";
 import { esc } from "../core/html.ts";
 import { explain, type Explanation, type ExplainRow } from "../titles/ssbu/explain.ts";
 import type { Verdict } from "../punish/judge.ts";
 import { questionWithOptions, type SsbuQuestion } from "../titles/ssbu/question.ts";
 import { endQuiz, endTraining, finishGame } from "./actions.ts";
-import { answerFx } from "./celebrate.ts";
 import { data, fighterName, today, TITLE, type Screen } from "./context.ts";
 import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
+import { gapLine, paceOf, paceOfAll, paceStyle, playReveal, race, type Pace } from "./race.ts";
 import { clearGame, countDrillCorrect, getGame, setGame } from "./state.ts";
-import { breakable, header, icon, markIcon, onAct, optionName, pressesOther, splitForm } from "./ui.ts";
+import { breakable, foePanel, header, icon, markIcon, onAct, optionName, pressesOther } from "./ui.ts";
 
 const quit = (mode: Mode) => () => (mode === "random" || mode === "ox" ? endQuiz(mode) : endTraining());
 
 // a double tap on the button of one screen lands on the next one: ignore taps right after a screen appears
 const SETTLE_MS = 350;
 
-function gameBar(g: GameState): string {
+// With a pace, the mark of the question just answered waits until it is decided
+function gameBar(g: GameState, p?: Pace): string {
   const what = `${g.number === today() ? "今日のお題" : "お題"} #${g.number}`;
   const note = g.phase === "explain" ? "解説中はタイム停止" : `<i>自キャラ </i>${esc(fighterName(g.defender))}`;
   const steps = g.marks
     .map((m, i) => {
-      if (m !== null) return `<span class="${m ? "ok" : "ng"}">${markIcon(m)}</span>`;
+      if (m !== null) return `<span class="${m ? "ok" : "ng"}${p && i === g.index ? ` fresh" style="${paceStyle(p)}` : ""}">${markIcon(m)}</span>`;
       return `<span${i === g.index ? ' class="now"' : ""}>${i + 1}</span>`;
     })
     .join("");
@@ -35,11 +37,6 @@ function gameBar(g: GameState): string {
     `<span class="sr">${g.moves.length} 問中 ${g.index + 1} 問目</span>
     <div class="steps num" aria-hidden="true">${steps}</div>`,
   );
-}
-
-function moveHeading(q: SsbuQuestion): string {
-  const [base, form] = splitForm(q.move.name);
-  return `<h1 class="q-move" tabindex="-1"><span class="op">${esc(q.attacker.name)}の</span><span class="mv${[...base].length > 4 ? " long" : ""}">${esc(base)}</span>${form ? `<span class="form">${esc(form)}</span>` : ""}<span class="gd">をガード</span></h1>`;
 }
 
 function questionScreen(g: GameState, q: SsbuQuestion): Screen {
@@ -55,10 +52,8 @@ function questionScreen(g: GameState, q: SsbuQuestion): Screen {
     title: `${g.index + 1} 問目 ${TITLE}`,
     html: `${gameBar(g)}
     <main class="q-main">
-      <section>
-        ${moveHeading(q)}
-        <p class="q-ask">確定する反撃をすべて選択</p>
-      </section>
+      ${foePanel(q.attacker.name, q.move.name)}
+      <p class="q-ask">確定する反撃をすべて選択</p>
       <div class="opts" role="group" aria-label="反撃の候補">
         ${options}
         <button type="button" class="opt opt-none" aria-pressed="false" data-act="none" data-key="${noneKey}">
@@ -131,18 +126,16 @@ function oxScreen(g: GameState, q: SsbuQuestion, asked: Verdict): Screen {
   return {
     title: `${g.index + 1} 問目 ${TITLE}`,
     html: `${gameBar(g)}
-    <main class="q-main">
-      <section>
-        ${moveHeading(q)}
-        <p class="q-ask">この反撃は間に合う？</p>
-      </section>
-      <section class="card ox-card" aria-label="反撃">
-        <span class="small sub">${esc(q.defender.name)}の反撃</span>
-        <p>${optionName(asked.name)}</p>
-        ${asked.note ? `<span class="small sub">${esc(asked.note)}</span>` : ""}
+    <main class="q-main ox">
+      ${foePanel(q.attacker.name, q.move.name)}
+      <section class="us-panel" aria-label="反撃">
+        <p class="small sub">${esc(q.defender.name)}の反撃</p>
+        <p class="us-name">${optionName(asked.name)}</p>
+        ${asked.note ? `<p class="small sub">${esc(asked.note)}</p>` : ""}
       </section>
     </main>
     <div class="dock">
+      <p class="q-ask">この反撃は間に合う？</p>
       <div class="ox-btns">
         <button type="button" class="btn btn-line" data-act="yes">${icon.right}<span>間に合う</span></button>
         <button type="button" class="btn btn-line" data-act="no">${icon.wrong}<span>間に合わない</span></button>
@@ -171,9 +164,9 @@ function oxScreen(g: GameState, q: SsbuQuestion, asked: Verdict): Screen {
   };
 }
 
-// One chart for the counterattacks: a bar per row, and the limit as one line through all of
+// 4択: one chart for the counterattacks, a bar per row, and the limit as one line through all of
 // them. A grab's limit is later, so its row carries its own piece of the line with a label.
-function chart(e: Explanation, ox: boolean): string {
+function chart(e: Explanation): string {
   const at = (f: number) => `${(Math.max(0, Math.min(f, e.scale)) / e.scale) * 100}%`;
   const step = e.scale > 40 ? 10 : 5;
   const axis = [];
@@ -184,16 +177,16 @@ function chart(e: Explanation, ox: boolean): string {
       const own = r.limit !== e.limit && r.limit >= 1;
       const side = r.limit > e.scale * 0.8 ? "right" : "left"; // keep the label off the frame count
       const line = r.limit < 1 ? "" : `<i class="line" style="left:${at(r.limit)}"></i>${own ? `<span class="own ${side}" style="left:${at(r.limit)}">${r.limit}F</span>` : ""}`;
-      const slip = r.right || ox ? "" : `<small>${r.punishes ? "選び漏れ" : "誤選択"}</small>`;
-      return `<li class="${r.right || ox ? "" : "miss"}">
+      const slip = r.right ? "" : `<small class="at-reveal">${r.punishes ? "選び漏れ" : "誤選択"}</small>`;
+      return `<li class="${r.right ? "" : "miss"}">
         <span class="nm">${optionName(r.name)}${r.note ? `<small>${breakable(r.note, "から")}</small>` : ""}</span>
         <span class="trk" aria-hidden="true"><i class="fill ${r.punishes ? "bg-yes" : "bg-no"}" style="width:${at(r.frames)};--f:${r.frames}"></i><i class="ticks"></i>${line}</span>
-        <span class="fv num ${r.punishes ? "yes" : "no"}">${r.frames}F<span class="sr">${r.punishes ? "確定" : "確定せず"}</span>${slip}</span>
+        <span class="fv num at-reveal ${r.punishes ? "yes" : "no"}">${r.frames}F<span class="sr">${r.punishes ? "確定" : "確定せず"}</span>${slip}</span>
       </li>`;
     })
     .join("");
   return `<div class="chart" style="--scale:${e.scale}">
-    <div class="axis num" aria-hidden="true"><div>${axis.join("")}${shared ? `<i class="line" style="left:${at(e.limit)}"></i><b style="left:${at(e.limit)}">境目 ${e.limit}F</b>` : ""}</div></div>
+    <div class="axis num" aria-hidden="true"><div>${axis.join("")}${shared ? `<i class="line" style="left:${at(e.limit)}"></i><b class="at-reveal" style="left:${at(e.limit)}">境目 ${e.limit}F</b>` : ""}</div></div>
     <ul>${rows}</ul>
     <div class="key" aria-hidden="true"><span><i class="bg-yes"></i>確定</span><span><i class="bg-no"></i>確定せず</span><span class="unit">1 目盛り = 1F</span></div>
   </div>`;
@@ -207,7 +200,7 @@ function calc(e: Explanation, ox: boolean): string {
   const open = e.rows.filter((r) => ox || !r.right);
   const others = e.rows.filter((r) => !open.includes(r));
   const notes = [...e.damageNotes, ...(e.advantageNote ? [e.advantageNote] : []), ...(e.footstoolNote ? [e.footstoolNote] : []), ...(e.swingNote ? [e.swingNote] : []), ...e.grabLimits.map((g) => g.note)];
-  return `<section class="calc" aria-label="計算">
+  return `<section class="calc at-reveal" aria-label="計算">
     ${line(`<strong>ガード硬直</strong> ${esc(e.damageLabel)}`, `${e.shieldstun}F`)}
     ${line(`<strong>硬直差</strong> ${esc(e.advantageFormula)}`, `${signed(e.advantage)}F`)}
     ${e.grabLimits.map((g) => line(`<strong>${esc(g.name)}の境目</strong> ガード不可のため +${g.bonus}F`, g.limit < 1 ? "なし" : `${g.limit}F`)).join("")}
@@ -226,39 +219,39 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
   const missed = e.rows.filter((r) => !r.right && r.punishes).length;
   const extra = e.rows.filter((r) => !r.right && !r.punishes).length;
   const slips = [...(missed ? [`選び漏れ ${missed}`] : []), ...(extra ? [`誤選択 ${extra}`] : [])].join(" ・ ");
-  const asked = isOx(g.mode) ? q.options[0] : undefined;
-  const side = asked
-    ? asked.punishes ? "○ 間に合う" : "× 間に合わない"
-    : slips || (q.answer.length ? "" : "確定なし");
-  const headline = asked
-    ? asked.punishes ? `${asked.name}は\u00a0${asked.frames}F。${asked.margin ? `${asked.margin}F\u00a0の余裕で確定` : "ちょうど間に合う"}` : `${asked.name}は\u00a0${asked.frames}F。${-asked.margin}F\u00a0足りない`
-    : e.headline;
+  const asked = isOx(g.mode) ? e.rows[0] : undefined;
+  const answer = asked ? (asked.punishes ? "○ 間に合う" : "× 間に合わない") : e.answerText;
+  const p = asked ? paceOf(asked) : paceOfAll(e);
+  const combo = comboAt(g.marks, g.index);
+  // what makes this answer worth a word: 1F away from the other one, or several right in a row
+  const close = asked !== undefined && (asked.margin === 0 || Math.abs(asked.margin) === 1);
+  const praise = e.correct ? [...(close ? [asked.margin ? "1F を見極めた" : "ちょうどを見極めた"] : []), ...(combo > 1 ? [`${combo} 連続正解`] : [])] : close ? ["惜しい！"] : [];
   const last = g.index + 1 >= g.moves.length;
   const disputeTitle = `[異論] ${q.attacker.name} ${q.move.name} × ${q.defender.name}`;
   const disputeQuestion = `ssbu/${q.defender.id}/${q.attacker.id}/${q.move.id}`;
   return {
     title: `${g.index + 1} 問目の解説 ${TITLE}`,
-    html: `${gameBar(g)}
-    <main class="ex-main">
+    html: `${gameBar(g, p)}
+    <main class="ex-main" style="${paceStyle(p)}">
+      <div class="foe-panel slim"><p><span class="op">${esc(q.attacker.name)}の</span><b>${breakable(q.move.name)}</b></p><p class="adv num at-reveal"><span class="sr">硬直差 </span>${signed(e.advantage)}<small>F</small></p></div>
+      ${asked ? race(asked, e, q.attacker.name) : chart(e)}
       <section class="verdict ${e.correct ? "ok" : "ng"}">
         ${markIcon(e.correct)}
         <h1 tabindex="-1">${e.correct ? "正解" : "不正解"}</h1>
-        <span class="sr">正解は ${esc(asked ? side : e.answerText)}</span>
-        <span class="slips num"${asked ? ' aria-hidden="true"' : ""}>${side}</span>
+        <span class="sr">正解は ${esc(answer)}</span>
+        <span class="praise num">${[...praise, ...(asked ? [] : [slips || (q.answer.length ? "" : "確定なし")])].filter(Boolean).map((t) => `<span>${t}</span>`).join("")}</span>
       </section>
-      <section class="rule">
-        <div class="adv num"><span class="sr">硬直差 </span>${signed(e.advantage)}<small>F</small></div>
-        <div><p>${esc(q.defender.name)}が${esc(q.attacker.name)}の${esc(q.move.name)}をガード</p><h2>${esc(headline).replace(/F (以内に当たる)/, "F\u00a0$1<wbr>")}</h2></div>
-      </section>
-      ${chart(e, asked !== undefined)}
+      ${asked ? gapLine(asked) : `<h2 class="concl at-reveal">${esc(e.headline).replace(/F (以内に当たる)/, "F\u00a0$1<wbr>")}</h2>`}
       ${calc(e, asked !== undefined)}
       <a class="text-link dispute" href="${esc(disputeUrl(disputeTitle, disputeQuestion))}" target="_blank" rel="noopener">${icon.flag}この問題に異論あり</a>
     </main>
     <div class="dock"><button type="button" class="btn btn-ink" data-act="next">${last ? "結果へ" : "次の問題"}</button></div>`,
     mount(root) {
       const shownAt = performance.now();
+      const { skip } = playReveal(root, p, { ok: e.correct, combo, place: root.querySelector(".verdict svg") });
       const next = () => {
-        if (performance.now() - shownAt < SETTLE_MS) return;
+        // a press before it is decided shows the outcome at once; the one after that goes on
+        if (performance.now() - shownAt < SETTLE_MS || skip()) return;
         const latest = getGame(g.mode);
         if (!latest || latest.index !== g.index || latest.phase !== "explain") return refresh();
         const moved = advance(latest, Date.now());
@@ -267,7 +260,7 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
         refresh();
       };
       onAct(root, { next, quit: quit(g.mode) });
-      answerFx(e.correct, root.querySelector(".verdict svg"));
+      root.querySelector(".ex-main")?.addEventListener("click", () => performance.now() - shownAt >= SETTLE_MS && skip());
       this.onKey = (ev) => {
         if (ev.key !== "Enter" || pressesOther(ev, "next")) return false;
         next();

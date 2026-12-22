@@ -4,7 +4,7 @@ export const ssbu = {
   // Puzzle #1 is this date in Japan time. Never change it after launch: every number would shift.
   start: "2026-12-22",
   // エキスパートモード (README): 4択 in 今日のお題, 特訓 and ランダム5問クイズ. Opens after this many right answers in ○×
-  expertAt: 30,
+  expertAt: 20,
   // The tests fail when schedule.csv covers fewer days than this beyond today
   scheduleDaysAhead: 30,
 } as const;
