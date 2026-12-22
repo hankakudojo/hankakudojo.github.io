@@ -10,7 +10,7 @@ const page = "ssbu/index.html";
 
 const files = new Set([page]);
 const html = readFileSync(path.join(DIST, page), "utf8");
-for (const m of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="(\/[^"]+)"/g)) files.add(m[1].slice(1));
+for (const m of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="(\/[^"?]+)[^"]*"/g)) files.add(m[1].slice(1));
 for (const f of [...files].filter((f) => f.endsWith(".css"))) {
   for (const m of readFileSync(path.join(DIST, f), "utf8").matchAll(/url\("?(\/[^")]+)"?\)/g)) files.add(m[1].slice(1));
 }
