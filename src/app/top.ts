@@ -7,6 +7,7 @@ import { esc } from "../core/html.ts";
 import { currentStreak, isPerfect, scoreOf, type DailyResult } from "../core/records.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
 import { openDaily, openQuiz, savedDaily } from "./actions.ts";
+import { adSlot, fillAd } from "./ads.ts";
 import { rankCard } from "./belt.ts";
 import { chosenDefender, data, expertLeft, expertOpen, fighterName, FORMAT, QUIZ_NAME, ssbu, today, TITLE, type Screen } from "./context.ts";
 import { expertNote } from "./expert.ts";
@@ -173,8 +174,10 @@ export function topScreen(): Screen {
       ${rankCard()}
       ${defender && (Object.keys(daysLog()).length || expertOpen()) ? recordColumns(defender) : ""}
     </main>
+    ${adSlot()}
     ${siteFoot()}`,
     mount(root) {
+      fillAd(root);
       onAct(root, {
         help: () => go({ name: "help" }),
         char: () => go({ name: "char" }),
