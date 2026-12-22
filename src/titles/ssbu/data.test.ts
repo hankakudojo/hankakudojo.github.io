@@ -53,7 +53,7 @@ test("the stated conditions belong to known fighters and moves", () => {
 
 test("the published days never change", () => {
   const rows = data.schedule.slice(0, 2).map((p) => [p.opponent, ...p.moves].join(" "));
-  assert.deepEqual(rows, ["pt_squirtle ftilt dtilt fsmash nair fair", "roy fsmash dsmash fair bair dair"]);
+  assert.deepEqual(rows, ["donkey_kong fsmash dsmash fair bair uair", "roy fsmash dsmash fair bair dair"]);
 });
 
 test("the schedule is numbered 1, 2, 3 ... and uses existing moves", () => {

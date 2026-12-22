@@ -102,6 +102,8 @@ export function parseData(texts: SsbuTexts): SsbuData {
       freq: Number(oneOf("oos.csv", r, "freq", ["0", "1", "2", "3"] as const)) as OosOption["freq"],
       max: flag("oos.csv", r, "max"),
       missesShort: flag("oos.csv", r, "misses_short"),
+      combo: flag("oos.csv", r, "combo"),
+      better: (r["better"] ?? "").split(" ").filter(Boolean),
     });
   }
 

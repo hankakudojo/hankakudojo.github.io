@@ -3,13 +3,14 @@ import { marksOf, startGame, type GameState } from "../core/game.ts";
 import { dailyQuestions, movesOf, trainingQuestions } from "../titles/ssbu/question.ts";
 import { chosenDefender, data } from "./context.ts";
 import { go } from "./nav.ts";
-import { clearGame, getGame, getLog, saveDaily, saveTraining, setGame } from "./state.ts";
+import { clearGame, getGame, resultOf, saveDaily, saveTraining, setGame } from "./state.ts";
 
 // 今日のお題 #n: show its result when done, resume it, or explain it before the start
 export function openDaily(n: number, defender: string, opts: { replace?: boolean } = {}): void {
-  if (getLog()[n]) return go({ name: "result", number: n }, opts);
+  const opponent = data.schedule[n - 1]?.opponent ?? "";
+  if (resultOf(n, opponent)) return go({ name: "result", number: n }, opts);
   const saved = getGame("daily");
-  if (saved && saved.number === n && saved.defender === defender) return go({ name: "play", mode: "daily" }, opts);
+  if (saved && saved.number === n && saved.opponent === opponent && saved.defender === defender) return go({ name: "play", mode: "daily" }, opts);
   go({ name: "intro" }, opts);
 }
 
@@ -66,7 +67,7 @@ export function startTraining(opponent: string, defender: string, moveIds?: read
 export function finishGame(g: GameState): void {
   const marks = marksOf(g);
   if (g.mode === "daily") {
-    saveDaily(g.number, { defender: g.defender, marks, timeMs: g.elapsedMs });
+    saveDaily(g.number, { opponent: g.opponent, defender: g.defender, marks, timeMs: g.elapsedMs });
     clearGame("daily");
     go({ name: "result", number: g.number }, { replace: true });
   } else {

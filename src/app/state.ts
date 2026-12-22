@@ -30,6 +30,14 @@ export function getLog(): DailyLog {
   return log;
 }
 
+// The result of #n against the opponent the schedule has now. #1 was published with ゼニガメ and changed
+// the same day: a result from before stays in the records, but does not count as having played the new one
+export function resultOf(n: number, opponent: string): DailyResult | undefined {
+  const r = getLog()[n];
+  const played = r?.opponent ?? (n === 1 ? "pt_squirtle" : opponent);
+  return played === opponent ? r : undefined;
+}
+
 export function saveDaily(n: number, result: DailyResult): void {
   store.set("daily-log", { ...getLog(), [n]: result });
 }

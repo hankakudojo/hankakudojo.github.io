@@ -6,9 +6,9 @@ import { esc } from "../core/html.ts";
 import { currentStreak, isPerfect, scoreOf } from "../core/records.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
 import { openDaily } from "./actions.ts";
-import { chosenDefender, data, fighterName, moveName, ssbu, today, TITLE, type Screen } from "./context.ts";
+import { chosenDefender, data, fighterName, ssbu, today, TITLE, type Screen } from "./context.ts";
 import { go } from "./nav.ts";
-import { getGame, getLog } from "./state.ts";
+import { getGame, getLog, resultOf } from "./state.ts";
 import { recordColumns } from "./stats.ts";
 import { breakable, header, icon, longestPart, markIcon, onAct, rowButton, siteFoot } from "./ui.ts";
 
@@ -94,7 +94,7 @@ function dailyCard(n: number, defender: string | null): string {
   if (!puzzle) return heroCard({ sub, name: PREPARING, body: "", go: null, off: "準備中" });
   const name = fighterName(puzzle.opponent);
   const aria = `今日のお題 #${n} ${name}対面`;
-  const done = getLog()[n];
+  const done = resultOf(n, puzzle.opponent);
   if (done) {
     return heroCard({
       sub,
@@ -105,7 +105,7 @@ function dailyCard(n: number, defender: string | null): string {
     });
   }
   const saved = getGame("daily");
-  if (saved && saved.number === n) {
+  if (saved && saved.number === n && saved.opponent === puzzle.opponent) {
     const progress = `<p class="state num">${miniMarks(saved.marks)}<b>${answeredCount(saved)} / ${saved.moves.length}</b>解答済み</p>`;
     // 自キャラ was changed on the way: start over with it, or go on as before
     if (defender !== null && defender !== saved.defender) {
@@ -122,11 +122,11 @@ function dailyCard(n: number, defender: string | null): string {
     }
     return heroCard({ sub, name, body: `${progress}${week(n)}`, go: { act: "daily", text: "再開", aria: `${aria} 再開` } });
   }
-  const moves = puzzle.moves.map((id) => esc(moveName(puzzle.opponent, id))).join("・<wbr>");
+  // the moves are left for the questions to reveal
   return heroCard({
     sub,
     name,
-    body: `<p class="moves">${moves}</p>${week(n)}`,
+    body: week(n),
     go: defender
       ? { act: "daily", text: "開始", aria: `${aria} 開始` }
       : { act: "choose-daily", text: "自キャラを選んで開始", aria: `${aria} 自キャラを選んで開始` },

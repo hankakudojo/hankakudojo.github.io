@@ -184,7 +184,7 @@ const csv = (rows) => rows.map((r) => r.map((v) => (v ?? "")).join(",")).join("\
 await mkdir(CACHE, { recursive: true });
 const fighters = [["id", "name", "jumpsquat", "spotdodge", "short"]];
 const moves = [["fighter", "id", "name", "kind", "damage", "startup", "hit", "total", "landing_lag", "shieldstun_mult", "shield_lag", "source", "note"]];
-const oos = [["fighter", "id", "name", "type", "startup", "hit", "freq", "max", "misses_short", "source", "note"]];
+const oos = [["fighter", "id", "name", "type", "startup", "hit", "freq", "max", "misses_short", "combo", "better", "source", "note"]];
 const report = { skipped: [], mismatched: [], oosMismatch: [] };
 
 for (const [slug, jaName] of Object.entries(FIGHTERS)) {
@@ -234,7 +234,7 @@ for (const [slug, jaName] of Object.entries(FIGHTERS)) {
       report.oosMismatch.push(`${slug} ${ufdName}: ours ${frames} / UFD ${ufdOos[ufdName]}`);
       continue;
     }
-    oos.push([slug, id, name, type, m.firstActive, "", 1, "", "", "UFD", ""]);
+    oos.push([slug, id, name, type, m.firstActive, "", 1, "", "", "", "", "UFD", ""]);
   }
 }
 

@@ -38,6 +38,8 @@ export interface OosOption {
   freq: 0 | 1 | 2 | 3; // how often it is used out of shield: 3 first choice, 2 common, 1 depends on the situation, 0 hardly ever
   max: boolean; // the most damage this fighter gets at that speed (最大反撃)
   missesShort: boolean; // tends to miss short opponents, so it is not offered against them
+  combo: boolean; // starts combos, which pays more than its own damage
+  better: string[]; // options of the same fighter that are as fast and hit harder: this one is rarely worth using
 }
 
 // Fighters whose moves change with a state; the data assumes this state (data/ssbu/README.md「前提」)
@@ -67,6 +69,7 @@ export const MOVE_CONDITION: Readonly<Record<string, string>> = {
 const TYPE_MULT: Record<MoveKind, number> = { ground: 1, smash: 0.725, aerial: 0.33, special: 1, projectile: 0.29 };
 const SHIELDSTUN_CAP = 60;
 export const SHIELD_DROP = 11;
+const ENOUGH = 7; // options to choose the five from
 export const GRAB_PENALTY = 4; // grabbing after the shield was hit
 
 // Before the 60F cap. The epsilon guards against float error when the product is an exact integer
@@ -141,13 +144,20 @@ export function priority(opt: Pick<OosOption, "freq" | "max">): number {
 
 // The options a question may offer against this move
 export function offered(options: readonly OosOption[], move: AdvantageInput, attacker: Pick<Fighter, "short">, jumpsquat: number): OosOption[] {
-  return options.filter((o) => {
+  const able = options.filter((o) => {
     if (attacker.short && o.missesShort) return false;
     // A footstool stuns an opponent in landing lag, but not one still in the motion of a ground move.
     // Sources put the fastest one at the first or the second airborne frame, so it is left out where that frame decides the answer
     if (o.type === "footstool") return move.kind === "aerial" && -advantage(move) !== oosFrames(o, jumpsquat);
     return true;
   });
+  // Nobody uses an option when another is as fast and hits harder, unless it starts combos. The quickest of these come back,
+  // as the least preferred, for fighters with too few others to make different questions
+  const outclassed = able.filter((o) => !o.combo && o.better.some((id) => able.some((b) => b.id === id)));
+  const back = [...outclassed]
+    .sort((a, b) => b.freq - a.freq || oosFrames(a, jumpsquat) - oosFrames(b, jumpsquat))
+    .slice(0, Math.max(0, ENOUGH - (able.length - outclassed.length)));
+  return able.flatMap((o) => (!outclassed.includes(o) ? [o] : back.includes(o) ? [{ ...o, freq: 0 as const }] : []));
 }
 
 // Every counterattack of the defender against one move, ready for judge()

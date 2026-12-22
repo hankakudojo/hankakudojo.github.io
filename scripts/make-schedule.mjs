@@ -9,7 +9,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { DATA_DIR, loadData } from "./lib/data.mjs";
-import { advantage, oosFrames, punishLimit } from "../src/titles/ssbu/rules.ts";
+import { advantage, offered, oosFrames, punishLimit } from "../src/titles/ssbu/rules.ts";
 import { mulberry32, shuffle } from "../src/core/random.ts";
 
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1];
@@ -19,6 +19,7 @@ if (!(FROM >= 1)) throw new Error("--from=N is required: the first number to gen
 
 const MOVES_PER_DAY = 5;
 const CHOICES = 5;
+const FIRST = "donkey_kong"; // the opponent of #1, chosen by hand: it trades places with the one the shuffle gives
 const LOW_DISADVANTAGE = 8; // at most one move this safe per day (mostly "no punish")
 const MOVE_ORDER = ["ftilt", "utilt", "dtilt", "dashattack", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair", "nb", "sb", "db"];
 
@@ -29,8 +30,9 @@ function mixedShare(move) {
   const D = -advantage(move);
   const attacker = fighters.get(move.fighter);
   let mixed = 0;
-  for (const [id, opts] of oos) {
+  for (const [id, all] of oos) {
     const js = fighters.get(id).jumpsquat;
+    const opts = offered(all, move, attacker, js);
     const punishing = opts.filter((o) => oosFrames(o, js) <= punishLimit(o, D, attacker)).length;
     const lo = Math.max(0, CHOICES - (opts.length - punishing));
     const hi = Math.min(CHOICES, punishing);
@@ -54,6 +56,7 @@ function pickMoves(list, used) {
   let low = 0;
   for (const m of sorted) {
     if (out.length >= MOVES_PER_DAY) break;
+    if (out.some((x) => x.disadvantage === m.disadvantage)) continue; // it would be almost the same question
     if (m.disadvantage <= LOW_DISADVANTAGE) { if (low >= 1) continue; low++; }
     out.push(m);
   }
@@ -75,6 +78,10 @@ const usedMoves = new Map(opponents.map((f) => [f, new Set()]));
 let number = 0, prev = null;
 for (let cycle = 1; cycle <= CYCLES; cycle++) {
   const order = shuffle(opponents, mulberry32(20261222 + cycle)); // deterministic, so the schedule is reproducible
+  if (cycle === 1) {
+    const i = order.indexOf(FIRST);
+    [order[0], order[i]] = [order[i], order[0]];
+  }
   if (order[0] === prev) [order[0], order[1]] = [order[1], order[0]]; // no same opponent two days in a row
   for (const f of order) {
     number++;

@@ -104,6 +104,42 @@ test("a footstool is offered only against landing lag, and never where its exact
   for (const key of keys) assert.ok(optionIds("roy", "bair", "steve", key).includes("footstool"), key);
 });
 
+test("a counterattack that another outclasses is not offered", () => {
+  // ネス's 上スマ is 8F faster than ガード解除横強 and hits harder
+  for (const opponent of ["donkey_kong", "pt_squirtle"]) {
+    for (const m of data.moves.filter((x) => x.fighter === opponent)) for (const key of keys) assert.ok(!optionIds(opponent, m.id, "ness", key).includes("drop_ftilt"), `${opponent} ${m.id}`);
+  }
+  for (const [d, options] of data.oos) {
+    for (const o of options) {
+      for (const id of o.better) assert.ok(options.some((b) => b.id === id && b.better.length === 0), `${d} ${o.id}: ${id}`);
+      // 最大反撃 and what people use stay, whatever else there is
+      if (priority(o) >= 2) assert.deepEqual(o.better, [], `${d} ${o.id}`);
+    }
+  }
+});
+
+test("a counterattack that starts combos stays, though another hits harder", () => {
+  const level = (fighter: string, id: string) => {
+    const options = data.oos.get(fighter) ?? [];
+    return offered(options, findMove(data, "donkey_kong", "fsmash"), { short: false }, 3).find((o) => o.id === id)?.freq;
+  };
+  assert.equal(level("greninja", "drop_dtilt"), 1);
+  assert.equal(level("mario", "drop_dtilt"), 1);
+  for (const [d, options] of data.oos) {
+    const grab = options.find((o) => o.type === "grab");
+    if (grab) assert.equal(level(d, grab.id), grab.freq, d);
+  }
+});
+
+test("a counterattack comes back against short opponents when the one outclassing it misses them", () => {
+  // マリオ's 上スマ misses them, and nothing else as fast hits harder than ガード解除下スマ
+  const mario = data.oos.get("mario") ?? [];
+  const smash = findMove(data, "donkey_kong", "fsmash");
+  const level = (short: boolean) => offered(mario, smash, { short }, 3).find((o) => o.id === "drop_dsmash")?.freq;
+  assert.equal(level(true), 1);
+  assert.notEqual(level(false), 1);
+});
+
 test("a saved game keeps its options, whatever is offered now", () => {
   const q = questionWithOptions(data, "kirby", "ftilt", "mii_brawler", ["nair", "fair", "grab"]);
   assert.deepEqual(q.options.map((o) => o.id), ["nair", "fair", "grab"]);

@@ -10,7 +10,7 @@ import { openTraining, startTraining } from "./actions.ts";
 import { chosenDefender, data, fighterName, moveName, today, TITLE, type Screen } from "./context.ts";
 import { SITE } from "./links.ts";
 import { back, backTo, go } from "./nav.ts";
-import { getLog, lastTraining, trainingRecords } from "./state.ts";
+import { getLog, lastTraining, resultOf, trainingRecords } from "./state.ts";
 import { resultStats } from "./stats.ts";
 import { breakable, closeButton, header, icon, markIcon, modeLabel, onAct, pageTitle, rowButton, siteFoot } from "./ui.ts";
 
@@ -21,8 +21,8 @@ function canShareSheet(): boolean {
 
 export function resultScreen(n: number): Screen {
   const log = getLog();
-  const result = log[n];
   const puzzle = data.schedule[n - 1];
+  const result = puzzle && resultOf(n, puzzle.opponent);
   if (!result || !puzzle) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
   const opponent = fighterName(puzzle.opponent);
   const defenderName = fighterName(result.defender);
