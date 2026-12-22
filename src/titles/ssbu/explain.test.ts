@@ -36,6 +36,14 @@ test("a forward aerial that starts above the opponent counts from the frame it c
   assert.equal(explain(data, questionWithOptions(data, "bowser", "fsmash", "samus", ["nair"]), []).swingNote, null);
 });
 
+test("アイク's 空N swings down from above: it comes out on 10F, but counts from 13F", () => {
+  const q = questionWithOptions(data, "mario", "fsmash", "ike", ["nair", "upb"]);
+  assert.deepEqual([q.options[0]?.frames, q.options[0]?.note], [16, "13F目の持続で判定"]);
+  const e = explain(data, q, []);
+  assert.equal(e.rows.find((r) => r.id === "nair")?.detail, "踏み切り 3 + 振り下ろし 13");
+  assert.equal(e.swingNote, "アイクの空Nは、出始めが相手の頭上を通るため、判定が下りてくる 13F 目で比べる");
+});
+
 test("an aerial is compared by its landing lag", () => {
   const q = questionWithOptions(data, "mario", "fair", "luigi", ["upb"]);
   const e = explain(data, q, []);

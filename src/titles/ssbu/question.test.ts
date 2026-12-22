@@ -164,8 +164,19 @@ test("最大反撃 is never less preferred than a common counterattack, however 
 
 test("a counterattack that waits for the swing to come down is a level less preferred", () => {
   const down = [...data.oos.values()].flat().filter((o) => o.hit === "down");
-  assert.equal(down.length, 32); // 28 fighters, スティーブ once per tool material
+  const count = (id: string) => down.filter((o) => o.id === id).length;
+  assert.deepEqual([count("fair"), count("nair"), down.length], [32, 11, 43]); // 空前: 28 fighters, スティーブ once per tool material
   for (const o of down) assert.equal(priority(o), priority({ ...o, hit: "" }) - 1);
+});
+
+test("アイク and ソラ: 空N starts combos, so it comes up on nearly every day the opponent is tall enough", () => {
+  for (const d of ["ike", "sora"]) {
+    const nair = data.oos.get(d)?.find((o) => o.id === "nair");
+    assert.deepEqual([nair?.combo, nair?.hit, nair && priority(nair)], [true, "down", 2], d);
+    const days = data.schedule.filter((p) => !data.fighters.get(p.opponent)?.short); // it passes over short opponents
+    const shown = days.filter((p) => dailyQuestions(data, p, d).some((q) => q.options.some((o) => o.id === "nair")));
+    assert.ok(shown.length >= 0.95 * days.length, `${d}: ${shown.length} of ${days.length} days`);
+  }
 });
 
 test("ネス: a big opening asks whether ガード解除横B (PKファイヤー) and ガード解除横スマ are each in time", () => {
@@ -181,7 +192,7 @@ test("ネス: a big opening asks whether ガード解除横B (PKファイヤー)
 
 test("スティーブ is a fighter per tool material: gold swings faster, the others only hit harder", () => {
   const frames = (id: string, option: string) => (data.oos.get(id) ?? []).filter((o) => o.id === option).map((o) => oosFrames(o, 3))[0];
-  for (const [option, gold, other] of [["nair", 6, 7], ["drop_utilt", 15, 17], ["drop_fsmash", 21, 24], ["usmash", 8, 8]] as const) {
+  for (const [option, gold, other] of [["nair", 6, 7], ["drop_utilt", 16, 18], ["drop_fsmash", 21, 24], ["usmash", 8, 8]] as const) {
     assert.equal(frames("steve_gold", option), gold, option);
     for (const id of ["steve_wood", "steve_stone", "steve", "steve_diamond"]) assert.equal(frames(id, option), other, `${id} ${option}`);
   }
