@@ -683,6 +683,7 @@ ryu,drop_ftilt,ガード解除横強（近距離で短押し）,drop,3,,,1,,,1,u
 ryu,drop_dtilt,ガード解除下強（短押し）,drop,2,,,1,,,1,upb usmash nair,UFD,
 ryu,drop_fsmash,ガード解除横スマ,drop,15,,,1,1,,,,UFD,
 ryu,drop_dsmash,ガード解除下スマ,drop,5,,,1,1,,,,UFD,
+ryu,drop_cmd_upb,ガード解除昇龍拳（コマンド）,drop,6,,,2,,,,,UFD,
 ken,upb,上B（短押しの昇龍拳）,upb,6,,,3,1,,,,UFD,短押しは、コマンド入力でも 6F。長押しは 5F
 ken,usmash,上スマ,usmash,9,,,2,1,,,,UFD,
 ken,nair,空N,aerial,6,,,1,,,1,upb usmash,UFD,
@@ -694,6 +695,8 @@ ken,drop_ftilt,ガード解除横強（近距離で短押し）,drop,3,,,1,,,1,u
 ken,drop_dtilt,ガード解除下強（短押し）,drop,2,,,1,,,1,upb usmash dair,UFD,
 ken,drop_fsmash,ガード解除横スマ,drop,13,,,1,1,1,,,UFD,
 ken,drop_dsmash,ガード解除下スマ,drop,5,,,1,1,,,,UFD,
+ken,drop_cmd_upb,ガード解除昇龍拳（コマンド長押し）,drop,5,,,2,,,,,UFD,短押しは 6F
+ken,drop_cmd_nata,ガード解除鉈落とし蹴り（コマンド）,drop,12,,,1,,,1,upb usmash dair drop_cmd_upb,UFD,
 cloud,upb,上B,upb,7,,,3,,,,,UFD,
 cloud,usmash,上スマ,usmash,12,,,2,1,,,,UFD,
 cloud,nair,空N,aerial,12,down,5,1,,1,,usmash,UFD,発生は 5F。12F に判定が下りてくる
@@ -846,6 +849,7 @@ terry,drop_utilt,ガード解除上強,drop,7,,,1,,,1,upb usmash fair,UFD,
 terry,drop_dtilt,ガード解除下強,drop,6,,,1,,,1,upb usmash nair fair db drop_jab,UFD,
 terry,drop_fsmash,ガード解除横スマ,drop,18,,,1,1,,,,UFD,
 terry,drop_dsmash,ガード解除下スマ,drop,8,,,2,,,,,UFD,
+terry,drop_cmd_db,ガード解除パワーダンク（コマンド）,drop,6,,,2,,,,,UFD,
 byleth,upb,上B,upb,9,,,3,1,,,,UFD,
 byleth,usmash,上スマ,usmash,13,,,1,,,,upb,UFD,
 byleth,nair,空N,aerial,6,,,3,,1,,,UFD,
@@ -954,6 +958,7 @@ kazuya,drop_dtilt,ガード解除下強（真下入力）,drop,16,,,1,,,1,upb us
 kazuya,drop_fsmash,ガード解除横スマ,drop,25,,,1,1,,,,UFD,
 kazuya,drop_dsmash,ガード解除下スマ,drop,17,,,1,1,,,,UFD,
 kazuya,drop_sb,ガード解除横B（デビルフィスト）,drop,16,,,1,,,1,upb usmash,UFD,
+kazuya,drop_cmd_ewgf,ガード解除最速風神拳（コマンド）,drop,8,,,2,,,1,,UFD,
 sora,upb,上B,upb,9,,,3,1,,,,UFD,
 sora,usmash,上スマ,usmash,11,,,2,1,,,,UFD,
 sora,nair,空N,aerial,9,down,8,3,,1,1,,UFD,発生は 8F。9F に判定が下りてくる

@@ -6,6 +6,7 @@ import { explain, type Explanation, type ExplainRow } from "../titles/ssbu/expla
 import type { Verdict } from "../punish/judge.ts";
 import { questionWithOptions, type SsbuQuestion } from "../titles/ssbu/question.ts";
 import { endQuiz, endTraining, finishGame } from "./actions.ts";
+import { answerFx } from "./celebrate.ts";
 import { data, fighterName, today, TITLE, type Screen } from "./context.ts";
 import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
@@ -266,6 +267,7 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
         refresh();
       };
       onAct(root, { next, quit: quit(g.mode) });
+      answerFx(e.correct, root.querySelector(".verdict svg"));
       this.onKey = (ev) => {
         if (ev.key !== "Enter" || pressesOther(ev, "next")) return false;
         next();

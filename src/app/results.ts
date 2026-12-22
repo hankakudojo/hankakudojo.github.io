@@ -9,6 +9,7 @@ import { OX_COUNT } from "../titles/ssbu/ox.ts";
 import { findMove, movesOf, questionWithOptions } from "../titles/ssbu/question.ts";
 import { advantage } from "../titles/ssbu/rules.ts";
 import { openDaily, openTraining, startQuiz, startTraining } from "./actions.ts";
+import { perfectFx } from "./celebrate.ts";
 import { chosenDefender, data, expertOpen, fighterName, FORMAT, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { expertNote } from "./expert.ts";
 import { SITE } from "./links.ts";
@@ -107,8 +108,8 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
         <ol class="marks">${marks}</ol>
       </section>
       ${shareButtons(text)}
-      ${next ? rowButton({ act: "other", title: `${FORMAT[other]}に挑戦`, detail: other === "daily" ? "同じ 5 つの技で、確定する反撃をすべて選択" : "同じ 5 つの技で、反撃が間に合うかを判定" }) : ""}
-      ${expertOpen() ? rowButton({ act: "train", title: `${opponent}対面を特訓`, detail: `全 ${movesOf(data, puzzle.opponent).length} 問 ・ 何度でも` }) : ""}
+      ${next ? rowButton({ act: "other", title: `${FORMAT[other]}に挑戦`, detail: other === "daily" ? "同じ 5 つの技で、確定する反撃をすべて選択" : "同じ 5 つの技で、反撃が間に合うかを判定", dark: other === "daily" }) : ""}
+      ${expertOpen() ? rowButton({ act: "train", title: `${opponent}対面を特訓`, detail: `全 ${movesOf(data, puzzle.opponent).length} 問 ・ 何度でも`, dark: true }) : ""}
       ${expertNote()}
       <section class="sect"><h2 class="h2">記録</h2>${resultStats(mode)}</section>
       <section class="clock">
@@ -125,6 +126,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
         other: () => openDaily(other, n),
         train: () => openTraining(puzzle.opponent),
       });
+      if (isPerfect(result)) perfectFx();
     },
   };
 }
@@ -180,6 +182,7 @@ export function trainResultScreen(): Screen {
         "retry-all": () => startTraining(last.opponent, defender),
         pick: () => backTo({ name: "train" }),
       });
+      if (last.full && !wrong.length) perfectFx();
     },
   };
 }
@@ -243,6 +246,7 @@ export function quizResultScreen(quiz: Quiz): Screen {
         // ○×クイズドリル asks about a counterattack of the fighter it was played with
         "retry-wrong": () => startQuiz(quiz, ox ? last.defender : defender, wrong),
       });
+      if (total >= full && !wrong.length) perfectFx();
     },
   };
 }
