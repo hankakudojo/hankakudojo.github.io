@@ -81,10 +81,15 @@ test("a multi-hit move is computed from its last hit", () => {
   assert.equal(e.advantageFormula, "8 −（全体 77 − 最後の段 41）");
 });
 
-test("a fighter-specific state is stated, and an exact damage is never rounded", () => {
+test("a fighter-specific state is stated", () => {
+  const e = explain(data, questionWithOptions(data, "lucario", "ftilt", "mario", ["upb"]), []);
+  assert.ok(e.damageNotes.includes("波導の補正 1.0 倍"), e.damageNotes.join());
+});
+
+test("an exact damage is never rounded", () => {
   const e = explain(data, questionWithOptions(data, "steve", "dashattack", "mario", ["upb"]), []);
   assert.equal(e.damageLabel, "ダメージ 12.48%");
-  assert.deepEqual(e.damageNotes, ["道具の素材は鉄", "1on1 のダメージは 14.98%"]);
+  assert.deepEqual(e.damageNotes, ["1on1 のダメージは 14.98%"]);
   assert.equal(e.shieldstun, 11); // ⌊12.48 × 0.8 + 2⌋, not ⌊12.5 × 0.8 + 2⌋
 });
 

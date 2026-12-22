@@ -11,8 +11,6 @@ import { go, refresh } from "./nav.ts";
 import { clearGame, getGame, setGame } from "./state.ts";
 import { breakable, header, icon, markIcon, onAct, optionName, pressesOther } from "./ui.ts";
 
-const NONE_KEY = "6"; // README「操作」: 1〜6 to choose, the 6th being 確定なし
-
 const quit = (mode: Mode) => (mode === "random" ? endRandom : endTraining);
 
 function gameBar(g: GameState): string {
@@ -35,6 +33,7 @@ function gameBar(g: GameState): string {
 }
 
 function questionScreen(g: GameState, q: SsbuQuestion): Screen {
+  const noneKey = String(q.options.length + 1); // README「操作」: 1〜5 to choose, the last being 確定なし
   const options = q.options
     .map(
       (o, i) => `<button type="button" class="opt" aria-pressed="false" data-act="pick" data-id="${esc(o.id)}" data-key="${i + 1}">
@@ -52,14 +51,14 @@ function questionScreen(g: GameState, q: SsbuQuestion): Screen {
       </section>
       <div class="opts" role="group" aria-label="反撃の候補">
         ${options}
-        <button type="button" class="opt opt-none" aria-pressed="false" data-act="none" data-key="${NONE_KEY}">
+        <button type="button" class="opt opt-none" aria-pressed="false" data-act="none" data-key="${noneKey}">
           <span>確定なし</span><span class="chk">${icon.check}</span>
         </button>
       </div>
     </main>
     <div class="dock">
       <button type="button" class="btn btn-ink" data-act="submit" disabled>決定</button>
-      <p class="keys">キー 1〜6 で選択 ・ Enter で決定</p>
+      <p class="keys">キー 1〜${noneKey} で選択 ・ Enter で決定</p>
     </div>`,
     mount(root) {
       const picked = new Set<string>();
@@ -102,12 +101,12 @@ function questionScreen(g: GameState, q: SsbuQuestion): Screen {
           decide();
           return true;
         }
-        if (e.key === NONE_KEY) {
+        if (e.key === noneKey) {
           toggleNone();
           return true;
         }
         const option = q.options[Number(e.key) - 1];
-        if (/^[1-5]$/.test(e.key) && option) {
+        if (/^[1-9]$/.test(e.key) && option) {
           toggle(option.id);
           return true;
         }
@@ -117,7 +116,7 @@ function questionScreen(g: GameState, q: SsbuQuestion): Screen {
   };
 }
 
-// One chart for the five counterattacks: a bar per row, and the limit as one line through all of
+// One chart for the counterattacks: a bar per row, and the limit as one line through all of
 // them. A grab's limit is later, so its row carries its own piece of the line with a label.
 function chart(e: Explanation): string {
   const at = (f: number) => `${(Math.max(0, Math.min(f, e.scale)) / e.scale) * 100}%`;

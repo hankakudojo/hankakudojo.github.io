@@ -3,7 +3,7 @@
 import { formatTime } from "./format.ts";
 
 export interface ShareInput {
-  title: string; // 反確道場 SP
+  title: string; // 反確道場
   game: string; // #12 of 今日のお題, or the name of the mode
   opponent?: string; // none in ランダム5問クイズ
   defender: string;

@@ -11,6 +11,7 @@ import path from "node:path";
 import { DATA_DIR, loadData } from "./lib/data.mjs";
 import { advantage, offered, oosFrames, punishLimit } from "../src/titles/ssbu/rules.ts";
 import { mulberry32, shuffle } from "../src/core/random.ts";
+import { CHOICES } from "../src/punish/question.ts";
 
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1];
 const CYCLES = Number(arg("cycles") ?? 2);
@@ -18,7 +19,6 @@ const FROM = Number(arg("from"));
 if (!(FROM >= 1)) throw new Error("--from=N is required: the first number to generate");
 
 const MOVES_PER_DAY = 5;
-const CHOICES = 5;
 // #1 is chosen by hand: its opponent trades places with the one the shuffle gives
 const FIRST = "donkey_kong";
 const FIRST_MOVES = ["ftilt", "dashattack", "dsmash", "bair", "uair"];
@@ -31,7 +31,7 @@ const MOVE_ORDER = ["ftilt", "utilt", "dtilt", "dashattack", "fsmash", "usmash",
 
 const { fighters, moves, oos, schedule } = loadData();
 
-// Share of defenders for whom the 5-choice question can mix punishing and non-punishing options
+// Share of defenders for whom the question can mix punishing and non-punishing options
 function mixedShare(move) {
   const D = -advantage(move);
   const attacker = fighters.get(move.fighter);
@@ -90,11 +90,24 @@ function scoreOf(set, used) {
   return score;
 }
 
+// スティーブ is a fighter per tool material. Only the first takes part in the shuffle, so that the others can be put
+// at even intervals and never come close together
+const MATERIALS = opponents.filter((f) => f.startsWith("steve"));
+function spread(order) {
+  const total = order.length + MATERIALS.length - 1;
+  const at = order.indexOf("steve");
+  const steves = [...MATERIALS.slice(MATERIALS.indexOf("steve")), ...MATERIALS.slice(0, MATERIALS.indexOf("steve"))];
+  const slot = new Map(steves.map((f, i) => [(at + Math.round((i * total) / steves.length)) % total, f]));
+  const rest = order.filter((f) => f !== "steve");
+  return Array.from({ length: total }, (_, i) => slot.get(i) ?? rest.shift());
+}
+
 const rows = [["number", "opponent", "move1", "move2", "move3", "move4", "move5"]];
 const usedMoves = new Map(opponents.map((f) => [f, new Set()]));
 let number = 0, prev = null;
 for (let cycle = 1; cycle <= CYCLES; cycle++) {
-  const order = shuffle(opponents, mulberry32(20261222 + cycle)); // deterministic, so the schedule is reproducible
+  const seed = mulberry32(20261222 + cycle); // deterministic, so the schedule is reproducible
+  const order = spread(shuffle(opponents.filter((f) => f === "steve" || !MATERIALS.includes(f)), seed));
   if (cycle === 1) {
     const i = order.indexOf(FIRST);
     [order[0], order[i]] = [order[i], order[0]];

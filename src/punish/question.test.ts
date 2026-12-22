@@ -17,14 +17,14 @@ test("pinned: the same key gives the same question, across versions", () => {
     const q = chooseOptions(verdicts, key);
     return [q.options.map((o) => o.id), q.answer];
   };
-  assert.deepEqual(pinned("pin:a"), [["o2", "o3", "o4", "o5", "o6"], ["o2", "o3", "o4"]]);
-  assert.deepEqual(pinned("pin:e"), [["o4", "o5", "o6", "o7", "o8"], ["o4"]]);
+  assert.deepEqual(pinned("pin:a"), [["o3", "o4", "o5", "o6"], ["o3", "o4"]]);
+  assert.deepEqual(pinned("pin:e"), [["o4", "o5", "o6", "o7"], ["o4"]]);
 });
 
-test("five options, in candidate order, the answer is the punishing ones", () => {
+test("four options, in candidate order, the answer is the punishing ones", () => {
   for (const key of keys) {
     const q = chooseOptions(verdicts, key);
-    assert.equal(q.options.length, 5);
+    assert.equal(q.options.length, 4);
     const idx = q.options.map((o) => Number(o.id.slice(1)));
     assert.deepEqual(idx, [...idx].sort((a, b) => a - b));
     assert.deepEqual(q.answer, q.options.filter((o) => o.frames <= 10).map((o) => o.id));
@@ -41,9 +41,9 @@ test("options are the closest to the limit on each side", () => {
   }
 });
 
-test("when both sides exist, the number of punishing options varies over 1..4", () => {
+test("when both sides exist, the number of punishing options varies over 1..3", () => {
   const counts = new Set(keys.map((key) => chooseOptions(verdicts, key).answer.length));
-  assert.deepEqual([...counts].sort(), [1, 2, 3, 4]);
+  assert.deepEqual([...counts].sort(), [1, 2, 3]);
 });
 
 test("all or none punish only when the data leaves no choice", () => {
@@ -51,8 +51,8 @@ test("all or none punish only when the data leaves no choice", () => {
   const oneNo = verdictsOf([2, 3, 4, 5, 6, 30].map((f, i) => [`m${i}`, f, 10]));
   const allNo = verdictsOf([12, 13, 14, 15, 16].map((f, i) => [`z${i}`, f, 10]));
   for (const key of keys) {
-    assert.equal(chooseOptions(allYes, key).answer.length, 5);
-    assert.equal(chooseOptions(oneNo, key).answer.length, 4); // the one non-punishing option is always shown
+    assert.equal(chooseOptions(allYes, key).answer.length, 4);
+    assert.equal(chooseOptions(oneNo, key).answer.length, 3); // the one non-punishing option is always shown
     assert.deepEqual(chooseOptions(allNo, key).answer, []);
   }
 });
@@ -74,19 +74,22 @@ test("a repeated margin gives way to a new one that is about as close, and which
   // margins: 17, -1, -1, -1, -4, -4, -6, 3
   const dup = verdictsOf([5, 23, 23, 23, 26, 26, 28, 19].map((f, i) => [`d${i}`, f, 22]));
   const picked13 = new Set<string>();
+  let farther = 0;
   for (const key of keys) {
     const q = chooseOptions(dup, key);
-    assert.equal(q.options.length, 5);
+    assert.equal(q.options.length, 4);
     const near = q.options.filter((o) => o.frames === 23);
-    assert.ok(near.length >= 1 && q.options.some((o) => o.frames === 19) && q.options.some((o) => o.frames === 26), key);
+    assert.ok(near.length >= 1 && q.options.some((o) => o.frames === 19), key);
+    if (q.options.some((o) => o.frames === 26)) farther++;
     near.forEach((o) => picked13.add(o.id));
   }
   assert.equal(picked13.size, 3);
+  assert.ok(farther / keys.length > 0.8, `${farther}`);
 });
 
 test("fewer candidates than choices are all shown", () => {
-  const few = verdictsOf([5, 5, 5, 20].map((f, i) => [`f${i}`, f, 10]));
-  assert.equal(chooseOptions(few, "k").options.length, 4);
+  const few = verdictsOf([5, 5, 20].map((f, i) => [`f${i}`, f, 10]));
+  assert.equal(chooseOptions(few, "k").options.length, 3);
   const two = verdictsOf([15, 16].map((f, i) => [`n${i}`, f, 10]));
   assert.deepEqual(chooseOptions(two, "k").answer, []);
   assert.deepEqual(chooseOptions([], "k"), { options: [], answer: [] });

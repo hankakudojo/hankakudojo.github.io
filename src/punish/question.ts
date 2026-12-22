@@ -1,4 +1,4 @@
-// Pick the choices of one question from the judged counterattacks (README「選択肢（5 択）」):
+// Pick the choices of one question from the judged counterattacks (README「選択肢（4 択）」):
 // - what people use out of shield (priority, given by the title) and what is close to the limit come
 //   first. Each priority level counts as PRIORITY_STEP closer. Past NEAR frames from the limit, distance
 //   counts half: with that much room, what people actually use matters more than the exact frames
@@ -6,7 +6,7 @@
 //   counts as REPEAT farther.
 //   Distance, not frames: a grab and an aerial with the same frames can differ, because the
 //   grab's limit is later
-// - each question leans to one side of the limit by up to LEAN, so how many of the five punish varies
+// - each question leans to one side of the limit by up to LEAN, so how many of the four punish varies
 // - both sides are shown whenever both exist
 // - shown in the title's candidate order
 // Everything is derived from `key`, so the same key gives everyone the same question, and a fix to
@@ -14,7 +14,7 @@
 import { mulberry32, seedOf } from "../core/random.ts";
 import type { Verdict } from "./judge.ts";
 
-export const CHOICES = 5;
+export const CHOICES = 4;
 export const PRIORITY_STEP = 3;
 export const COMMON = 2;
 export const NEAR = 6;

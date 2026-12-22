@@ -19,16 +19,16 @@ function canShareSheet(): boolean {
   return typeof navigator.share === "function" && matchMedia("(pointer: coarse)").matches;
 }
 
-// What every share text has in common
-const SHARE = { title: TITLE, tags: ["反確道場", "スマブラSP"] };
+// What every share text has in common. The name goes without "SP": the tags say which game it is
+const SHARE = { title: "反確道場", tags: ["反確道場", "スマブラSP"] };
 // A retry of the missed ones says so, or its 全問正解 would read as the whole set
 const RETRY = "（解き直し）";
 
 function shareButtons(text: string, main = true): string {
   return `<div>
         <div class="two">
-          <a class="btn ${main ? "btn-ink" : "btn-line"}" href="${esc(postToXUrl(text))}" target="_blank" rel="noopener">X に投稿</a>
-          <button type="button" class="btn btn-line" data-act="share">${canShareSheet() ? "共有" : "結果をコピー"}</button>
+          <a class="btn ${main ? "btn-ink" : "btn-line"}" href="${esc(postToXUrl(text))}" target="_blank" rel="noopener" data-count="share-x">X に投稿</a>
+          <button type="button" class="btn btn-line" data-act="share" data-count="share-copy">${canShareSheet() ? "共有" : "結果をコピー"}</button>
         </div>
         <p class="copied" data-copied aria-live="polite"></p>
         <p class="share-text num" aria-label="共有される文" hidden>${esc(text)}</p>

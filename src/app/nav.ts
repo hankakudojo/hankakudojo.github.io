@@ -45,7 +45,7 @@ export function initNav(render: (route: Route) => void): void {
   base = current.depth;
   // a share page /ssbu/12/ opens the app at /ssbu/
   const path = location.pathname.replace(/\/\d+\/?$/, "/");
-  history.replaceState(current, "", path + location.search);
+  history.replaceState(current, "", path + location.search + location.hash); // the hash: see visits.ts
   window.addEventListener("popstate", (e) => {
     moving = false;
     current = isEntry(e.state) ? e.state : { route: { name: "top" }, depth: 0 };

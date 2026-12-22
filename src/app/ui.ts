@@ -55,8 +55,8 @@ export function optionName(name: string): string {
   return `${prefix ? `<span class="prefix">${prefix}</span>` : ""}<b>${esc(rest)}</b>`;
 }
 
-// A name that may break only at ・, spaces and the like; or a text, after the given characters
-const nameParts = (name: string, at = "・\\s&/") => name.match(new RegExp(`[^${at}]+[${at}]*|[${at}]+`, "g")) ?? [name];
+// A name that may break only at ・, spaces and the like, and before （; or a text, after the given characters
+const nameParts = (name: string, at = "・\\s&/") => name.match(new RegExp(`（?[^${at}（]+[${at}]*|[${at}]+`, "g")) ?? [name];
 export const breakable = (name: string, at?: string) => nameParts(name, at).map(esc).join("<wbr>");
 
 // Longest part in characters, from which the stylesheet sizes a large name so that no word is cut

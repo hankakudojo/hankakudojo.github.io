@@ -5,7 +5,7 @@ import { judge } from "../../punish/judge.ts";
 import type { SsbuData } from "./data.ts";
 import { data } from "./fixture.ts";
 import { dailyQuestions, findMove, questionFor, questionWithOptions, randomMoves, randomQuestions, trainingQuestions } from "./question.ts";
-import { candidates, offered, oosFrames, priority } from "./rules.ts";
+import { advantage, candidates, offered, oosFrames, priority } from "./rules.ts";
 
 const defenders = [...data.oos.keys()];
 
@@ -18,7 +18,7 @@ test("every puzzle gives every 自キャラ five valid questions", () => {
       for (const q of qs) {
         const at = `#${puzzle.number} ${q.move.id} vs ${d}`;
         const all = judge(candidates(q.move, q.attacker, q.defender, offered(data.oos.get(d) ?? [], q.move, q.attacker, q.defender.jumpsquat)));
-        assert.equal(q.options.length, Math.min(5, all.length), at);
+        assert.equal(q.options.length, Math.min(4, all.length), at);
         assert.deepEqual(q.answer, q.options.filter((o) => o.frames <= o.limit).map((o) => o.id), at);
         // a side that exists in the data is always shown
         if (all.some((v) => v.punishes)) assert.ok(q.answer.length > 0, at);
@@ -80,9 +80,9 @@ test("a counterattack that misses short opponents is offered only against the ot
     for (const move of moves(opponent)) for (const key of keys) assert.ok(!optionIds(opponent, move, "mii_brawler", key).includes("fair"), `${opponent} ${move}`);
   }
   assert.ok(moves("ganondorf").some((move) => keys.some((key) => optionIds("ganondorf", move, "mii_brawler", key).includes("fair"))));
-  // five choices are left for every fighter
+  // four choices are left for every fighter
   const jab = findMove(data, "kirby", "ftilt");
-  for (const [d, options] of data.oos) assert.ok(offered(options, jab, { short: true }, 3).length >= 5, d);
+  for (const [d, options] of data.oos) assert.ok(offered(options, jab, { short: true }, 3).length >= 4, d);
 });
 
 test("a footstool is offered only against landing lag, and never where its exact frame decides the answer", () => {
@@ -164,8 +164,30 @@ test("最大反撃 is never less preferred than a common counterattack, however 
 
 test("a counterattack that waits for the swing to come down is a level less preferred", () => {
   const down = [...data.oos.values()].flat().filter((o) => o.hit === "down");
-  assert.equal(down.length, 28);
+  assert.equal(down.length, 32); // 28 fighters, スティーブ once per tool material
   for (const o of down) assert.equal(priority(o), priority({ ...o, hit: "" }) - 1);
+});
+
+test("ネス: a big opening asks whether ガード解除横B (PKファイヤー) and ガード解除横スマ are each in time", () => {
+  const frames = new Map(data.oos.get("ness")?.map((o) => [o.id, oosFrames(o, 3)]));
+  assert.deepEqual([frames.get("dair"), frames.get("drop_sb"), frames.get("drop_fsmash")], [21, 29, 32]);
+  for (const m of data.moves.filter((x) => -advantage(x) >= 28)) {
+    for (const key of keys) {
+      const ids = optionIds(m.fighter, m.id, "ness", key);
+      for (const id of ["dair", "drop_sb", "drop_fsmash"]) assert.ok(ids.includes(id), `${m.fighter} ${m.id} ${key}: ${id}`);
+    }
+  }
+});
+
+test("スティーブ is a fighter per tool material: gold swings faster, the others only hit harder", () => {
+  const frames = (id: string, option: string) => (data.oos.get(id) ?? []).filter((o) => o.id === option).map((o) => oosFrames(o, 3))[0];
+  for (const [option, gold, other] of [["nair", 6, 7], ["drop_utilt", 15, 17], ["drop_fsmash", 21, 24], ["usmash", 8, 8]] as const) {
+    assert.equal(frames("steve_gold", option), gold, option);
+    for (const id of ["steve_wood", "steve_stone", "steve", "steve_diamond"]) assert.equal(frames(id, option), other, `${id} ${option}`);
+  }
+  // 横スマ on shield, as Ultimate Frame Data has it
+  const fsmash = ["steve_wood", "steve_stone", "steve", "steve_gold", "steve_diamond"].map((id) => advantage(findMove(data, id, "fsmash")));
+  assert.deepEqual(fsmash, [-20, -19, -18, -15, -17]);
 });
 
 test("ランダム5問クイズ asks about five opponents, with questions that differ", () => {
@@ -178,7 +200,7 @@ test("ランダム5問クイズ asks about five opponents, with questions that d
     assert.equal(new Set(qs.map((q) => q.disadvantage)).size, 5);
     assert.ok(qs.filter((q) => q.disadvantage <= 8).length <= 1);
     for (const q of qs) {
-      assert.equal(q.options.length, 5);
+      assert.equal(q.options.length, 4);
       seen.add(q.attacker.id);
     }
   }

@@ -4,6 +4,7 @@ import { dailyQuestions, findMove, movesOf, randomMoves, randomQuestions, traini
 import { chosenDefender, data } from "./context.ts";
 import { backTo, go } from "./nav.ts";
 import { clearGame, getGame, resultOf, saveDaily, saveRandom, saveTraining, setGame } from "./state.ts";
+import { countEvent } from "./visits.ts";
 
 // 今日のお題 #n: show its result when done, resume it, or explain it before the start
 export function openDaily(n: number, defender: string, opts: { replace?: boolean } = {}): void {
@@ -118,6 +119,7 @@ export function endTraining(): void {
 
 // Record a finished game and show its result in place of the game
 export function finishGame(g: GameState): void {
+  countEvent(`finish-${g.mode}`);
   if (g.mode === "daily") {
     saveDaily(g.number, { opponent: g.opponent, defender: g.defender, marks: marksOf(g), timeMs: g.elapsedMs });
     clearGame("daily");

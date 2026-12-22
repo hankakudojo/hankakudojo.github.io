@@ -6,7 +6,7 @@ import { data } from "./fixture.ts";
 import { advantage, FIGHTER_CONDITION, MOVE_CONDITION } from "./rules.ts";
 
 test("every CSV parses with valid values", () => {
-  assert.equal(data.fighters.size, 89);
+  assert.equal(data.fighters.size, 93); // スティーブ counts once per tool material
   assert.ok(data.moves.length > 0);
   assert.ok(data.oos.size > 0);
 });
@@ -79,6 +79,11 @@ test("the schedule is numbered 1, 2, 3 ... and uses existing moves", () => {
   data.schedule.slice(1).forEach((p, i) => {
     assert.notEqual(p.opponent, data.schedule[i]?.opponent, `schedule #${p.number}: same opponent two days in a row`);
   });
+});
+
+test("the days of スティーブ, a fighter per tool material, never come close together", () => {
+  const days = data.schedule.filter((p) => p.opponent.startsWith("steve")).map((p) => p.number);
+  days.slice(1).forEach((n, i) => assert.ok(n - (days[i] ?? 0) >= 7, `#${days[i]} and #${n}`));
 });
 
 test(`the schedule covers at least ${ssbu.scheduleDaysAhead} days beyond today`, () => {

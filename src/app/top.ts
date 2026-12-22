@@ -126,7 +126,7 @@ function dailyCard(n: number, defender: string | null): string {
   return heroCard({
     sub,
     name,
-    body: week(n),
+    body: `<p class="moves">1日一回だけチャレンジできます</p>${week(n)}`,
     go: defender
       ? { act: "daily", text: "開始", aria: `${aria} 開始` }
       : { act: "choose-daily", text: "自キャラを選んで開始", aria: `${aria} 自キャラを選んで開始` },

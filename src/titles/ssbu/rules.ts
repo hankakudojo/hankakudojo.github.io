@@ -50,7 +50,6 @@ export const FIGHTER_CONDITION: Readonly<Record<string, string>> = {
   ice_climbers: "ポポのみ（ナナなし）",
   lucario: "波導の補正 1.0 倍",
   joker: "アルセーヌなし",
-  steve: "道具の素材は鉄",
   rosalina_and_luma: "チコの攻撃は含まない",
 };
 
@@ -72,7 +71,7 @@ export const MOVE_CONDITION: Readonly<Record<string, string>> = {
 const TYPE_MULT: Record<MoveKind, number> = { ground: 1, smash: 0.725, aerial: 0.33, special: 1, projectile: 0.29 };
 const SHIELDSTUN_CAP = 60;
 export const SHIELD_DROP = 11;
-const ENOUGH = 7; // options to choose the five from
+const ENOUGH = 6; // options to choose the four from
 export const GRAB_PENALTY = 4; // grabbing after the shield was hit
 
 // Before the 60F cap. The epsilon guards against float error when the product is an exact integer
@@ -139,7 +138,7 @@ export function punishLimit(
   }
 }
 
-// How much an option is preferred when picking the choices (README「選択肢（5 択）」).
+// How much an option is preferred when picking the choices (README「選択肢（4 択）」).
 // A 最大反撃 is worth knowing however rarely it is used, so it never falls below a common one.
 // One that has to wait for the swing to come down is a level lower than it would be: it is slow and easy to misjudge
 export function priority(opt: Pick<OosOption, "freq" | "max" | "hit">): number {
