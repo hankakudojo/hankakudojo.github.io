@@ -1,9 +1,9 @@
-// ○×クイズ, the easy mode (README「○×クイズ」): one counterattack against one move, in time or not?
+// ○×, the normal way to play (README「○×クイズ」「今日のお題」): one counterattack against one move, in time or not?
 // Only what matters most in matches is asked about, down to the exact frame, but never what is obvious.
-import { shuffle } from "../../core/random.ts";
+import { mulberry32, seedOf, shuffle } from "../../core/random.ts";
 import { judge, type Verdict } from "../../punish/judge.ts";
-import type { SsbuData } from "./data.ts";
-import { fighter } from "./question.ts";
+import type { Puzzle, SsbuData } from "./data.ts";
+import { fighter, findMove } from "./question.ts";
 import { candidates, offered, priority, type Move } from "./rules.ts";
 
 export const OX_COUNT = 10;
@@ -20,16 +20,18 @@ export interface OxPick {
 // 0 on both sides of the limit, as in chooseOptions: landing on the limit, or missing it by 1F
 const distance = (v: Verdict) => (v.punishes ? v.margin : -v.margin - 1);
 
-export function oxPicks(data: SsbuData, defenderId: string, rand: () => number, count = OX_COUNT): OxPick[] {
+// The main counterattacks of the defender against a move
+function mainVerdicts(data: SsbuData, move: Move, defenderId: string): Verdict[] {
+  const attacker = fighter(data, move.fighter);
   const defender = fighter(data, defenderId);
-  const mine = data.oos.get(defenderId) ?? [];
+  const options = offered(data.oos.get(defenderId) ?? [], move, attacker, defender.jumpsquat).filter((o) => priority(o) >= OX_PRIORITY);
+  return judge(candidates(move, attacker, defender, options));
+}
+
+export function oxPicks(data: SsbuData, defenderId: string, rand: () => number, count = OX_COUNT): OxPick[] {
   const pool = data.moves
     .filter((m) => m.use >= OX_USE)
-    .flatMap((move) => {
-      const attacker = fighter(data, move.fighter);
-      const options = offered(mine, move, attacker, defender.jumpsquat).filter((o) => priority(o) >= OX_PRIORITY);
-      return judge(candidates(move, attacker, defender, options)).flatMap((v) => (distance(v) <= OX_FAR ? [{ move, v }] : []));
-    });
+    .flatMap((move) => mainVerdicts(data, move, defenderId).flatMap((v) => (distance(v) <= OX_FAR ? [{ move, v }] : [])));
 
   // about half ○, but not exactly, or the last answers could be counted out
   const yes = Math.floor(count / 2) - 1 + Math.floor(rand() * 3);
@@ -46,6 +48,49 @@ export function oxPicks(data: SsbuData, defenderId: string, rand: () => number, 
     if (next) picked.push(next);
   }
   return picked.map(({ move, v }) => ({ move, option: v.id }));
+}
+
+// 今日のお題 in ○×: the moves of the day, in their order, with one counterattack each. The same for everyone with
+// the same 自キャラ. The moves are given, so an obvious one is asked about where nothing is close
+export function oxDaily(data: SsbuData, puzzle: Puzzle, defenderId: string): OxPick[] {
+  const rand = mulberry32(seedOf(`ssbu:ox:${puzzle.number}:${defenderId}`));
+  const all = puzzle.moves.map((id) => {
+    const move = findMove(data, puzzle.opponent, id);
+    return { move, verdicts: mainVerdicts(data, move, defenderId) };
+  });
+  const close = all.map(({ move, verdicts }) => {
+    const nearest = Math.min(...verdicts.map(distance));
+    return { move, verdicts: verdicts.filter((v) => distance(v) <= Math.max(OX_FAR, nearest)) };
+  });
+  // two or three ○ if the moves allow; an obvious question is better than five of the same answer
+  let from = close;
+  let answers = balanced(close.map((c) => c.verdicts), rand);
+  if (!(answers.includes(true) && answers.includes(false))) {
+    from = all;
+    answers = balanced(all.map((c) => c.verdicts), rand);
+  }
+  const asked: string[] = [];
+  const times = (v: Verdict) => asked.filter((id) => id === v.id).length;
+  const obvious = (v: Verdict) => Math.max(0, distance(v) - OX_FAR);
+  return from.map(({ move, verdicts }, i) => {
+    const fit = verdicts.filter((v) => v.punishes === answers[i]);
+    const [v] = shuffle(fit, rand).sort((a, b) => obvious(a) - obvious(b) || times(a) - times(b));
+    if (!v) throw new Error(`no counterattack to ask about: ${defenderId} vs ${move.fighter} ${move.id}`);
+    asked.push(v.id);
+    return { move, option: v.id };
+  });
+}
+
+// ○ or × for each question, among those it can have, as even as possible
+function balanced(questions: readonly Verdict[][], rand: () => number): boolean[] {
+  let plans: boolean[][] = [[]];
+  for (const verdicts of questions) {
+    const sides = [true, false].filter((side) => verdicts.some((v) => v.punishes === side));
+    plans = plans.flatMap((plan) => sides.map((side) => [...plan, side]));
+  }
+  const lean = (plan: boolean[]) => Math.abs(plan.filter(Boolean).length - questions.length / 2);
+  const best = Math.min(...plans.map(lean));
+  return shuffle(plans.filter((plan) => lean(plan) === best), rand)[0] ?? [];
 }
 
 function weighted<T>(list: readonly T[], weight: (x: T) => number, rand: () => number): T | undefined {

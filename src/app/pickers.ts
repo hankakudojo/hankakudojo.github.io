@@ -62,7 +62,7 @@ export function charScreen(then?: Then): Screen {
         pick: (el) => {
           const id = el.dataset["id"] ?? "";
           setDefender(id);
-          if (then?.kind === "daily") openDaily(today(), id, { replace: true });
+          if (then?.kind === "daily" || then?.kind === "daily-ox") openDaily(then.kind, today(), { replace: true });
           else if (then?.kind === "train") openTraining(then.opponent, { replace: true });
           else if (then) openQuiz(then.kind, { replace: true });
           else back();

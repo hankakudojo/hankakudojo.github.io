@@ -1,6 +1,6 @@
 // What the app keeps in this browser: the chosen fighter, 今日のお題 results, games in progress
 // and 特訓 records. Everything read back is checked, since storage can hold anything.
-import { isGameState, type GameState, type Mode, type Quiz } from "../core/game.ts";
+import { isGameState, type Daily, type GameState, type Mode, type Quiz } from "../core/game.ts";
 import type { DailyLog, DailyResult } from "../core/records.ts";
 import { createStore } from "../core/storage.ts";
 import { data } from "../titles/ssbu/load.ts";
@@ -22,13 +22,21 @@ function isResult(v: unknown): v is DailyResult {
   return !!r && typeof r.defender === "string" && Array.isArray(r.marks) && typeof r.timeMs === "number";
 }
 
-export function getLog(): DailyLog {
-  const raw = store.get<Record<string, unknown>>("daily-log", {});
+// 4択 and ○× are recorded apart
+const LOG: Readonly<Record<Daily, string>> = { daily: "daily-log", "daily-ox": "daily-ox-log" };
+
+export function getLog(mode: Daily): DailyLog {
+  const raw = store.get<Record<string, unknown>>(LOG[mode], {});
   const log: DailyLog = {};
   if (raw && typeof raw === "object") {
     for (const [n, r] of Object.entries(raw)) if (/^\d+$/.test(n) && isResult(r)) log[n] = r;
   }
   return log;
+}
+
+// The days played in either way: they count for one streak
+export function daysLog(): DailyLog {
+  return { ...getLog("daily-ox"), ...getLog("daily") };
 }
 
 // #1 changed its opponent and then a move on the day it was published (README「日替わりの相手」).
@@ -39,13 +47,13 @@ function replaced(n: number, moves: string[] | undefined): boolean {
 
 // The result of #n as the schedule has it now. One from before a change stays in the records
 // (days played, streaks) until the new one is finished, but does not count as having played it
-export function resultOf(n: number, opponent: string): DailyResult | undefined {
-  const r = getLog()[n];
+export function resultOf(mode: Daily, n: number, opponent: string): DailyResult | undefined {
+  const r = getLog(mode)[n];
   return r && (r.opponent ?? opponent) === opponent && !replaced(n, r.moves) ? r : undefined;
 }
 
-export function saveDaily(n: number, result: DailyResult): void {
-  store.set("daily-log", { ...getLog(), [n]: result });
+export function saveDaily(mode: Daily, n: number, result: DailyResult): void {
+  store.set(LOG[mode], { ...getLog(mode), [n]: result });
 }
 
 export function getGame(mode: Mode): GameState | null {

@@ -1,6 +1,6 @@
 // Starting and finishing games
-import { marksOf, startGame, type GameState, type Quiz } from "../core/game.ts";
-import { oxPicks } from "../titles/ssbu/ox.ts";
+import { isDaily, marksOf, startGame, type Daily, type GameState, type Quiz } from "../core/game.ts";
+import { oxDaily, oxPicks } from "../titles/ssbu/ox.ts";
 import { dailyQuestions, findMove, movesOf, randomMoves, randomQuestions, trainingQuestions } from "../titles/ssbu/question.ts";
 import type { Move } from "../titles/ssbu/rules.ts";
 import { chosenDefender, data } from "./context.ts";
@@ -8,35 +8,46 @@ import { backTo, go } from "./nav.ts";
 import { clearGame, getGame, resultOf, saveDaily, saveQuiz, saveTraining, setGame, type LastQuiz } from "./state.ts";
 import { countEvent } from "./visits.ts";
 
-// 今日のお題 #n: show its result when done, resume it, or explain it before the start
-export function openDaily(n: number, defender: string, opts: { replace?: boolean } = {}): void {
-  const opponent = data.schedule[n - 1]?.opponent ?? "";
-  if (resultOf(n, opponent)) return go({ name: "result", number: n }, opts);
-  const saved = getGame("daily");
-  if (saved && saved.number === n && saved.opponent === opponent && saved.defender === defender) return go({ name: "play", mode: "daily" }, opts);
-  go({ name: "intro" }, opts);
+// The game of 今日のお題 #n in progress, if any
+export function savedDaily(mode: Daily, n: number): GameState | null {
+  const g = getGame(mode);
+  return g && g.number === n && g.opponent === data.schedule[n - 1]?.opponent ? g : null;
 }
 
-// Start #n from question 1, in place of the explanation, with the 5 choices fixed now.
+// 今日のお題 #n: show its result when done, resume it, choose 自キャラ if there is none yet, or explain it before the
+// start. In progress as another fighter, the explanation offers to go on as that one
+export function openDaily(mode: Daily, n: number, opts: { replace?: boolean } = {}): void {
+  if (resultOf(mode, n, data.schedule[n - 1]?.opponent ?? "")) return go({ name: "result", number: n, daily: mode }, opts);
+  const defender = chosenDefender();
+  const saved = savedDaily(mode, n);
+  if (saved && (!defender || saved.defender === defender)) go({ name: "play", mode }, opts);
+  else if (!defender) go({ name: "char", then: { kind: mode } }, opts);
+  else go({ name: "intro", daily: mode }, opts);
+}
+
+// Start #n from question 1, in place of the explanation, with the choices fixed now.
 // A game in progress as another fighter is replaced: answers and time start over
-export function startDaily(n: number, defender: string): void {
+export function startDaily(mode: Daily, n: number, defender: string): void {
   const puzzle = data.schedule[n - 1];
   if (!puzzle) return;
-  const questions = dailyQuestions(data, puzzle, defender);
+  const options =
+    mode === "daily-ox"
+      ? oxDaily(data, puzzle, defender).map((p) => [p.option])
+      : dailyQuestions(data, puzzle, defender).map((q) => q.options.map((o) => o.id));
   setGame(
     startGame(
       {
-        mode: "daily",
+        mode,
         number: n,
         opponent: puzzle.opponent,
         defender,
         moves: puzzle.moves,
-        options: questions.map((q) => q.options.map((o) => o.id)),
+        options,
       },
       Date.now(),
     ),
   );
-  go({ name: "play", mode: "daily" }, { replace: true });
+  go({ name: "play", mode }, { replace: true });
 }
 
 // 特訓 against an opponent: choose 自キャラ if there is none yet, then explain it before the start
@@ -122,10 +133,10 @@ export function endTraining(): void {
 // Record a finished game and show its result in place of the game
 export function finishGame(g: GameState): void {
   countEvent(`finish-${g.mode}`);
-  if (g.mode === "daily") {
-    saveDaily(g.number, { opponent: g.opponent, moves: g.moves, defender: g.defender, marks: marksOf(g), timeMs: g.elapsedMs });
-    clearGame("daily");
-    go({ name: "result", number: g.number }, { replace: true });
+  if (isDaily(g.mode)) {
+    saveDaily(g.mode, g.number, { opponent: g.opponent, moves: g.moves, defender: g.defender, marks: marksOf(g), timeMs: g.elapsedMs });
+    clearGame(g.mode);
+    go({ name: "result", number: g.number, daily: g.mode }, { replace: true });
   } else if (g.mode === "training") {
     recordTraining(g);
     go({ name: "train-result" }, { replace: true });

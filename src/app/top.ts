@@ -1,82 +1,80 @@
-// トップ: 自キャラ, 今日のお題 and the way to 特訓
+// トップ: 自キャラ, 今日のお題, ○×クイズ and エキスパートモード
 import { msUntilNextPuzzle, puzzleDate } from "../core/day.ts";
-import { formatCountdown, formatTime } from "../core/format.ts";
-import { answeredCount, type Quiz } from "../core/game.ts";
+import { formatCountdown } from "../core/format.ts";
+import { answeredCount, type Daily, type Quiz } from "../core/game.ts";
 import { esc } from "../core/html.ts";
-import { currentStreak, isPerfect, scoreOf } from "../core/records.ts";
+import { currentStreak, isPerfect, scoreOf, type DailyResult } from "../core/records.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
-import { openDaily, openQuiz } from "./actions.ts";
-import { chosenDefender, data, fighterName, QUIZ_NAME, ssbu, today, TITLE, type Screen } from "./context.ts";
+import { openDaily, openQuiz, savedDaily } from "./actions.ts";
+import { chosenDefender, data, expertOpen, fighterName, FORMAT, QUIZ_NAME, ssbu, today, TITLE, type Screen } from "./context.ts";
 import { go } from "./nav.ts";
-import { getGame, getLog, resultOf } from "./state.ts";
+import { daysLog, getGame, getLog, resultOf } from "./state.ts";
 import { recordColumns } from "./stats.ts";
-import { breakable, facing, header, icon, longestPart, markIcon, onAct, rowButton, siteFoot } from "./ui.ts";
+import { breakable, facing, header, icon, longestPart, onAct, rowButton, siteFoot } from "./ui.ts";
 
 function dateLabel(n: number): string {
   const d = puzzleDate(n, ssbu.start);
   return `${d.month}月${d.day}日（${d.weekday}）`;
 }
 
-function miniMarks(marks: (boolean | null)[]): string {
-  return `<span class="mini-marks" aria-hidden="true">${marks
-    .map((m) => (m === null ? "<i></i>" : `<i class="${m ? "ok-bg" : "ng-bg"}">${markIcon(m)}</i>`))
-    .join("")}</span>`;
-}
+// The ways to play 今日のお題 that are open: 4択 belongs to エキスパートモード
+const ways = (): readonly Daily[] => (expertOpen() ? ["daily-ox", "daily"] : ["daily-ox"]);
 
-// The last 7 days, inside the 今日のお題 card. Nothing until the first result
+// The last 7 days, inside the 今日のお題 card, a row for each way to play. Nothing until the first result
 function week(n: number): string {
-  const log = getLog();
-  if (!Object.keys(log).length) return "";
-  const days = [];
-  for (let k = Math.max(1, n - 6); k <= n; k++) {
-    const r = log[k];
+  const all = daysLog();
+  if (!Object.keys(all).length) return "";
+  const days = Array.from({ length: Math.min(7, n) }, (_, i) => Math.max(1, n - 6) + i);
+  const cell = (k: number, mode: Daily, r: DailyResult | undefined) => {
     const d = puzzleDate(k, ssbu.start);
-    const box = r
-      ? `<span class="box num${isPerfect(r) ? " perfect" : ""}">${scoreOf(r)}</span>`
-      : `<span class="box empty"></span>`;
-    days.push(`<span class="day${k === n ? " today" : ""}" role="img" aria-label="${d.month}月${d.day}日 ${r ? `${scoreOf(r)} 問正解` : "未解答"}">${box}${d.weekday}</span>`);
-  }
-  const streak = currentStreak(log, n);
+    return `<span class="box num${r ? (isPerfect(r) ? " perfect" : "") : " empty"}" role="img" aria-label="${d.month}月${d.day}日 ${FORMAT[mode]} ${r ? `${scoreOf(r)} 問正解` : "未解答"}">${r ? scoreOf(r) : ""}</span>`;
+  };
+  const rows = ways().map((mode) => {
+    const log = getLog(mode);
+    return `<span class="way" aria-hidden="true">${mode === "daily" ? "エキス<br>パート" : FORMAT[mode]}</span>${days.map((k) => cell(k, mode, log[k])).join("")}`;
+  });
+  const names = days.map((k) => `<span class="day${k === n ? " today" : ""}" aria-hidden="true">${puzzleDate(k, ssbu.start).weekday}</span>`);
+  const streak = currentStreak(all, n);
   return `<div class="recent">
-    <div class="week" role="group" aria-label="直近 7 日の正答数">${days.join("")}</div>
+    <div class="week" role="group" aria-label="直近 7 日の正答数" style="--days:${days.length}">${rows.join("")}<span></span>${names.join("")}</div>
     ${streak ? `<div class="streak"><b class="num">${streak}</b>日連続</div>` : ""}
   </div>`;
 }
 
 const PREPARING = "準備中";
 
-interface HeroAction {
-  act: string;
-  text: string;
-  light?: boolean;
-  aria: string;
-}
-
 interface Hero {
   sub: string;
   name: string; // the opponent, or 準備中
   body: string;
-  go: HeroAction | HeroAction[] | null; // null: nothing to press yet
+  buttons?: string;
   off?: string; // text of the bar when there is nothing to press
 }
 
-// 今日のお題, the main thing on this screen. A single button stretches over the whole card (CSS),
-// so the card can be pressed anywhere while its records stay readable to screen readers.
-function heroCard({ sub, name, body, go, off = "" }: Hero): string {
-  const actions = go === null ? [] : Array.isArray(go) ? go : [go];
-  const buttons = actions.map((a) => {
-    const cls = `go${a.light ? " light" : ""}${[...a.text].length > 8 ? " long" : ""}${actions.length === 1 ? " whole" : ""}`;
-    return `<button type="button" class="${cls}" data-act="${a.act}" aria-label="${esc(a.aria)}">${esc(a.text)}${icon.chevron}</button>`;
-  });
-  return `<section class="card hero${actions.length ? " press" : ""}" aria-label="今日のお題">
+// 今日のお題, the main thing on this screen
+function heroCard({ sub, name, body, buttons = "", off = "" }: Hero): string {
+  return `<section class="card hero" aria-label="今日のお題">
     <div class="in">
       <div class="head"><span class="tag tag-red">今日のお題</span><span class="num">${sub}</span></div>
       <p class="nm" style="--n:${longestPart(name)}">${name === PREPARING ? PREPARING : facing(name)}</p>
       ${body}
     </div>
-    ${buttons.join("") || `<div class="go off">${off}</div>`}
+    ${buttons ? `<div class="gos">${buttons}</div>` : `<div class="go off">${off}</div>`}
   </section>`;
 }
+
+// ○× or 4択: start it, go on with it, or see its result
+function wayButton(mode: Daily, n: number, opponent: string): string {
+  const done = resultOf(mode, n, opponent);
+  const saved = done ? null : savedDaily(mode, n);
+  const state = done ? `結果 ${scoreOf(done)} / ${done.marks.length}` : saved ? `再開 ${answeredCount(saved)} / ${saved.moves.length}` : "開始";
+  return `<button type="button" class="go${done ? " light" : ""}" data-act="${mode}" aria-label="${esc(`今日のお題 #${n} ${fighterName(opponent)}対面 ${FORMAT[mode]} ${state}`)}">
+    <b>${FORMAT[mode]}</b><span class="num">${state}${icon.chevron}</span>
+  </button>`;
+}
+
+// 4択 before エキスパートモード is open
+const comingWay = `<div class="go off"><b>${FORMAT.daily}</b><span>近日開放予定</span></div>`;
 
 function dailyCard(n: number, defender: string | null): string {
   if (n < 1) {
@@ -84,53 +82,35 @@ function dailyCard(n: number, defender: string | null): string {
     return heroCard({
       sub: `#1 は ${first.month}月${first.day}日（${first.weekday}）`,
       name: PREPARING,
-      body: `<p class="moves">5 問 ・ 1 日 1 回。特訓は今から遊べます</p>`,
-      go: null,
+      body: `<p class="moves">5 問 ・ 1 日 1 回。○×クイズは今から遊べます</p>`,
       off: "公開前",
     });
   }
   const sub = `#${n} ・ ${dateLabel(n)}`;
   const puzzle = data.schedule[n - 1];
-  if (!puzzle) return heroCard({ sub, name: PREPARING, body: "", go: null, off: "準備中" });
-  const name = fighterName(puzzle.opponent);
-  const aria = `今日のお題 #${n} ${name}対面`;
-  const done = resultOf(n, puzzle.opponent);
-  if (done) {
-    return heroCard({
-      sub,
-      name,
-      body: `<p class="state num">${miniMarks(done.marks)}<b>${scoreOf(done)} / ${done.marks.length}</b>${formatTime(done.timeMs)}</p>
-        <p class="moves">次のお題まで <b class="num" data-countdown>${formatCountdown(msUntilNextPuzzle(new Date()))}</b></p>${week(n)}`,
-      go: { act: "result", text: "結果", light: true, aria: `${aria} 結果を見る` },
-    });
-  }
-  const saved = getGame("daily");
-  if (saved && saved.number === n && saved.opponent === puzzle.opponent) {
-    const progress = `<p class="state num">${miniMarks(saved.marks)}<b>${answeredCount(saved)} / ${saved.moves.length}</b>解答済み</p>`;
-    // 自キャラ was changed on the way: start over with it, or go on as before
-    if (defender !== null && defender !== saved.defender) {
-      const [now, before] = [fighterName(defender), fighterName(saved.defender)];
-      return heroCard({
-        sub,
-        name,
-        body: `${progress}<p class="moves">${esc(now)}で始めると、${esc(before)}の解答とタイムは消えます</p>${week(n)}`,
-        go: [
-          { act: "daily", text: `${now}で最初から`, aria: `${aria} ${now}で最初から` },
-          { act: "continue", text: `${before}で続きから`, light: true, aria: `${aria} ${before}で続きから` },
-        ],
-      });
-    }
-    return heroCard({ sub, name, body: `${progress}${week(n)}`, go: { act: "daily", text: "再開", aria: `${aria} 再開` } });
-  }
+  if (!puzzle) return heroCard({ sub, name: PREPARING, body: "", off: "準備中" });
+  const { opponent } = puzzle;
   // the moves are left for the questions to reveal
+  const body = ways().every((mode) => resultOf(mode, n, opponent))
+    ? `次のお題まで <b class="num" data-countdown>${formatCountdown(msUntilNextPuzzle(new Date()))}</b>`
+    : !defender
+      ? "自キャラを選んで始めます"
+      : expertOpen()
+        ? "それぞれ 1 日 1 回挑戦できます"
+        : "1 日 1 回挑戦できます";
   return heroCard({
     sub,
-    name,
-    body: `<p class="moves">1日一回だけチャレンジできます</p>${week(n)}`,
-    go: defender
-      ? { act: "daily", text: "開始", aria: `${aria} 開始` }
-      : { act: "choose-daily", text: "自キャラを選んで開始", aria: `${aria} 自キャラを選んで開始` },
+    name: fighterName(opponent),
+    body: `<p class="moves">${body}</p>${week(n)}`,
+    buttons: ways().map((mode) => wayButton(mode, n, opponent)).join("") + (expertOpen() ? "" : comingWay),
   });
+}
+
+// A game of an earlier day, which can still be finished
+function staleNote(mode: Daily, n: number): string {
+  const g = getGame(mode);
+  if (!g || g.number === n || resultOf(mode, g.number, g.opponent)) return "";
+  return `<p class="notice">#${g.number} の${FORMAT[mode]}（${esc(fighterName(g.opponent))}対面、自キャラ ${esc(fighterName(g.defender))}）が途中です（今日の${FORMAT[mode]}を始めると消えます）。<button type="button" data-act="resume-${mode}">続きを解く</button></p>`;
 }
 
 function trainingRow(): string {
@@ -159,11 +139,9 @@ function quizRow(quiz: Quiz, detail: string, defender: string | null): string {
 export function topScreen(): Screen {
   const n = today();
   const defender = chosenDefender();
-  const stale = getGame("daily");
-  const staleNote =
-    stale && stale.number !== n && !resultOf(stale.number, stale.opponent)
-      ? `<p class="notice">#${stale.number}（${esc(fighterName(stale.opponent))}対面、自キャラ ${esc(fighterName(stale.defender))}）が途中です（今日のお題を始めると消えます）。<button type="button" data-act="resume-stale">続きを解く</button></p>`
-      : "";
+  const expert = expertOpen()
+    ? `<section class="sect"><h2 class="h2">エキスパートモード</h2>${trainingRow()}${quizRow("random", "相手も技もおまかせの 4択 ・ 何度でも", defender)}</section>`
+    : "";
   return {
     title: TITLE,
     html: `
@@ -173,13 +151,12 @@ export function topScreen(): Screen {
       ${
         defender
           ? `<section class="me"><span class="small sub">自キャラ</span><b>${breakable(fighterName(defender))}</b><button type="button" class="btn-mini" data-act="char" aria-label="自キャラを変更">変更</button></section>`
-          : `<p class="lead">相手の技をガードしたあと、<b>どの反撃が確定するか</b>を選ぶクイズ。毎日 5 問。</p>`
+          : `<p class="lead">相手の技をガードしたあと、<b>どの反撃が間に合うか</b>を答えるクイズ。毎日 5 問。</p>`
       }
       ${dailyCard(n, defender)}
-      ${staleNote}
-      ${quizRow("ox", "この反撃、間に合う？ ・ やさしめの 10 問", defender)}
-      ${trainingRow()}
-      ${quizRow("random", "相手も技もおまかせ ・ 何度でも", defender)}
+      ${ways().map((mode) => staleNote(mode, n)).join("")}
+      ${quizRow("ox", "この反撃、間に合う？ ・ 10 問", defender)}
+      ${expert}
       ${defender ? recordColumns(defender) : ""}
     </main>
     ${siteFoot()}`,
@@ -187,14 +164,13 @@ export function topScreen(): Screen {
       onAct(root, {
         help: () => go({ name: "help" }),
         char: () => go({ name: "char" }),
-        "choose-daily": () => go({ name: "char", then: { kind: "daily" } }),
-        daily: () => openDaily(n, defender ?? getGame("daily")?.defender ?? ""),
-        result: () => go({ name: "result", number: n }),
-        train: () => go({ name: "train" }),
+        daily: () => openDaily("daily", n),
+        "daily-ox": () => openDaily("daily-ox", n),
         ox: () => openQuiz("ox"),
+        train: () => go({ name: "train" }),
         random: () => openQuiz("random"),
-        continue: () => go({ name: "play", mode: "daily" }),
-        "resume-stale": () => go({ name: "play", mode: "daily" }),
+        "resume-daily": () => go({ name: "play", mode: "daily" }),
+        "resume-daily-ox": () => go({ name: "play", mode: "daily-ox" }),
       });
     },
   };

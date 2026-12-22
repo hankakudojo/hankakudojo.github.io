@@ -2,19 +2,37 @@
 // and keeps the countdowns ticking (a new day redraws the screens that show today).
 import { msUntilNextPuzzle } from "../core/day.ts";
 import { formatCountdown } from "../core/format.ts";
+import { isOx } from "../core/game.ts";
 import { aboutScreen } from "./about.ts";
-import { today, type Screen } from "./context.ts";
+import { expertOpen, today, type Screen } from "./context.ts";
 import { initEffects } from "./effects.ts";
 import { helpScreen } from "./help.ts";
 import { introScreen } from "./intro.ts";
-import { currentRoute, initNav, type Route } from "./nav.ts";
+import { currentRoute, go, initNav, type Route } from "./nav.ts";
 import { charScreen, trainScreen } from "./pickers.ts";
 import { playScreen } from "./play.ts";
 import { quizResultScreen, resultScreen, trainResultScreen } from "./results.ts";
 import { STORE_PREFIX } from "./state.ts";
 import { topScreen } from "./top.ts";
 
+// The screens of エキスパートモード. The browser's history may lead to one before it is open
+function isExpert(route: Route): boolean {
+  switch (route.name) {
+    case "train":
+    case "train-result":
+    case "random-result":
+      return true;
+    case "intro":
+      return route.quiz !== "ox" && route.daily !== "daily-ox";
+    case "play":
+      return !isOx(route.mode);
+    default:
+      return false;
+  }
+}
+
 function build(route: Route): Screen {
+  if (isExpert(route) && !expertOpen()) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
   switch (route.name) {
     case "top":
       return topScreen();
@@ -25,11 +43,11 @@ function build(route: Route): Screen {
     case "char":
       return charScreen(route.then);
     case "intro":
-      return introScreen({ training: route.opponent, quiz: route.quiz });
+      return introScreen({ training: route.opponent, quiz: route.quiz, daily: route.daily });
     case "play":
       return playScreen(route.mode);
     case "result":
-      return resultScreen(route.number);
+      return resultScreen(route.number, route.daily);
     case "train":
       return trainScreen();
     case "train-result":

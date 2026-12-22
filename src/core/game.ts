@@ -1,10 +1,15 @@
-// One play of 今日のお題, one 特訓 set, one ランダム5問クイズ or one ○×クイズ. Saved after every step, so a closed tab resumes where it was.
+// One play of 今日のお題 (○× or 4択), one 特訓 set, one ランダム5問クイズ or one ○×クイズ. Saved after every step, so a closed tab resumes where it was.
 // The time counts while a question is on screen, closed tab included, and stops during explanations.
 // The options shown are fixed at the start, so a data fix published mid-game does not swap them.
 
 // The quizzes with an opponent per question, which leave no record
 export type Quiz = "random" | "ox";
-export type Mode = "daily" | "training" | Quiz;
+// 今日のお題, once a day each: 4択, and ○× on the same moves
+export type Daily = "daily" | "daily-ox";
+export type Mode = Daily | "training" | Quiz;
+
+export const isDaily = (mode: Mode): mode is Daily => mode === "daily" || mode === "daily-ox";
+export const isOx = (mode: Mode): boolean => mode === "ox" || mode === "daily-ox";
 
 export interface GameState {
   mode: Mode;
@@ -13,8 +18,8 @@ export interface GameState {
   opponents?: string[]; // the quizzes: the opponent of each question
   defender: string;
   moves: string[]; // move ids, in play order
-  options: string[][]; // option ids shown, per question; the one asked about in ○×クイズ
-  picks: (string[] | null)[]; // [] means 確定なし, or × in ○×クイズ
+  options: string[][]; // option ids shown, per question; the one asked about in ○×
+  picks: (string[] | null)[]; // [] means 確定なし, or × in ○×
   marks: (boolean | null)[];
   index: number;
   phase: "question" | "explain" | "done";
@@ -76,7 +81,7 @@ export function isGameState(v: unknown): v is GameState {
   const n = g.moves?.length ?? -1;
   const strings = (a: unknown): boolean => Array.isArray(a) && a.every((x) => typeof x === "string");
   return (
-    (g.mode === "random" || g.mode === "ox" ? strings(g.opponents) && g.opponents?.length === n : g.mode === "daily" || g.mode === "training") &&
+    (g.mode === "random" || g.mode === "ox" ? strings(g.opponents) && g.opponents?.length === n : g.mode === "daily" || g.mode === "daily-ox" || g.mode === "training") &&
     Number.isInteger(g.number) &&
     typeof g.opponent === "string" &&
     typeof g.defender === "string" &&

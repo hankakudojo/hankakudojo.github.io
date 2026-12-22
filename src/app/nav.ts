@@ -1,18 +1,18 @@
 // Screens are entries in the browser history (README「操作」): the phone's back button moves
 // between screens instead of leaving the site. Inside a game, steps replace the entry, so back
 // returns to the top with the game saved, and an answered question cannot be reopened.
-import type { Mode, Quiz } from "../core/game.ts";
+import type { Daily, Mode, Quiz } from "../core/game.ts";
 
-export type Then = { kind: "daily" } | { kind: "train"; opponent: string } | { kind: Quiz };
+export type Then = { kind: Daily } | { kind: "train"; opponent: string } | { kind: Quiz };
 
 export type Route =
   | { name: "top" }
   | { name: "help" }
   | { name: "about" }
   | { name: "char"; then?: Then }
-  | { name: "intro"; opponent?: string; quiz?: Quiz } // with an opponent: 特訓; neither: 今日のお題
+  | { name: "intro"; opponent?: string; quiz?: Quiz; daily?: Daily } // with an opponent: 特訓; none of them: 今日のお題 in 4択
   | { name: "play"; mode: Mode }
-  | { name: "result"; number: number }
+  | { name: "result"; number: number; daily?: Daily } // 4択 unless it says so
   | { name: "train" }
   | { name: "train-result" }
   | { name: "random-result" }

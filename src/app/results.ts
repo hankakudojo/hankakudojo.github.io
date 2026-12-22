@@ -1,18 +1,18 @@
 // 結果, 特訓の結果 and the results of the quizzes
 import { msUntilNextPuzzle } from "../core/day.ts";
 import { formatCountdown, formatTime, percent, signed } from "../core/format.ts";
-import type { Quiz } from "../core/game.ts";
+import type { Daily, Quiz } from "../core/game.ts";
 import { esc } from "../core/html.ts";
 import { currentStreak, isPerfect, scoreOf } from "../core/records.ts";
 import { postToXUrl, shareText } from "../core/share.ts";
 import { OX_COUNT } from "../titles/ssbu/ox.ts";
 import { findMove, movesOf, questionWithOptions } from "../titles/ssbu/question.ts";
 import { advantage } from "../titles/ssbu/rules.ts";
-import { openTraining, startQuiz, startTraining } from "./actions.ts";
-import { chosenDefender, data, fighterName, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
+import { openDaily, openTraining, startQuiz, startTraining } from "./actions.ts";
+import { chosenDefender, data, expertOpen, fighterName, FORMAT, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { SITE } from "./links.ts";
 import { back, backTo, go, home } from "./nav.ts";
-import { getLog, lastQuiz, lastTraining, resultOf, trainingRecords, type LastQuiz } from "./state.ts";
+import { daysLog, lastQuiz, lastTraining, resultOf, trainingRecords, type LastQuiz } from "./state.ts";
 import { resultStats } from "./stats.ts";
 import { breakable, closeButton, header, icon, markIcon, modeLabel, onAct, pageTitle, rowButton, siteFoot } from "./ui.ts";
 
@@ -63,25 +63,26 @@ async function share(root: HTMLElement, text: string): Promise<void> {
   }
 }
 
-export function resultScreen(n: number): Screen {
-  const log = getLog();
+export function resultScreen(n: number, mode: Daily = "daily"): Screen {
   const puzzle = data.schedule[n - 1];
-  const result = puzzle && resultOf(n, puzzle.opponent);
+  const result = puzzle && resultOf(mode, n, puzzle.opponent);
   if (!result || !puzzle) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
   const opponent = fighterName(puzzle.opponent);
   const defenderName = fighterName(result.defender);
   const score = scoreOf(result);
   const text = shareText({
     ...SHARE,
-    game: `#${n}`,
+    game: `#${n} ${FORMAT[mode]}`,
     opponent,
     defender: defenderName,
     marks: result.marks,
     timeMs: result.timeMs,
-    streak: currentStreak(log, n),
+    streak: currentStreak(daysLog(), n),
     url: `${SITE}/ssbu/${n}/`,
   });
-  const trainCount = movesOf(data, puzzle.opponent).length;
+  // the other way to play the same moves, as long as it is their day
+  const other: Daily = mode === "daily" ? "daily-ox" : "daily";
+  const next = n === today() && !resultOf(other, n, puzzle.opponent) && (other === "daily-ox" || expertOpen());
   const marks = result.marks
     .map((m, i) => {
       const id = puzzle.moves[i];
@@ -89,18 +90,19 @@ export function resultScreen(n: number): Screen {
     })
     .join("");
   return {
-    title: `#${n} の結果 ${TITLE}`,
+    title: `#${n} ${FORMAT[mode]}の結果 ${TITLE}`,
     html: `${header(closeButton)}
     <main class="page result">
       <section class="res${isPerfect(result) ? " perfect" : ""}">
-        ${modeLabel(n === today() ? "今日のお題" : "お題", n)}
+        ${modeLabel(n === today() ? "今日のお題" : "お題", n, FORMAT[mode])}
         <div><h1 tabindex="-1">${breakable(opponent)}対面</h1><p class="small sub">自キャラ ${esc(defenderName)}</p></div>
         <div class="score"><span class="pts num">${score} / ${result.marks.length}</span><span class="time num">${icon.clock}${formatTime(result.timeMs)}</span></div>
         <ol class="marks">${marks}</ol>
       </section>
       ${shareButtons(text)}
-      ${rowButton({ act: "train", title: `${opponent}対面を特訓`, detail: `全 ${trainCount} 問 ・ 何度でも` })}
-      <section class="sect"><h2 class="h2">記録</h2>${resultStats()}</section>
+      ${next ? rowButton({ act: "other", title: `${FORMAT[other]}に挑戦`, detail: other === "daily" ? "同じ 5 つの技で、確定する反撃をすべて選択" : "同じ 5 つの技で、反撃が間に合うかを判定" }) : ""}
+      ${expertOpen() ? rowButton({ act: "train", title: `${opponent}対面を特訓`, detail: `全 ${movesOf(data, puzzle.opponent).length} 問 ・ 何度でも` }) : ""}
+      <section class="sect"><h2 class="h2">記録</h2>${resultStats(mode)}</section>
       <section class="clock">
         <div class="small sub">次のお題まで</div>
         <div class="t num" data-countdown>${formatCountdown(msUntilNextPuzzle(new Date()))}</div>
@@ -112,6 +114,7 @@ export function resultScreen(n: number): Screen {
       onAct(root, {
         back,
         share: () => share(root, text),
+        other: () => openDaily(other, n),
         train: () => openTraining(puzzle.opponent),
       });
     },
