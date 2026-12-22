@@ -1,0 +1,94 @@
+// Pieces shared by the screens: icons, headers and the footer
+import { esc } from "../core/html.ts";
+import { OPERATOR } from "./links.ts";
+import { go, home } from "./nav.ts";
+
+const svg = (body: string, size = 22, width = 1.8) =>
+  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+export const icon = {
+  close: svg('<path d="M6 6l12 12M18 6L6 18"/>', 22, 2),
+  chevron: svg('<path d="M9 5l7 7-7 7"/>', 16, 2.4),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 20, 2.6),
+  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', 18, 2),
+  clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 20, 2),
+  right: svg('<circle cx="12" cy="12" r="8"/>', 28, 3),
+  wrong: svg('<path d="M5 5l14 14M19 5L5 19"/>', 28, 3),
+  flag: svg('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>', 16, 1.8),
+};
+
+// The header is the same on every screen: the logo keeps its place at the top left and leads home
+// (onAct handles it). `right` is 遊び方 on the top, × on a page, or what is being played in a game.
+export function header(right: string, below = ""): string {
+  return `<header class="bar">
+    <div class="row">
+      <a class="brand" href="./" data-act="home" aria-label="反確道場 ホームへ"><span class="seal" aria-hidden="true">反</span><span class="name">反確道場</span></a>
+      ${right}
+    </div>
+    ${below}
+  </header>`;
+}
+
+export const closeButton = `<button type="button" class="icon-btn" data-act="back" aria-label="前の画面に戻る">${icon.close}</button>`;
+
+// The name of a page, below the header
+export const pageTitle = (title: string) => `<h1 class="page-title" tabindex="-1">${esc(title)}</h1>`;
+
+// 今日のお題 #12, above a heading, as on the card of the top
+export function modeLabel(name: string, number?: number): string {
+  return `<p class="mode num"><span class="tag${number === undefined ? "" : " tag-red"}">${name}</span>${number === undefined ? "" : `#${number}`}</p>`;
+}
+
+export function siteFoot(): string {
+  return `<footer class="site-foot">
+    運営 ${esc(OPERATOR.name)}（<a href="${OPERATOR.x}" target="_blank" rel="noopener">X ${esc(OPERATOR.handle)}</a>）・ <button type="button" class="link" data-act="about">このアプリについて</button><br>
+    非公式のファンメイドツールです。<wbr>任天堂株式会社とは関係ありません。
+  </footer>`;
+}
+
+// ○ and × of an answered question; the size comes from the stylesheet
+export const markIcon = (ok: boolean) => (ok ? icon.right : icon.wrong);
+
+// ガード解除弱 -> a small ガード解除 before a bold 弱, so options that share the prefix differ at a glance
+export function optionName(name: string): string {
+  const [, prefix = "", rest = name] = /^(ガード解除|ジャンプ)(.+)$/.exec(name) ?? [];
+  return `${prefix ? `<span class="prefix">${prefix}</span>` : ""}<b>${esc(rest)}</b>`;
+}
+
+// A name that may break only at ・, spaces and the like
+const nameParts = (name: string) => name.match(/[^・\s&/]+[・\s&/]*|[・\s&/]+/g) ?? [name];
+export const breakable = (name: string) => nameParts(name).map(esc).join("<wbr>");
+
+// Longest part in characters, from which the stylesheet sizes a large name so that no word is cut
+export const longestPart = (name: string) => Math.max(...nameParts(name).map((p) => [...p.trim()].length));
+
+// A full-width button that opens another screen: title, one line of detail, chevron
+export function rowButton(opts: { act: string; title: string; detail: string; label?: string; aria?: string }): string {
+  return `<button type="button" class="row-btn" data-act="${opts.act}"${opts.aria ? ` aria-label="${esc(opts.aria)}"` : ""}>
+    <span class="t"><b>${breakable(opts.title)}</b><span class="num">${opts.detail}</span></span>${opts.label ? `<span class="lb">${opts.label}</span>` : ""}${icon.chevron}
+  </button>`;
+}
+
+// The logo and the footer work on every screen
+const SHARED: Record<string, () => void> = { home, about: () => go({ name: "about" }) };
+
+// One click handler per screen: elements say what they do with data-act
+export function onAct(root: HTMLElement, handlers: Record<string, (el: HTMLElement, e: Event) => void>): void {
+  root.addEventListener("click", (e) => {
+    const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-act]");
+    if (!el || !root.contains(el)) return;
+    const act = el.dataset["act"] ?? "";
+    const handler = handlers[act] ?? SHARED[act];
+    if (!handler) return;
+    e.preventDefault();
+    if (el.getAttribute("aria-disabled") === "true") return;
+    handler(el, e);
+  });
+}
+
+// Enter moves the game on from anywhere, except on another focused control (an option, ×,
+// 計算をすべて表示), which it presses as usual
+export function pressesOther(e: KeyboardEvent, act: string): boolean {
+  const control = (e.target as HTMLElement | null)?.closest?.<HTMLElement>("button, summary");
+  return !!control && control.dataset["act"] !== act;
+}

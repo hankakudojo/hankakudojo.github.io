@@ -1,0 +1,124 @@
+// SSBU shield rules. Keep the formulas in sync with data/ssbu/README.md.
+
+import type { Candidate } from "../../punish/judge.ts";
+
+export type MoveKind = "ground" | "smash" | "aerial" | "special" | "projectile";
+// Which hit of the move the question assumes (data/ssbu/README.md「moves.csv」)
+export type HitPoint = "" | "last" | "front";
+export type OptionType = "upb" | "usmash" | "aerial" | "grab" | "cmdgrab" | "drop";
+
+export interface Fighter {
+  id: string;
+  name: string;
+  jumpsquat: number;
+  spotdodge: number; // first intangible frame of spot dodge
+}
+
+export interface Move {
+  fighter: string;
+  id: string;
+  name: string;
+  kind: MoveKind;
+  damage: number;
+  startup: number; // grounded moves: the frame of the hit the question assumes (see hit)
+  hit: HitPoint; // "": first active frame; last: last hit of a multi-hit move; front: first hit in front (earlier ones are behind)
+  shieldLag: number; // projectiles: the shield's hitlag, which the shooter does not share (0 otherwise)
+  total: number | null; // ground moves
+  landingLag: number | null; // aerials
+  mult: number; // shieldstun multiplier of the move itself (1 unless noted)
+}
+
+export interface OosOption {
+  id: string;
+  name: string;
+  type: OptionType;
+  startup: number; // the frame it first hits an opponent in front
+  front: boolean; // an earlier hitbox comes out behind, so startup is the first one in front
+  main: boolean; // a common out-of-shield choice of this fighter: shown more often (README「選択肢（5 択）」)
+}
+
+// Fighters whose moves change with a state; the data assumes this state (data/ssbu/README.md「前提」)
+export const FIGHTER_CONDITION: Readonly<Record<string, string>> = {
+  ice_climbers: "ポポのみ（ナナなし）",
+  lucario: "波導の補正 1.0 倍",
+  joker: "アルセーヌなし",
+  steve: "道具の素材は鉄",
+};
+
+const TYPE_MULT: Record<MoveKind, number> = { ground: 1, smash: 0.725, aerial: 0.33, special: 1, projectile: 0.29 };
+const SHIELDSTUN_CAP = 60;
+export const SHIELD_DROP = 11;
+export const GRAB_PENALTY = 4; // grabbing after the shield was hit
+
+// Before the 60F cap. The epsilon guards against float error when the product is an exact integer
+export function shieldstunUncapped(damage: number, kind: MoveKind, mult = 1): number {
+  return Math.floor(0.8 * damage * TYPE_MULT[kind] * mult + 2 + 1e-9);
+}
+
+export function shieldstun(damage: number, kind: MoveKind, mult = 1): number {
+  return Math.min(SHIELDSTUN_CAP, shieldstunUncapped(damage, kind, mult));
+}
+
+type AdvantageInput = Pick<Move, "damage" | "kind" | "startup" | "total" | "landingLag"> & { mult?: number; shieldLag?: number };
+
+// On-shield advantage from the attacker's side (negative = attacker is minus)
+export function advantage(move: AdvantageInput): number {
+  const ss = shieldstun(move.damage, move.kind, move.mult);
+  if (move.kind === "aerial") return ss - (move.landingLag ?? NaN);
+  // a projectile does not freeze its shooter, so the defender also loses the shield's hitlag
+  return ss + (move.shieldLag ?? 0) - ((move.total ?? NaN) - move.startup);
+}
+
+// Frames until an out-of-shield option hits, counted from when the defender can act
+export function oosFrames(opt: Pick<OosOption, "type" | "startup">, jumpsquat: number): number {
+  switch (opt.type) {
+    case "upb":
+    case "usmash":
+      return opt.startup;
+    case "aerial":
+    case "cmdgrab":
+      // an aerial or a special done from a jump starts on the first airborne frame (matches UFD's OoS figures)
+      return jumpsquat + opt.startup;
+    case "grab":
+      return opt.startup + GRAB_PENALTY;
+    case "drop":
+      return SHIELD_DROP + opt.startup;
+  }
+}
+
+// First frame (of the attacker's own action) at which it can no longer be grabbed:
+// a grab cannot be shielded, so the escapes are spot dodge intangibility or being airborne after jumpsquat
+export function grabEscape(fighter: Pick<Fighter, "jumpsquat" | "spotdodge">): number {
+  return Math.min(fighter.spotdodge, fighter.jumpsquat + 1);
+}
+
+// Latest frame an option may hit and still be guaranteed, given the attacker's disadvantage D.
+// The attacker can shield on its first actionable frame (D + 1), which stops everything but a grab.
+export function punishLimit(
+  opt: Pick<OosOption, "type">,
+  disadvantage: number,
+  attacker: Pick<Fighter, "jumpsquat" | "spotdodge">,
+): number {
+  switch (opt.type) {
+    case "grab":
+      return disadvantage + grabEscape(attacker) - 1;
+    case "cmdgrab":
+      // it also catches airborne opponents, so only intangibility escapes: spot dodge
+      // (rolls never turn intangible earlier than spot dodge)
+      return disadvantage + attacker.spotdodge - 1;
+    default:
+      return disadvantage;
+  }
+}
+
+// Every counterattack of the defender against one move, ready for judge()
+export function candidates(move: Move, attacker: Fighter, defender: Fighter, options: readonly OosOption[]): Candidate[] {
+  const disadvantage = -advantage(move);
+  return options.map((o) => ({
+    id: o.id,
+    name: o.name,
+    main: o.main,
+    frames: oosFrames(o, defender.jumpsquat),
+    limit: punishLimit(o, disadvantage, attacker),
+  }));
+}

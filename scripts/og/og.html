@@ -1,0 +1,75 @@
+<!doctype html>
+<!--
+  Source of public/og.png, the one share image of every page (README「技術」OG 画像).
+  The example question is not in the schedule, so the image gives no answer away.
+  Render at 1200×630: node scripts/make-og.mjs (needs Chrome or Edge).
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 500; src: url("../../fonts/ZenKakuGothicNew-Medium.ttf"); }
+@font-face { font-family: "Zen Kaku Gothic New"; font-weight: 700; src: url("../../fonts/ZenKakuGothicNew-Bold.ttf"); }
+:root {
+  --tex-red: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.7%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.988 0 0 0 0 0.98 0 0 0 0 0.961 1.5 0 0 0 -0.92%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") 0 0 / 160px 160px;
+  --tex-card: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%271.1%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.165 0 0 0 0 0.141 0 0 0 0 0.122 1.2 0 0 0 -0.8%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E") 0 0 / 160px 160px;
+  --rivet: #E3CD9E 0 1.5px, #A6824A 2.4px 3.9px, transparent 4.6px;
+}
+body { margin: 0; }
+.og {
+  width: 1200px; height: 630px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column;
+  background: #F6F2EA; color: #2A241F;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+}
+.d { font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700; }
+header {
+  height: 104px; flex: none; display: flex; align-items: center; gap: 22px; padding: 0 64px;
+  background: #2A241F; color: #FCFAF5; border-bottom: 8px solid #B8352A; box-shadow: 0 5px 0 #A6824A;
+}
+.seal { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 38px; border-radius: 8px; box-shadow: 0 0 0 4px #A6824A; background: var(--tex-red), #B8352A; }
+.badge { font-size: 24px; font-weight: 700; border: 2px solid #FCFAF5; padding: 2px 12px; border-radius: 5px; }
+.url { margin-left: auto; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; }
+main { flex: 1; display: flex; align-items: center; gap: 56px; padding: 0 64px; }
+.copy { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+.tags { display: flex; gap: 12px; margin-top: 4px; }
+.tags span { color: #FCFAF5; font-size: 22px; font-weight: 700; padding: 6px 16px; transform: skewX(-10deg); }
+.q {
+  width: 452px; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 22px 26px 26px;
+  border: 3px solid #2A241F; border-radius: 6px; box-shadow: 8px 8px 0 #2A241F;
+  background: radial-gradient(circle at 10px 10px, var(--rivet)), radial-gradient(circle at 10px calc(100% - 10px), var(--rivet)),
+    radial-gradient(circle at calc(100% - 10px) 10px, var(--rivet)), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--rivet)),
+    var(--tex-card), #FCFAF5;
+}
+.opt { height: 44px; border: 2px solid #2A241F; border-radius: 4px; background: #FCFAF5; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 22px; font-weight: 700; }
+.opt::after { content: ""; width: 22px; height: 22px; border: 2px solid #2A241F; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="og">
+  <header>
+    <span class="seal d">反</span>
+    <span class="d" style="font-size:54px;letter-spacing:0.08em">反確道場</span>
+    <span class="badge">SP</span>
+    <span class="url">hankakudojo.github.io</span>
+  </header>
+  <main>
+    <section class="copy">
+      <div class="d" style="font-size:58px;line-height:1.25">その反撃、<br>確定か。</div>
+      <div style="font-size:27px;line-height:1.6;color:#5E554B;font-weight:500">相手の技をガードしたとき、<br>確定する反撃をすべて選ぶ。<br>毎日 5 問の日替わりクイズ。</div>
+      <div class="tags"><span style="background:#B8352A">今日のお題</span><span style="background:#2A241F">キャラを選んで特訓</span></div>
+      <div style="font-size:18px;color:#5E554B;margin-top:6px">非公式のファンメイドツール</div>
+    </section>
+    <section class="q">
+      <div style="font-size:20px;color:#5E554B">相手 ピカチュウ ／ 自キャラ マリオ</div>
+      <div style="display:flex;align-items:baseline;gap:12px"><span class="d" style="font-size:46px;line-height:1.1">横強</span><span class="d" style="font-size:26px">をガード</span></div>
+      <div style="font-size:18px;color:#5E554B;margin-bottom:4px">確定する反撃をすべて選択</div>
+      <div class="opt">上スマ</div>
+      <div class="opt">空N</div>
+      <div class="opt">つかみ</div>
+      <div class="opt">ガード解除弱</div>
+      <div class="opt">ガード解除横強</div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

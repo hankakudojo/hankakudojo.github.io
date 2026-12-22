@@ -1,0 +1,78 @@
+# Opened from the "異論あり" link on the explanation screen.
+# The link prefills title, question and data_version (input fields only; dropdowns are left to the reporter).
+name: 問題への異論
+description: フレームの数値や確定の判定の誤りを報告する
+title: "[異論] "
+labels: ["異論"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        数値や判定の誤りの報告を受け付けます。受け付ける範囲は [CONTRIBUTING.md](https://github.com/hankakudojo/hankakudojo.github.io/blob/main/CONTRIBUTING.md)、計算式と前提は [data/ssbu/README.md](https://github.com/hankakudojo/hankakudojo.github.io/blob/main/data/ssbu/README.md) にあります。
+        個別の返答と対応の期限は約束しません。経過はこの Issue とコミット履歴で確認できます。
+
+  - type: input
+    id: question
+    attributes:
+      label: 問題
+      description: 「異論あり」から開くと自動で入ります（タイトル/自キャラ/相手/技）。
+      placeholder: ssbu/mario/pikachu/ftilt
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: 異論の対象
+      options:
+        - 相手の技の数値（ダメージ・発生・全体・着地隙）
+        - 自キャラの反撃の発生
+        - 確定・非確定の判定（計算の前提）
+        - 技名・キャラ名の表記
+        - その他
+    validations:
+      required: true
+
+  - type: input
+    id: claim
+    attributes:
+      label: 項目と正しいと考える値
+      placeholder: "例: つかみの発生 10F → 11F"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: basis
+    attributes:
+      label: 根拠
+      options:
+        - 実機で確かめた
+        - 別のフレームデータに載っている
+        - 計算式・前提の誤り
+        - 未確認（気づいた点として）
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 根拠の詳細
+      description: 実機ならゲームのバージョンと確かめた方法（トレーニングモードのフレーム送りなど）、出典ならその URL。
+    validations:
+      required: false
+
+  - type: input
+    id: data_version
+    attributes:
+      label: データの版
+      description: 「異論あり」から開くと自動で入ります。出題に使ったデータの版です。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: license
+    attributes:
+      label: 確認
+      options:
+        - label: 送った内容が CC BY 4.0 で公開されることに同意する
+          required: true

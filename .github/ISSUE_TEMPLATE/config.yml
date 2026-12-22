@@ -1,0 +1,6 @@
+# Reports go through the two forms only
+blank_issues_enabled: false
+contact_links:
+  - name: 計算式と前提
+    url: https://github.com/hankakudojo/hankakudojo.github.io/blob/main/data/ssbu/README.md
+    about: 報告の前に、ガード硬直・硬直差・反撃の発生の数え方を確認できます。

@@ -1,0 +1,225 @@
+// 問題 and 解説 (design boards Question / Explain), for both modes
+import { advance, submit, type GameState, type Mode } from "../core/game.ts";
+import { signed } from "../core/format.ts";
+import { esc } from "../core/html.ts";
+import { explain, type Explanation, type ExplainRow } from "../titles/ssbu/explain.ts";
+import { questionWithOptions, type SsbuQuestion } from "../titles/ssbu/question.ts";
+import { finishGame } from "./actions.ts";
+import { data, fighterName, today, TITLE, type Screen } from "./context.ts";
+import { disputeUrl } from "./links.ts";
+import { go, refresh } from "./nav.ts";
+import { clearGame, getGame, setGame } from "./state.ts";
+import { header, icon, markIcon, onAct, optionName, pressesOther } from "./ui.ts";
+
+const NONE_KEY = "6"; // README「操作」: 1〜6 to choose, the 6th being 確定なし
+
+function gameBar(g: GameState): string {
+  const what = g.mode === "training" ? "特訓" : `${g.number === today() ? "今日のお題" : "お題"} #${g.number}`;
+  const note = g.phase === "explain" && g.mode === "daily" ? "解説中はタイム停止" : `<i>自キャラ </i>${esc(fighterName(g.defender))}`;
+  const steps = g.marks
+    .map((m, i) => {
+      if (m !== null) return `<span class="${m ? "ok" : "ng"}">${markIcon(m)}</span>`;
+      return `<span${i === g.index ? ' class="now"' : ""}>${i + 1}</span>`;
+    })
+    .join("");
+  return header(
+    `<p class="ctx num"><b>${what}</b><span class="note">${note}</span></p>`,
+    `<span class="sr">${g.moves.length} 問中 ${g.index + 1} 問目</span>
+    <div class="steps num" aria-hidden="true">${steps}</div>`,
+  );
+}
+
+function questionScreen(g: GameState, q: SsbuQuestion): Screen {
+  const options = q.options
+    .map(
+      (o, i) => `<button type="button" class="opt" aria-pressed="false" data-act="pick" data-id="${esc(o.id)}" data-key="${i + 1}">
+        <span>${optionName(o.name)}</span><span class="box" aria-hidden="true"></span><span class="chk">${icon.check}</span>
+      </button>`,
+    )
+    .join("");
+  return {
+    title: `${g.index + 1} 問目 ${TITLE}`,
+    html: `${gameBar(g)}
+    <main class="q-main">
+      <section>
+        <h1 class="q-move" tabindex="-1"><span class="op">${esc(q.attacker.name)}の</span><span class="mv${[...q.move.name].length > 4 ? " long" : ""}">${esc(q.move.name)}</span><span class="gd">をガード</span></h1>
+        <p class="q-ask">確定する反撃をすべて選択</p>
+      </section>
+      <div class="opts" role="group" aria-label="反撃の候補">
+        ${options}
+        <button type="button" class="opt opt-none" aria-pressed="false" data-act="none" data-key="${NONE_KEY}">
+          <span>確定なし</span><span class="chk">${icon.check}</span>
+        </button>
+      </div>
+    </main>
+    <div class="dock">
+      <button type="button" class="btn btn-ink" data-act="submit" disabled>決定</button>
+      <p class="keys">キー 1〜6 で選択 ・ Enter で決定</p>
+    </div>`,
+    mount(root) {
+      const picked = new Set<string>();
+      let none = false;
+      const submitBtn = root.querySelector<HTMLButtonElement>('[data-act="submit"]');
+      const sync = () => {
+        root.querySelectorAll<HTMLElement>('[data-act="pick"]').forEach((b) => b.setAttribute("aria-pressed", String(picked.has(b.dataset["id"] ?? ""))));
+        root.querySelector('[data-act="none"]')?.setAttribute("aria-pressed", String(none));
+        if (!submitBtn) return;
+        submitBtn.disabled = !none && picked.size === 0;
+        submitBtn.textContent = none ? "決定（確定なし）" : picked.size ? `決定（${picked.size} つ選択）` : "決定";
+      };
+      const toggle = (id: string) => {
+        if (picked.has(id)) picked.delete(id);
+        else picked.add(id);
+        none = false;
+        sync();
+      };
+      const toggleNone = () => {
+        none = !none;
+        picked.clear();
+        sync();
+      };
+      const decide = () => {
+        if (!none && picked.size === 0) return;
+        const latest = getGame(g.mode);
+        if (!latest || latest.index !== g.index || latest.phase !== "question") return refresh();
+        setGame(submit(latest, none ? [] : [...picked], q.answer, Date.now()));
+        refresh();
+      };
+      onAct(root, {
+        pick: (el) => toggle(el.dataset["id"] ?? ""),
+        none: toggleNone,
+        submit: decide,
+      });
+      this.onKey = (e) => {
+        if (e.key === "Enter") {
+          if (pressesOther(e, "submit")) return false;
+          decide();
+          return true;
+        }
+        if (e.key === NONE_KEY) {
+          toggleNone();
+          return true;
+        }
+        const option = q.options[Number(e.key) - 1];
+        if (/^[1-5]$/.test(e.key) && option) {
+          toggle(option.id);
+          return true;
+        }
+        return false;
+      };
+    },
+  };
+}
+
+// One chart for the five counterattacks: a bar per row, and the limit as one line through all of
+// them. A grab's limit is later, so its row carries its own piece of the line with a label.
+function chart(e: Explanation): string {
+  const at = (f: number) => `${(Math.max(0, Math.min(f, e.scale)) / e.scale) * 100}%`;
+  const step = e.scale > 40 ? 10 : 5;
+  const axis = [];
+  for (let k = 0; k <= e.scale - 3; k += step) if (Math.abs(k - e.limit) > e.scale / 16) axis.push(`<span style="left:${at(k)}">${k}</span>`);
+  const shared = e.limit >= 1;
+  const rows = e.rows
+    .map((r) => {
+      const own = r.limit !== e.limit && r.limit >= 1;
+      const side = r.limit > e.scale * 0.8 ? "right" : "left"; // keep the label off the frame count
+      const line = r.limit < 1 ? "" : `<i class="line" style="left:${at(r.limit)}"></i>${own ? `<span class="own ${side}" style="left:${at(r.limit)}">${r.limit}F</span>` : ""}`;
+      const slip = r.right ? "" : `<small>${r.punishes ? "選び漏れ" : "誤選択"}</small>`;
+      return `<li class="${r.right ? "" : "miss"}">
+        <span class="nm">${optionName(r.name)}</span>
+        <span class="trk" aria-hidden="true"><i class="fill ${r.punishes ? "bg-yes" : "bg-no"}" style="width:${at(r.frames)};--f:${r.frames}"></i><i class="ticks"></i>${line}</span>
+        <span class="fv num ${r.punishes ? "yes" : "no"}">${r.frames}F<span class="sr">${r.punishes ? "確定" : "確定せず"}</span>${slip}</span>
+      </li>`;
+    })
+    .join("");
+  return `<div class="chart" style="--scale:${e.scale}">
+    <div class="axis num" aria-hidden="true"><div>${axis.join("")}${shared ? `<i class="line" style="left:${at(e.limit)}"></i><b style="left:${at(e.limit)}">境目 ${e.limit}F</b>` : ""}</div></div>
+    <ul>${rows}</ul>
+    <div class="key" aria-hidden="true"><span><i class="bg-yes"></i>確定</span><span><i class="bg-no"></i>確定せず</span><span class="unit">1 目盛り = 1F</span></div>
+  </div>`;
+}
+
+// The numbers behind the limit and the player's slips; the rest opens below
+function calc(e: Explanation): string {
+  const line = (label: string, value: string) => `<div class="ln"><span>${label}</span><b class="num">${value}</b></div>`;
+  const row = (r: ExplainRow) => line(`<strong>${esc(r.name)}</strong> ${esc(r.detail)}`, `${r.frames}F`);
+  const others = e.rows.filter((r) => r.right);
+  const notes = [...e.damageNotes, ...(e.advantageNote ? [e.advantageNote] : []), ...e.grabLimits.map((g) => g.note)];
+  return `<section class="calc" aria-label="計算">
+    ${line(`<strong>ガード硬直</strong> ${esc(e.damageLabel)}`, `${e.shieldstun}F`)}
+    ${line(`<strong>硬直差</strong> ${esc(e.advantageFormula)}`, `${signed(e.advantage)}F`)}
+    ${e.grabLimits.map((g) => line(`<strong>${esc(g.name)}の境目</strong> ガード不可のため +${g.bonus}F`, g.limit < 1 ? "なし" : `${g.limit}F`)).join("")}
+    ${e.rows.filter((r) => !r.right).map(row).join("")}
+    <details>
+      <summary>計算をすべて表示</summary>
+      ${others.map(row).join("")}
+      <ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
+    </details>
+  </section>`;
+}
+
+function explainScreen(g: GameState, q: SsbuQuestion): Screen {
+  const picked = g.picks[g.index] ?? [];
+  const e = explain(data, q, picked);
+  const missed = e.rows.filter((r) => !r.right && r.punishes).length;
+  const extra = e.rows.filter((r) => !r.right && !r.punishes).length;
+  const slips = [...(missed ? [`選び漏れ ${missed}`] : []), ...(extra ? [`誤選択 ${extra}`] : [])].join(" ・ ");
+  const last = g.index + 1 >= g.moves.length;
+  const disputeTitle = `[異論] ${q.attacker.name} ${q.move.name} × ${q.defender.name}`;
+  const disputeQuestion = `ssbu/${q.defender.id}/${q.attacker.id}/${q.move.id}`;
+  return {
+    title: `${g.index + 1} 問目の解説 ${TITLE}`,
+    html: `${gameBar(g)}
+    <main class="ex-main">
+      <section class="verdict ${e.correct ? "ok" : "ng"}">
+        ${markIcon(e.correct)}
+        <h1 tabindex="-1">${e.correct ? "正解" : "不正解"}</h1>
+        <span class="sr">正解は ${esc(e.answerText)}</span>
+        <span class="slips num">${slips || (q.answer.length ? "" : "確定なし")}</span>
+      </section>
+      <section class="rule">
+        <div class="adv num"><span class="sr">硬直差 </span>${signed(e.advantage)}<small>F</small></div>
+        <div><p>${esc(q.defender.name)}が${esc(q.attacker.name)}の${esc(q.move.name)}をガード</p><h2>${esc(e.headline)}</h2></div>
+      </section>
+      ${chart(e)}
+      ${calc(e)}
+      <a class="text-link dispute" href="${esc(disputeUrl(disputeTitle, disputeQuestion))}" target="_blank" rel="noopener">${icon.flag}この問題に異論あり</a>
+    </main>
+    <div class="dock"><button type="button" class="btn btn-ink" data-act="next">${last ? "結果へ" : "次の問題"}</button></div>`,
+    mount(root) {
+      const shownAt = performance.now();
+      const next = () => {
+        // a double tap on 決定 lands on 次の問題 in the same place: ignore taps right after the explanation appears
+        if (performance.now() - shownAt < 350) return;
+        const latest = getGame(g.mode);
+        if (!latest || latest.index !== g.index || latest.phase !== "explain") return refresh();
+        const moved = advance(latest, Date.now());
+        if (moved.phase === "done") return finishGame(moved);
+        setGame(moved);
+        refresh();
+      };
+      onAct(root, { next });
+      this.onKey = (ev) => {
+        if (ev.key !== "Enter" || pressesOther(ev, "next")) return false;
+        next();
+        return true;
+      };
+    },
+  };
+}
+
+export function playScreen(mode: Mode): Screen {
+  const g = getGame(mode);
+  if (!g) return { html: "", mount: () => go({ name: mode === "daily" ? "top" : "train" }, { replace: true }) };
+  if (g.phase === "done") return { html: "", mount: () => finishGame(g) };
+  const moveId = g.moves[g.index] ?? "";
+  let q: SsbuQuestion;
+  try {
+    q = questionWithOptions(data, g.opponent, moveId, g.defender, g.options[g.index] ?? []);
+  } catch {
+    // the saved game refers to something no longer in the data: drop it, or the top would offer it forever
+    clearGame(mode);
+    return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
+  }
+  return g.phase === "question" ? questionScreen(g, q) : explainScreen(g, q);
+}

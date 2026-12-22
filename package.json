@@ -1,0 +1,23 @@
+{
+  "name": "hankakudojo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "fonts": "node scripts/subset-fonts.mjs",
+    "dev": "npm run fonts && vite",
+    "build": "npm run fonts && vite build && node scripts/make-pages.mjs && node scripts/check-budget.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "subset-font": "2.10.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

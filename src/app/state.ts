@@ -1,0 +1,118 @@
+// What the app keeps in this browser: the chosen fighter, 今日のお題 results, games in progress
+// and 特訓 records. Everything read back is checked, since storage can hold anything.
+import { isGameState, type GameState, type Mode } from "../core/game.ts";
+import type { DailyLog, DailyResult } from "../core/records.ts";
+import { createStore } from "../core/storage.ts";
+
+export const STORE_PREFIX = "hankakudojo:ssbu:";
+const store = createStore(STORE_PREFIX);
+
+export function getDefender(isFighter: (id: string) => boolean): string | null {
+  const id = store.get<unknown>("defender", null);
+  return typeof id === "string" && isFighter(id) ? id : null;
+}
+
+export function setDefender(id: string): void {
+  store.set("defender", id);
+}
+
+function isResult(v: unknown): v is DailyResult {
+  const r = v as Partial<DailyResult> | null;
+  return !!r && typeof r.defender === "string" && Array.isArray(r.marks) && typeof r.timeMs === "number";
+}
+
+export function getLog(): DailyLog {
+  const raw = store.get<Record<string, unknown>>("daily-log", {});
+  const log: DailyLog = {};
+  if (raw && typeof raw === "object") {
+    for (const [n, r] of Object.entries(raw)) if (/^\d+$/.test(n) && isResult(r)) log[n] = r;
+  }
+  return log;
+}
+
+export function saveDaily(n: number, result: DailyResult): void {
+  store.set("daily-log", { ...getLog(), [n]: result });
+}
+
+export function getGame(mode: Mode): GameState | null {
+  const g = store.get<unknown>(`game:${mode}`, null);
+  return isGameState(g) && g.mode === mode ? g : null;
+}
+
+export function setGame(g: GameState): void {
+  store.set(`game:${g.mode}`, g);
+}
+
+export function clearGame(mode: Mode): void {
+  store.remove(`game:${mode}`);
+}
+
+// 特訓: per 自キャラ and opponent (README「キャラを選んで特訓」)
+export interface TrainingRecord {
+  answered: number;
+  correct: number;
+  perfect: boolean; // a full set answered without a miss, at least once
+}
+
+export interface LastTraining {
+  defender: string;
+  opponent: string;
+  moves: string[]; // in play order
+  marks: boolean[];
+  full: boolean; // every move of the opponent, not a retry of the missed ones
+}
+
+type Book = Record<string, Record<string, TrainingRecord>>;
+
+function isRecord(r: unknown): r is TrainingRecord {
+  const x = r as Partial<TrainingRecord> | null;
+  return !!x && Number.isInteger(x.answered) && Number.isInteger(x.correct) && typeof x.perfect === "boolean";
+}
+
+function book(): Book {
+  const raw = store.get<unknown>("training", {});
+  const out: Book = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [defender, mine] of Object.entries(raw)) {
+    if (!mine || typeof mine !== "object") continue;
+    const kept: Record<string, TrainingRecord> = {};
+    for (const [opponent, r] of Object.entries(mine as Record<string, unknown>)) if (isRecord(r)) kept[opponent] = r;
+    out[defender] = kept;
+  }
+  return out;
+}
+
+export function trainingRecords(defender: string): Record<string, TrainingRecord> {
+  return book()[defender] ?? {};
+}
+
+// Totals of a defender's 特訓, shown on the top and on 特訓の相手
+export function trainingCounts(defender: string | null): { tried: number; perfect: number; answered: number; correct: number } {
+  const records = Object.values(defender ? trainingRecords(defender) : {});
+  const sum = (f: (r: TrainingRecord) => number) => records.reduce((n, r) => n + f(r), 0);
+  return {
+    tried: sum((r) => (r.answered > 0 ? 1 : 0)),
+    perfect: sum((r) => (r.perfect ? 1 : 0)),
+    answered: sum((r) => r.answered),
+    correct: sum((r) => r.correct),
+  };
+}
+
+export function saveTraining(last: LastTraining): void {
+  const b = book();
+  const mine = { ...(b[last.defender] ?? {}) };
+  const prev = mine[last.opponent] ?? { answered: 0, correct: 0, perfect: false };
+  const correct = last.marks.filter(Boolean).length;
+  mine[last.opponent] = {
+    answered: prev.answered + last.marks.length,
+    correct: prev.correct + correct,
+    perfect: prev.perfect || (last.full && correct === last.marks.length),
+  };
+  store.set("training", { ...b, [last.defender]: mine });
+  store.set("training-last", last);
+}
+
+export function lastTraining(): LastTraining | null {
+  const l = store.get<LastTraining | null>("training-last", null);
+  return l && typeof l.opponent === "string" && Array.isArray(l.marks) && Array.isArray(l.moves) ? l : null;
+}
