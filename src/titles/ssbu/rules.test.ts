@@ -41,7 +41,7 @@ test("grabs get later limits: +2F, +3F against Bayonetta and Mythra", () => {
 test("Pikachu ftilt against Mario (the OG image example)", () => {
   const rows = judge(candidates(move("pikachu", "ftilt"), fighter("pikachu"), fighter("mario"), data.oos.get("mario") ?? []));
   const by = (id: string) => rows.find((r) => r.id === id);
-  assert.deepEqual([by("usmash")?.frames, by("usmash")?.limit, by("usmash")?.punishes], [9, 13, true]);
+  assert.deepEqual([by("usmash")?.frames, by("usmash")?.limit, by("usmash")?.punishes], [11, 13, true]); // 9F is behind him
   assert.equal(by("uair"), undefined); // up air is not an option
   assert.deepEqual([by("grab")?.frames, by("grab")?.limit, by("grab")?.punishes], [10, 15, true]);
   assert.deepEqual([by("drop_jab")?.frames, by("drop_jab")?.margin, by("drop_jab")?.punishes], [13, 0, true]);

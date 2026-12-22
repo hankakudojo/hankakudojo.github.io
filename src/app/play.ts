@@ -131,7 +131,7 @@ function chart(e: Explanation): string {
       const line = r.limit < 1 ? "" : `<i class="line" style="left:${at(r.limit)}"></i>${own ? `<span class="own ${side}" style="left:${at(r.limit)}">${r.limit}F</span>` : ""}`;
       const slip = r.right ? "" : `<small>${r.punishes ? "選び漏れ" : "誤選択"}</small>`;
       return `<li class="${r.right ? "" : "miss"}">
-        <span class="nm">${optionName(r.name)}${r.note ? `<small>${breakable(r.note, "の")}</small>` : ""}</span>
+        <span class="nm">${optionName(r.name)}${r.note ? `<small>${breakable(r.note, "から")}</small>` : ""}</span>
         <span class="trk" aria-hidden="true"><i class="fill ${r.punishes ? "bg-yes" : "bg-no"}" style="width:${at(r.frames)};--f:${r.frames}"></i><i class="ticks"></i>${line}</span>
         <span class="fv num ${r.punishes ? "yes" : "no"}">${r.frames}F<span class="sr">${r.punishes ? "確定" : "確定せず"}</span>${slip}</span>
       </li>`;

@@ -4,7 +4,7 @@ mario,utilt,上強,ground,5.5,5,,29,,,,1,UFD,
 mario,dtilt,下強,ground,7,5,,27,,,,2,UFD,hitbox: Close
 mario,dashattack,ダッシュ攻撃,ground,8,6,,37,,1.875,,3,UFD,ガード硬直の倍率は SmashWiki（1.875）
 mario,fsmash,横スマ,smash,17.7,15,,47,,,,2,UFD,hitbox: Far / UFD の硬直差表示は当たり方の並びが逆（ガード硬直 12/10 から計算すると -20/-22）
-mario,usmash,上スマ,smash,14,9,,39,,,,1,UFD,
+mario,usmash,上スマ,smash,14,11,front,39,,,,1,UFD,後ろ（9F）→前（11F）の順
 mario,dsmash,下スマ,smash,10,5,front,43,,,,1,UFD,前→後ろの順。前の段で計算
 mario,nair,空N,aerial,8,3,,,6,,,2,UFD,hitbox: Early
 mario,fair,空前,aerial,12,16,,,17,,,2,UFD,hitbox: Early
@@ -123,7 +123,7 @@ jigglypuff,ftilt,横強,ground,10,7,,24,,,,2,UFD,
 jigglypuff,dtilt,下強,ground,10,10,,30,,,,2,UFD,
 jigglypuff,dashattack,ダッシュ攻撃,ground,12,5,,39,,,,3,UFD,UFD の -22 は新鮮ボーナス込み
 jigglypuff,fsmash,横スマ,smash,16,16,,49,,,,1,UFD,hitbox: Early
-jigglypuff,usmash,上スマ,smash,15,16,,45,,,,1,UFD,
+jigglypuff,usmash,上スマ,smash,15,17,front,45,,,,1,UFD,後ろ（16F）→前（17F）の順
 jigglypuff,dsmash,下スマ,smash,11,14,,48,,,,1,UFD,
 jigglypuff,fair,空前,aerial,9,8,,,9,,,2,UFD,hitbox: Early
 jigglypuff,bair,空後,aerial,13,10,,,8,,,2,UFD,
@@ -245,7 +245,7 @@ young_link,nair,空N,aerial,10,4,,,6,,,2,UFD,hitbox: Early
 ganondorf,ftilt,横強,ground,14,10,,39,,,,1,UFD,hitbox: Far
 ganondorf,dtilt,下強,ground,14,10,,35,,,,2,UFD,
 ganondorf,dashattack,ダッシュ攻撃,ground,15,10,,37,,,,3,UFD,hitbox: Early
-ganondorf,fsmash,横スマ,smash,24,29,,69,,,,0,UFD,
+ganondorf,fsmash,横スマ,smash,24,30,front,69,,,,0,UFD,29F は頭上
 ganondorf,usmash,上スマ,smash,24,20,,61,,,,1,UFD,hitbox: Far
 ganondorf,dsmash,下スマ,smash,5,15,front,59,,,,1,UFD,前→後ろの順。前の段で計算
 ganondorf,fair,空前,aerial,17,14,,,13,,,2,UFD,hitbox: Close
@@ -328,7 +328,7 @@ zero_suit_samus,uair,空上,aerial,6.5,6,,,5,,,1,UFD,
 wario,dtilt,下強,ground,4,5,,17,,,,2,UFD,
 wario,dashattack,ダッシュ攻撃,ground,11,5,,48,,,,3,UFD,hitbox: Early
 wario,fsmash,横スマ,smash,20,18,,65,,,,0,UFD,
-wario,usmash,上スマ,smash,17,11,,57,,,,0,UFD,hitbox: Close
+wario,usmash,上スマ,smash,17,12,front,57,,,,0,UFD,後ろ（11F）→前（12F）の順; hitbox: Close
 wario,dsmash,下スマ,smash,13,8,,61,,,,2,UFD,hitbox: Early
 wario,fair,空前,aerial,7,5,,,10,,,3,UFD,hitbox: Early
 wario,bair,空後,aerial,12,9,,,16,,,3,UFD,
@@ -409,7 +409,7 @@ sonic,dsmash,下スマ,smash,12,12,,54,,,,1,UFD,
 sonic,nair,空N,aerial,12,6,,,10,,,3,UFD,hitbox: Early
 sonic,bair,空後,aerial,14,13,,,15,,,3,UFD,hitbox: Early
 sonic,dair,空下,aerial,8,17,,,21,,,1,UFD,hitbox: Meteor
-king_dedede,utilt,上強,ground,10,7,,38,,,,2,UFD,hitbox: Close
+king_dedede,utilt,上強,ground,10,10,front,38,,,,2,UFD,背中側（7F）→真上→前（10F）の順; hitbox: Close
 king_dedede,dtilt,下強,ground,10,6,,37,,,,2,UFD,hitbox: Early
 king_dedede,dashattack,ダッシュ攻撃,ground,16,26,,66,,,,2,UFD,hitbox: Early
 king_dedede,fsmash,横スマ,smash,25,43,front,77,,,,1,UFD,40F は真上のみ。前は 43F から; hitbox: Far
@@ -769,35 +769,35 @@ minmin,fsmash,横スマ,smash,10,16,,55,,,,2,UFD,ラムラム（ガードされ�
 minmin,usmash,上スマ,smash,16,8,,53,,,,2,UFD,hitbox: Early
 minmin,dsmash,下スマ,smash,15,6,,48,,,,1,UFD,hitbox: Left Leg
 minmin,uair,空上,aerial,6.5,7,,,8,,,1,UFD,
-steve_wood,utilt,上強,ground,6.5,6,,16,,,,1,UFD,wooden tools
+steve_wood,utilt,上強,ground,6.5,7,front,16,,,,1,UFD,背中側（6F）→前（7F）の順; wooden tools
 steve_wood,dashattack,ダッシュ攻撃,ground,10.4,8,,31,,,,2,UFD,hitbox: Early; wooden tools
 steve_wood,fsmash,横スマ,smash,15,13,,43,,,,1,UFD,wooden tools
 steve_wood,usmash,上スマ,projectile,14,49,last,76,,,10,1,UFD,マグマブロックは本体から離れた判定。飛び道具の倍率 / UFD の硬直差は -11
 steve_wood,dsmash,下スマ,projectile,14,12,front,51,,,10,1,UFD,溶岩は飛び道具（反射・吸収できる）。前→後ろの順。前の段で計算 / UFD の硬直差 -34 はシールドのヒットストップ 10F を含まない値
 steve_wood,fair,空前,aerial,10.5,8,,,12,,,2,UFD,hitbox: Early; wooden tools
 steve_wood,bair,空後,aerial,11.5,12,,,12,,,2,UFD,hitbox: Early; wooden tools
-steve_stone,utilt,上強,ground,7.15,6,,16,,,,1,UFD,stone tools
+steve_stone,utilt,上強,ground,7.15,7,front,16,,,,1,UFD,背中側（6F）→前（7F）の順; stone tools
 steve_stone,dashattack,ダッシュ攻撃,ground,11.44,8,,31,,,,2,UFD,hitbox: Early; stone tools
 steve_stone,fsmash,横スマ,smash,16.5,13,,43,,,,1,UFD,stone tools
 steve_stone,usmash,上スマ,projectile,14,49,last,76,,,10,1,UFD,マグマブロックは本体から離れた判定。飛び道具の倍率 / UFD の硬直差は -11
 steve_stone,dsmash,下スマ,projectile,14,12,front,51,,,10,1,UFD,溶岩は飛び道具（反射・吸収できる）。前→後ろの順。前の段で計算 / UFD の硬直差 -34 はシールドのヒットストップ 10F を含まない値
 steve_stone,fair,空前,aerial,11.55,8,,,12,,,2,UFD,hitbox: Early; stone tools
 steve_stone,bair,空後,aerial,12.65,12,,,12,,,2,UFD,hitbox: Early; stone tools
-steve,utilt,上強,ground,7.8,6,,16,,,,1,UFD,iron tools
+steve,utilt,上強,ground,7.8,7,front,16,,,,1,UFD,背中側（6F）→前（7F）の順; iron tools
 steve,dashattack,ダッシュ攻撃,ground,12.48,8,,31,,,,2,UFD,hitbox: Early; iron tools
 steve,fsmash,横スマ,smash,18,13,,43,,,,1,UFD,iron tools
 steve,usmash,上スマ,projectile,14,49,last,76,,,10,1,UFD,マグマブロックは本体から離れた判定。飛び道具の倍率 / UFD の硬直差は -11
 steve,dsmash,下スマ,projectile,14,12,front,51,,,10,1,UFD,溶岩は飛び道具（反射・吸収できる）。前→後ろの順。前の段で計算 / UFD の硬直差 -34 はシールドのヒットストップ 10F を含まない値
 steve,fair,空前,aerial,12.6,8,,,12,,,2,UFD,hitbox: Early; iron tools
 steve,bair,空後,aerial,13.8,12,,,12,,,2,UFD,hitbox: Early; iron tools
-steve_gold,utilt,上強,ground,6.5,4,,12,,,,1,UFD,golden tools
+steve_gold,utilt,上強,ground,6.5,5,front,12,,,,1,UFD,背中側（4F）→前（5F）の順; golden tools
 steve_gold,dashattack,ダッシュ攻撃,ground,10.4,8,,28,,,,2,UFD,hitbox: Early; golden tools
 steve_gold,fsmash,横スマ,smash,15,10,,35,,,,1,UFD,golden tools
 steve_gold,usmash,上スマ,projectile,14,49,last,76,,,10,1,UFD,マグマブロックは本体から離れた判定。飛び道具の倍率 / UFD の硬直差は -11
 steve_gold,dsmash,下スマ,projectile,14,12,front,51,,,10,1,UFD,溶岩は飛び道具（反射・吸収できる）。前→後ろの順。前の段で計算 / UFD の硬直差 -34 はシールドのヒットストップ 10F を含まない値
 steve_gold,fair,空前,aerial,10.5,8,,,12,,,2,UFD,hitbox: Early; golden tools
 steve_gold,bair,空後,aerial,11.5,12,,,12,,,2,UFD,hitbox: Early; golden tools
-steve_diamond,utilt,上強,ground,8.775,6,,16,,,,1,UFD,diamond tools
+steve_diamond,utilt,上強,ground,8.775,7,front,16,,,,1,UFD,背中側（6F）→前（7F）の順; diamond tools
 steve_diamond,dashattack,ダッシュ攻撃,ground,14.04,8,,31,,,,2,UFD,hitbox: Early; diamond tools
 steve_diamond,fsmash,横スマ,smash,20.25,13,,43,,,,1,UFD,diamond tools
 steve_diamond,usmash,上スマ,projectile,14,49,last,76,,,10,1,UFD,マグマブロックは本体から離れた判定。飛び道具の倍率 / UFD の硬直差は -11

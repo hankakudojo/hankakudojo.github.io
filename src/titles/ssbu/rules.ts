@@ -38,6 +38,7 @@ export interface OosOption {
   type: OptionType;
   startup: number; // the frame it first hits an opponent in front
   hit: OosHit; // "": first active frame; front: earlier ones come out behind; down: earlier ones pass over the head, and the swing comes down on this frame
+  first: number; // the first active frame: the same as startup, or an earlier one when hit is down
   freq: 0 | 1 | 2 | 3; // how often it is used out of shield: 3 first choice, 2 common, 1 depends on the situation, 0 hardly ever
   max: boolean; // the most damage this fighter gets at that speed (最大反撃)
   missesShort: boolean; // tends to miss short opponents, so it is not offered against them
@@ -163,13 +164,16 @@ export function offered(options: readonly OosOption[], move: AdvantageInput, att
   return able.flatMap((o) => (!outclassed.includes(o) ? [o] : back.includes(o) ? [{ ...o, freq: 0 as const }] : []));
 }
 
+// Which active frame of the move hits: the first active frame counts as 持続 1F 目
+export const activeFrame = (opt: Pick<OosOption, "startup" | "first">): number => opt.startup - opt.first + 1;
+
 // Every counterattack of the defender against one move, ready for judge()
 export function candidates(move: Move, attacker: Fighter, defender: Fighter, options: readonly OosOption[]): Candidate[] {
   const disadvantage = -advantage(move);
   return options.map((o) => ({
     id: o.id,
     name: o.name,
-    ...(o.hit === "down" && { note: `${o.startup}F目の持続で判定` }),
+    ...(o.hit === "down" && { note: `攻撃発生から持続${activeFrame(o)}F目でヒット` }),
     priority: priority(o),
     frames: oosFrames(o, defender.jumpsquat),
     limit: punishLimit(o, disadvantage, attacker),
