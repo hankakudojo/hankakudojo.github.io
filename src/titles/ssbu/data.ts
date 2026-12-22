@@ -95,12 +95,19 @@ export function parseData(texts: SsbuTexts): SsbuData {
   for (const r of parseCsv(texts.oos)) {
     const fighter = r["fighter"] ?? "";
     if (!oos.has(fighter)) oos.set(fighter, []);
+    const startup = num("oos.csv", r, "startup");
+    const hit = oneOf("oos.csv", r, "hit", OOS_HITS);
+    const first = optNum("oos.csv", r, "first");
+    if (hit === "down" ? first === null || first >= startup : first !== null) {
+      throw new Error(`${where("oos.csv", r)}: first must be earlier than startup when hit is down, and empty otherwise`);
+    }
     oos.get(fighter)?.push({
       id: r["id"] ?? "",
       name: r["name"] ?? "",
       type: oneOf("oos.csv", r, "type", OPTION_TYPES),
-      startup: num("oos.csv", r, "startup"),
-      hit: oneOf("oos.csv", r, "hit", OOS_HITS),
+      startup,
+      hit,
+      first: first ?? startup,
       freq: Number(oneOf("oos.csv", r, "freq", ["0", "1", "2", "3"] as const)) as OosOption["freq"],
       max: flag("oos.csv", r, "max"),
       missesShort: flag("oos.csv", r, "misses_short"),
