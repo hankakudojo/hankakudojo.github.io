@@ -100,7 +100,7 @@ export function startQuiz(quiz: Quiz, defender: string, again?: LastQuiz["questi
   if (!moves.length) return;
   setGame(
     startGame(
-      { mode: quiz, number: 0, opponent: "", opponents: moves.map((m) => m.fighter), defender, moves: moves.map((m) => m.id), options },
+      { mode: quiz, number: 0, opponent: "", opponents: moves.map((m) => m.fighter), defender, moves: moves.map((m) => m.id), options, ...(again ? { retry: true as const } : {}) },
       Date.now(),
     ),
   );

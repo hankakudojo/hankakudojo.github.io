@@ -3,7 +3,7 @@ import { puzzleNumber } from "../core/day.ts";
 import type { Daily, Quiz } from "../core/game.ts";
 import { ssbu } from "../titles/ssbu/config.ts";
 import { data } from "../titles/ssbu/load.ts";
-import { getDefender } from "./state.ts";
+import { getDefender, oxCorrect } from "./state.ts";
 
 export { data, ssbu };
 
@@ -30,10 +30,13 @@ export function today(now = new Date()): number {
   return puzzleNumber(now, ssbu.start);
 }
 
-// ?expert opens エキスパートモード ahead of its day, in the dev server only
-export function expertOpen(): boolean {
-  return ssbu.expertOpen || (import.meta.env.DEV && new URLSearchParams(location.search).has("expert"));
+// Right answers in ○× still missing for エキスパートモード. ?expert opens it at once, in the dev server only
+export function expertLeft(): number {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has("expert")) return 0;
+  return Math.max(0, ssbu.expertAt - oxCorrect());
 }
+
+export const expertOpen = (): boolean => expertLeft() === 0;
 
 export function fighterName(id: string): string {
   return data.fighters.get(id)?.name ?? id;

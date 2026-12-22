@@ -10,6 +10,7 @@ import { findMove, movesOf, questionWithOptions } from "../titles/ssbu/question.
 import { advantage } from "../titles/ssbu/rules.ts";
 import { openDaily, openTraining, startQuiz, startTraining } from "./actions.ts";
 import { chosenDefender, data, expertOpen, fighterName, FORMAT, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
+import { expertNote } from "./expert.ts";
 import { SITE } from "./links.ts";
 import { back, backTo, go, home } from "./nav.ts";
 import { daysLog, lastQuiz, lastTraining, resultOf, trainingRecords, type LastQuiz } from "./state.ts";
@@ -102,6 +103,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
       ${shareButtons(text)}
       ${next ? rowButton({ act: "other", title: `${FORMAT[other]}に挑戦`, detail: other === "daily" ? "同じ 5 つの技で、確定する反撃をすべて選択" : "同じ 5 つの技で、反撃が間に合うかを判定" }) : ""}
       ${expertOpen() ? rowButton({ act: "train", title: `${opponent}対面を特訓`, detail: `全 ${movesOf(data, puzzle.opponent).length} 問 ・ 何度でも` }) : ""}
+      ${expertNote()}
       <section class="sect"><h2 class="h2">記録</h2>${resultStats(mode)}</section>
       <section class="clock">
         <div class="small sub">次のお題まで</div>
@@ -212,6 +214,7 @@ export function quizResultScreen(quiz: Quiz): Screen {
         <span class="score-big num">${correct} / ${total}</span>
       </section>
       ${shareButtons(text, false)}
+      ${ox ? expertNote() : ""}
       <section class="table">
         <div class="th"><span>${ox ? "相手の技と反撃" : "相手と技"}</span><span>${ox ? "差" : "硬直差"}・正誤</span></div>
         ${rows}

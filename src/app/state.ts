@@ -1,7 +1,7 @@
 // What the app keeps in this browser: the chosen fighter, 今日のお題 results, games in progress
 // and 特訓 records. Everything read back is checked, since storage can hold anything.
 import { isGameState, type Daily, type GameState, type Mode, type Quiz } from "../core/game.ts";
-import type { DailyLog, DailyResult } from "../core/records.ts";
+import { scoreOf, type DailyLog, type DailyResult } from "../core/records.ts";
 import { createStore } from "../core/storage.ts";
 import { data } from "../titles/ssbu/load.ts";
 
@@ -54,6 +54,27 @@ export function resultOf(mode: Daily, n: number, opponent: string): DailyResult 
 
 export function saveDaily(mode: Daily, n: number, result: DailyResult): void {
   store.set(LOG[mode], { ...getLog(mode), [n]: result });
+}
+
+// Right answers in ○×, towards エキスパートモード: 今日のお題 has them in its log, ○×クイズドリル only counts them here
+export function oxCorrect(): number {
+  const n = store.get<unknown>("ox-drill-correct", 0);
+  const drill = typeof n === "number" && Number.isInteger(n) && n > 0 ? n : 0;
+  return Object.values(getLog("daily-ox")).reduce((sum, r) => sum + scoreOf(r), drill);
+}
+
+export function countDrillCorrect(): void {
+  const n = store.get<unknown>("ox-drill-correct", 0);
+  store.set("ox-drill-correct", typeof n === "number" && Number.isInteger(n) && n > 0 ? n + 1 : 1);
+}
+
+// Whether a screen of エキスパートモード has been opened: until then, the app says that it is open
+export function expertSeen(): boolean {
+  return store.get<unknown>("expert-seen", false) === true;
+}
+
+export function setExpertSeen(): void {
+  if (!expertSeen()) store.set("expert-seen", true);
 }
 
 export function getGame(mode: Mode): GameState | null {
