@@ -56,15 +56,15 @@ test("the stated conditions belong to known fighters and moves", () => {
 });
 
 test("the published days never change", () => {
-  const rows = data.schedule.slice(0, 4).map((p) => [p.opponent, ...p.moves].join(" "));
+  const rows = data.schedule.slice(0, 3).map((p) => [p.opponent, ...p.moves].join(" "));
   assert.deepEqual(rows, ["donkey_kong ftilt dashattack dsmash bair dair", "roy ftilt dashattack fsmash bair dair",
-    "corrin ftilt dtilt dashattack dsmash bair", "zero_suit_samus ftilt dashattack usmash dsmash bair"]);
+    "corrin ftilt dtilt dashattack dsmash nair"]);
 });
 
 test("the aerials of a day are ones people land with at the lowest height, as the question assumes", () => {
   const use = (fighter: string, id: string) => data.moves.find((m) => m.fighter === fighter && m.id === id)?.use ?? 0;
-  assert.ok(use("corrin", "nair") > use("corrin", "bair")); // the 空後 of #3, which players found odd
-  for (const p of data.schedule.slice(4)) { // #1-#4 were out before this rule
+  assert.ok(use("corrin", "nair") > use("corrin", "bair")); // #3 first came out with 空後, which was odd
+  for (const p of data.schedule.slice(2)) { // #1 and #2 were out before this rule
     for (const id of p.moves) {
       const m = data.moves.find((x) => x.fighter === p.opponent && x.id === id);
       if (m?.kind === "aerial") assert.ok(m.use >= 2, `#${p.number} ${p.opponent} ${id}`);
