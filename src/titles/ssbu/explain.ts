@@ -4,7 +4,7 @@ import { signed } from "../../core/format.ts";
 import type { Verdict } from "../../punish/judge.ts";
 import type { SsbuData } from "./data.ts";
 import type { SsbuQuestion } from "./question.ts";
-import { activeFrame, advantage, FIGHTER_CONDITION, GRAB_PENALTY, grabEscape, MOVE_CONDITION, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
+import { activeFrame, advantage, FIGHTER_CONDITION, FRESH, GRAB_PENALTY, grabEscape, MOVE_CONDITION, SHIELD_DROP, shieldstun, shieldstunUncapped, type OosOption } from "./rules.ts";
 
 const ONE_ON_ONE = 1.2; // damage multiplier of 1-on-1 matches, shown for reference only
 
@@ -23,7 +23,7 @@ export interface Explanation {
   headline: string; // 13F 以内に当たる反撃が確定
   shieldstun: number;
   damageLabel: string; // ダメージ 7.0%
-  damageNotes: string[]; // the 1-on-1 damage, factors, conditions
+  damageNotes: string[]; // the freshness bonus, the 1-on-1 damage, factors, conditions
   advantage: number;
   advantageFormula: string; // 7 −（全体 25 − 発生 5）
   advantageNote: string | null;
@@ -77,7 +77,7 @@ export function explain(data: SsbuData, q: SsbuQuestion, picked: readonly string
   const ss = shieldstun(move.damage, move.kind, move.mult);
   const conditions = [FIGHTER_CONDITION[attacker.id], MOVE_CONDITION[`${attacker.id}:${move.id}`]].filter((c) => c !== undefined);
   const damageLabel = `${move.hit === "last" ? "最後の段の" : move.hit === "front" ? "前に当たる段の" : ""}ダメージ ${pct(move.damage)}%`;
-  const damageNotes = [...conditions, `1on1 のダメージは ${pct(move.damage * ONE_ON_ONE)}%`];
+  const damageNotes = [...conditions, `OP相殺なしは × ${FRESH}`, `1on1 のダメージは ${pct(move.damage * FRESH * ONE_ON_ONE)}%`];
   if (move.kind === "projectile") damageNotes.push("飛び道具は × 0.29");
   if (move.kind === "smash") damageNotes.push("スマッシュ攻撃は × 0.725");
   if (move.kind === "aerial") damageNotes.push("空中攻撃は × 0.33");

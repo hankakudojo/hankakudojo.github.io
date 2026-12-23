@@ -196,9 +196,9 @@ test("スティーブ is a fighter per tool material: gold swings faster, the ot
     assert.equal(frames("steve_gold", option), gold, option);
     for (const id of ["steve_wood", "steve_stone", "steve", "steve_diamond"]) assert.equal(frames(id, option), other, `${id} ${option}`);
   }
-  // 横スマ on shield, as Ultimate Frame Data has it
+  // 横スマ on shield; the freshness bonus brings stone level with iron
   const fsmash = ["steve_wood", "steve_stone", "steve", "steve_gold", "steve_diamond"].map((id) => advantage(findMove(data, id, "fsmash")));
-  assert.deepEqual(fsmash, [-20, -19, -18, -15, -17]);
+  assert.deepEqual(fsmash, [-19, -18, -18, -14, -16]);
 });
 
 test("ランダム5問クイズ asks about five opponents, with questions that differ", () => {

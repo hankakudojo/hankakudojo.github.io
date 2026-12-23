@@ -70,14 +70,17 @@ export const MOVE_CONDITION: Readonly<Record<string, string>> = {
 };
 
 const TYPE_MULT: Record<MoveKind, number> = { ground: 1, smash: 0.725, aerial: 0.33, special: 1, projectile: 0.29 };
+// A move that has not hit anything lately deals 1.05x its base damage, and the shield feels it too. In a match the base
+// damage itself never occurs (a move is either fresh or staled), and a fresh move is the hardest to punish.
+export const FRESH = 1.05;
 const SHIELDSTUN_CAP = 60;
 export const SHIELD_DROP = 11;
 const ENOUGH = 6; // options to choose the four from
 export const GRAB_PENALTY = 4; // grabbing after the shield was hit
 
-// Before the 60F cap. The epsilon guards against float error when the product is an exact integer
+// From the base damage, before the 60F cap. The epsilon guards against float error when the product is an exact integer
 export function shieldstunUncapped(damage: number, kind: MoveKind, mult = 1): number {
-  return Math.floor(0.8 * damage * TYPE_MULT[kind] * mult + 2 + 1e-9);
+  return Math.floor(0.8 * damage * FRESH * TYPE_MULT[kind] * mult + 2 + 1e-9);
 }
 
 export function shieldstun(damage: number, kind: MoveKind, mult = 1): number {

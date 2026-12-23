@@ -33,20 +33,21 @@ test("every fighter has all three smash attacks", () => {
   }
 });
 
-test("on-shield advantage of moves with a factor, a separate object or a projectile (UFD)", () => {
+test("on-shield advantage of moves with a factor, a separate object or a projectile (UFD, with the freshness bonus)", () => {
   const adv = (fighter: string, id: string) => {
     const m = data.moves.find((x) => x.fighter === fighter && x.id === id);
     assert.ok(m, `${fighter} ${id}`);
     return advantage(m);
   };
-  assert.equal(adv("corrin", "fsmash"), -22); // x1.6
-  assert.equal(adv("kazuya", "dsmash"), -16); // x1.2
-  assert.equal(adv("villager", "fsmash"), -4); // the bowling ball
-  assert.equal(adv("isabelle", "usmash"), -12); // the stop sign
+  assert.equal(adv("corrin", "fsmash"), -21); // x1.6
+  assert.equal(adv("kazuya", "dsmash"), -15); // x1.2
+  assert.equal(adv("villager", "fsmash"), -3); // the bowling ball
+  assert.equal(adv("isabelle", "usmash"), -11); // the stop sign
   assert.equal(adv("mega_man", "fsmash"), -18); // a projectile
   assert.equal(adv("mario", "dashattack"), -17); // x1.875
   assert.equal(adv("pyra", "dashattack"), -18); // x1.5
-  assert.equal(adv("peach", "dashattack"), -14); // the second hit
+  assert.equal(adv("peach", "dashattack"), -13); // the second hit
+  assert.equal(adv("olimar", "fsmash"), -12); // a projectile whose hitlag the bonus lengthens too
 });
 
 test("the stated conditions belong to known fighters and moves", () => {

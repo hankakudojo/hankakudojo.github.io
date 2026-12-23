@@ -15,7 +15,8 @@ function move(fighterId: string, id: string): Move {
   return m;
 }
 
-test("shieldstun: 0.8 x damage x type + 2, rounded down, capped at 60", () => {
+test("shieldstun: 0.8 x fresh damage (x1.05) x type + 2, rounded down, capped at 60", () => {
+  assert.equal(shieldstun(6, "ground"), 7); // 6.8 from the base damage, 7.04 fresh
   assert.equal(shieldstun(7, "ground"), 7);
   assert.equal(shieldstun(17.7, "smash"), 12);
   assert.equal(shieldstun(12, "aerial"), 5);
@@ -27,6 +28,18 @@ test("on-shield advantage of Mario's moves", () => {
   assert.equal(advantage(move("mario", "utilt")), -18);
   assert.equal(advantage(move("mario", "fsmash")), -20);
   assert.equal(advantage(move("mario", "fair")), -12); // aerial: shieldstun - landing lag
+});
+
+test("a fresh move is 1F safer where the bonus crosses a frame (UFD: Joker's moves without Arsene)", () => {
+  assert.equal(advantage(move("joker", "ftilt")), -15);
+  assert.equal(advantage(move("joker", "dashattack")), -23);
+  assert.equal(advantage(move("joker", "fsmash")), -21);
+  assert.equal(advantage(move("joker", "usmash")), -32);
+  assert.equal(advantage(move("joker", "dsmash")), -24);
+});
+
+test("ネス's 空後 is -4 on shield, as checked in the game", () => {
+  assert.equal(advantage(move("ness", "bair")), -4); // -5 from the base damage
 });
 
 test("grabs get later limits: +2F, +3F against Bayonetta and Mythra", () => {
