@@ -176,6 +176,7 @@ bowser,drop_dsmash,ガード解除下スマ,drop,12,,,1,,,,usmash,UFD,
 ice_climbers,usmash,上スマ,usmash,12,,,3,1,,,,UFD,
 ice_climbers,nair,空N,aerial,10,front,,2,,1,,,UFD,発生は 6F だが画面の奥側で、前に届くのは 10F
 ice_climbers,fair,空前,aerial,20,down,19,0,,1,,usmash drop_fsmash drop_dsmash,UFD,発生は 19F。20F に判定が下りてくる
+ice_climbers,sb,ジャンプ横B,aerial,10,,,1,,,,,UFD,トルネードハンマー（ジャンプから）
 ice_climbers,footstool,踏み空下,footstool,1,,,1,,,,,UFD,続く空下は発生 12F
 ice_climbers,grab,つかみ,grab,8,,,2,,,,,UFD,
 ice_climbers,drop_jab,ガード解除弱,drop,4,,,1,,,,usmash nair,UFD,
@@ -425,7 +426,7 @@ pt_charizard,drop_ftilt,ガード解除横強,drop,12,,,1,,,,upb usmash,UFD,
 pt_charizard,drop_dtilt,ガード解除下強,drop,9,,,1,,,,upb usmash,UFD,
 pt_charizard,drop_fsmash,ガード解除横スマ,drop,22,,,1,1,,,,UFD,
 pt_charizard,drop_dsmash,ガード解除下スマ,drop,14,,,1,1,,,,UFD,
-diddy_kong,upb,上B,upb,8,,,1,,,,usmash,UFD,
+diddy_kong,upb,上B,upb,8,,,1,,,,,UFD,
 diddy_kong,usmash,上スマ,usmash,5,,,3,1,,,,UFD,
 diddy_kong,nair,空N,aerial,8,,,1,,1,,usmash fair,UFD,
 diddy_kong,fair,空前,aerial,6,,,2,,,,,UFD,
@@ -742,7 +743,7 @@ ridley,upb,上B,upb,34,,,0,,,,usmash drop_fsmash,UFD,
 ridley,usmash,上スマ,usmash,16,front,,2,1,1,,,UFD,判定は後ろから出る。前は 16F から
 ridley,nair,空N,aerial,8,,,3,1,,,,UFD,
 ridley,fair,空前,aerial,10,,,1,,1,,nair,UFD,
-ridley,footstool,踏み空下,footstool,1,,,1,1,,,,UFD,続く空下は発生 11F
+ridley,footstool,踏み空下,footstool,1,,,0,,,,,UFD,続く空下は発生 11F
 ridley,grab,つかみ,grab,8,,,2,,,,,UFD,
 ridley,drop_jab,ガード解除弱,drop,4,,,1,,,,nair,UFD,
 ridley,drop_ftilt,ガード解除横強,drop,10,,,1,,,,usmash,UFD,
