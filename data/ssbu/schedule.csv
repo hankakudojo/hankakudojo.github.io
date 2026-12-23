@@ -1,8 +1,8 @@
 number,opponent,move1,move2,move3,move4,move5
 1,donkey_kong,ftilt,dashattack,dsmash,bair,dair
 2,roy,ftilt,dashattack,fsmash,bair,dair
-3,corrin,ftilt,dtilt,dashattack,dsmash,bair
-4,zero_suit_samus,ftilt,dashattack,usmash,dsmash,bair
+3,corrin,ftilt,dtilt,dashattack,dsmash,nair
+4,zero_suit_samus,ftilt,dashattack,usmash,dsmash,nair
 5,young_link,ftilt,utilt,dashattack,usmash,nair
 6,mr_game_and_watch,ftilt,dashattack,fsmash,dsmash,nair
 7,pac_man,ftilt,dtilt,fsmash,usmash,fair
@@ -122,7 +122,7 @@ number,opponent,move1,move2,move3,move4,move5
 121,ganondorf,ftilt,dtilt,dashattack,usmash,fair
 122,lucina,ftilt,utilt,dashattack,usmash,bair
 123,terry,ftilt,dashattack,usmash,dsmash,nair
-124,corrin,ftilt,dtilt,dashattack,fsmash,nair
+124,corrin,ftilt,dtilt,dashattack,fsmash,fair
 125,mewtwo,ftilt,dtilt,dashattack,fsmash,uair
 126,banjo_and_kazooie,ftilt,dtilt,dashattack,dsmash,fair
 127,cloud,ftilt,dtilt,dashattack,fsmash,fair
@@ -170,7 +170,7 @@ number,opponent,move1,move2,move3,move4,move5
 169,byleth,utilt,dtilt,dashattack,fsmash,nair
 170,lucas,dtilt,dashattack,fsmash,usmash,uair
 171,steve_stone,dashattack,fsmash,usmash,dsmash,fair
-172,zero_suit_samus,ftilt,dashattack,usmash,dsmash,nair
+172,zero_suit_samus,ftilt,dashattack,usmash,dsmash,bair
 173,villager,ftilt,dtilt,usmash,dsmash,nair
 174,lucario,ftilt,dashattack,usmash,dsmash,fair
 175,diddy_kong,utilt,dashattack,fsmash,fair,bair

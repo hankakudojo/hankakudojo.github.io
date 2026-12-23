@@ -1,6 +1,6 @@
 // What the app keeps in this browser: the chosen fighter, 今日のお題 results, games in progress
 // and 特訓 records. Everything read back is checked, since storage can hold anything.
-import { isGameState, type Daily, type GameState, type Mode, type Quiz } from "../core/game.ts";
+import { isDaily, isGameState, type Daily, type GameState, type Mode, type Quiz } from "../core/game.ts";
 import { scoreOf, type DailyLog, type DailyResult } from "../core/records.ts";
 import { createStore } from "../core/storage.ts";
 import { data } from "../titles/ssbu/load.ts";
@@ -40,10 +40,11 @@ export function daysLog(): DailyLog {
   return { ...getLog("daily-ox"), ...getLog("daily") };
 }
 
-// #1 changed its opponent and then a move on the day it was published (README「日替わりの相手」).
-// What was played before that is not the #1 of now, so everyone can play it again
+// These changed on the day they were published: #1 its opponent and then a move, #3 a move (README「日替わりの相手」).
+// What was played before that is not the puzzle of now, so everyone can play it again
+const CHANGED = [1, 3];
 function replaced(n: number, moves: string[] | undefined): boolean {
-  return n === 1 && moves?.join() !== data.schedule[0]?.moves.join();
+  return CHANGED.includes(n) && moves?.join() !== data.schedule[n - 1]?.moves.join();
 }
 
 // The result of #n as the schedule has it now. One from before a change stays in the records
@@ -111,7 +112,7 @@ export const setSide = (side: Daily): void => store.set("side", side);
 export function getGame(mode: Mode): GameState | null {
   const g = store.get<unknown>(`game:${mode}`, null);
   if (!isGameState(g) || g.mode !== mode) return null;
-  return mode === "daily" && replaced(g.number, g.moves) ? null : { ...g, defender: asDefender(g.defender) };
+  return isDaily(mode) && replaced(g.number, g.moves) ? null : { ...g, defender: asDefender(g.defender) };
 }
 
 export function setGame(g: GameState): void {
