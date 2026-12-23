@@ -15,6 +15,8 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const FONTS = [{ file: "ZenKakuGothicNew-Bold.ttf", weight: 700 }];
 const OUT_FONTS = path.join(ROOT, "public", "fonts");
 const OUT_CSS = path.join(ROOT, "src", "generated", "fonts.css");
+// Long texts that grow and are shown in the system font only
+const BODY_ONLY = new Set(["updates-log.ts"]);
 
 // Every character that can reach the screen: UI text in the sources, names in the data, plus ASCII
 function collectText() {
@@ -23,7 +25,7 @@ function collectText() {
     for (const name of readdirSync(dir)) {
       const p = path.join(dir, name);
       if (statSync(p).isDirectory()) { if (name !== "generated") walk(p); }
-      else if (/\.(ts|css|html)$/.test(name) && !name.endsWith(".test.ts")) files.push(p);
+      else if (/\.(ts|css|html)$/.test(name) && !name.endsWith(".test.ts") && !BODY_ONLY.has(name)) files.push(p);
     }
   };
   walk(path.join(ROOT, "src"));

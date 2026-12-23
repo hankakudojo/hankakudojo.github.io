@@ -166,7 +166,6 @@ bowser,usmash,上スマ,usmash,16,,,1,1,,,,UFD,
 bowser,nair,空N,aerial,18,down,8,1,,1,,upb usmash sb,UFD,発生は 8F。18F に判定が下りてくる
 bowser,fair,空前,aerial,13,down,11,1,,1,,upb usmash sb,UFD,発生は 11F。13F に判定が下りてくる
 bowser,sb,ジャンプ横B,cmdgrab,6,,,3,1,,,,UFD,ダイビングプレス（ジャンプから。空中の相手もつかむ）
-bowser,footstool,踏み空下,footstool,1,,,1,1,,,,UFD,続く空下は発生 17F
 bowser,grab,つかみ,grab,8,,,3,,,,,UFD,
 bowser,drop_jab,ガード解除弱,drop,7,,,1,,,,upb usmash sb,UFD,
 bowser,drop_ftilt,ガード解除横強,drop,10,,,1,,,,upb usmash sb,UFD,
@@ -264,15 +263,14 @@ lucina,drop_sb,ガード解除横B,drop,9,,,2,1,,,,UFD,マーベラスコンビ�
 young_link,upb,上B,upb,9,,,3,,,,,UFD,
 young_link,usmash,上スマ,usmash,10,,,3,1,,,,UFD,
 young_link,nair,空N,aerial,4,,,3,1,,,,UFD,
-young_link,fair,空前,aerial,14,,,0,,1,,usmash dair,UFD,
-young_link,dair,空下,aerial,13,,,2,1,,,,UFD,
+young_link,fair,空前,aerial,14,,,0,,1,,usmash,UFD,
 young_link,grab,つかみ,grab,12,,,1,,,,,UFD,
 young_link,drop_jab,ガード解除弱,drop,4,,,1,,,,upb usmash nair,UFD,
-young_link,drop_ftilt,ガード解除横強,drop,10,,,1,,,,usmash dair,UFD,
-young_link,drop_utilt,ガード解除上強,drop,9,,,1,,,1,upb usmash nair dair,UFD,
-young_link,drop_dtilt,ガード解除下強,drop,8,,,1,,,1,upb usmash nair dair,UFD,
+young_link,drop_ftilt,ガード解除横強,drop,10,,,1,,,,usmash,UFD,
+young_link,drop_utilt,ガード解除上強,drop,9,,,1,,,1,upb usmash nair,UFD,
+young_link,drop_dtilt,ガード解除下強,drop,8,,,1,,,1,upb usmash nair,UFD,
 young_link,drop_fsmash,ガード解除横スマ,drop,15,,,1,1,,,,UFD,1 段目
-young_link,drop_dsmash,ガード解除下スマ,drop,9,,,1,,,,usmash dair,UFD,
+young_link,drop_dsmash,ガード解除下スマ,drop,9,,,1,,,,usmash,UFD,
 ganondorf,upb,上B,upb,14,,,2,,,,,UFD,
 ganondorf,usmash,上スマ,usmash,20,,,2,1,,,,UFD,
 ganondorf,nair,空N,aerial,7,,,3,1,1,,,UFD,
@@ -458,17 +456,15 @@ sonic,drop_utilt,ガード解除上強,drop,6,,,1,,,,usmash nair drop_ftilt,UFD,
 sonic,drop_dtilt,ガード解除下強,drop,6,,,1,,,1,usmash nair fair drop_ftilt,UFD,
 sonic,drop_fsmash,ガード解除横スマ,drop,18,,,1,1,,,,UFD,
 sonic,drop_dsmash,ガード解除下スマ,drop,12,,,1,,,,usmash,UFD,
-king_dedede,upb,上B,upb,69,,,0,,,,usmash drop_fsmash,UFD,
+king_dedede,upb,上B,upb,69,,,0,,,,usmash,UFD,
 king_dedede,usmash,上スマ,usmash,17,,,1,1,,,,UFD,
 king_dedede,nair,空N,aerial,7,,,3,1,,,,UFD,
 king_dedede,fair,空前,aerial,15,down,13,0,,,,usmash nair,UFD,発生は 13F。15F に判定が下りてくる
 king_dedede,grab,つかみ,grab,8,,,2,,,,,UFD,
-king_dedede,drop_jab,ガード解除弱,drop,10,,,1,,,,usmash nair drop_dtilt,UFD,
-king_dedede,drop_ftilt,ガード解除横強,drop,12,,,1,,,,usmash nair drop_dtilt,UFD,
-king_dedede,drop_utilt,ガード解除上強,drop,10,front,,1,,,,usmash nair drop_dtilt,UFD,背中側（7F）→真上→前（10F）の順
+king_dedede,drop_ftilt,ガード解除横強,drop,12,,,1,,,,,UFD,
+king_dedede,drop_utilt,ガード解除上強,drop,10,front,,1,,,,,UFD,背中側（7F）→真上→前（10F）の順
 king_dedede,drop_dtilt,ガード解除下強,drop,6,,,2,,,,,UFD,
-king_dedede,drop_fsmash,ガード解除横スマ,drop,43,front,,1,1,,,,UFD,40F は頭上
-king_dedede,drop_dsmash,ガード解除下スマ,drop,14,,,1,,,,usmash,UFD,
+king_dedede,drop_dsmash,ガード解除下スマ,drop,14,,,1,,,,,UFD,
 olimar,nair,空N,aerial,7,,,3,,,,,UFD,
 olimar,fair,空前,aerial,8,down,7,2,1,1,,,UFD,発生は 7F。8F に判定が下りてくる
 olimar,drop_jab,ガード解除弱,drop,4,,,1,,,1,nair fair,UFD,
@@ -849,7 +845,6 @@ terry,drop_utilt,ガード解除上強,drop,7,,,1,,,1,upb usmash fair,UFD,
 terry,drop_dtilt,ガード解除下強,drop,6,,,1,,,1,upb usmash nair fair db drop_jab,UFD,
 terry,drop_fsmash,ガード解除横スマ,drop,18,,,1,1,,,,UFD,
 terry,drop_dsmash,ガード解除下スマ,drop,8,,,2,,,,,UFD,
-terry,drop_cmd_db,ガード解除パワーダンク（コマンド）,drop,6,,,2,,,,,UFD,
 byleth,upb,上B,upb,9,,,3,1,,,,UFD,
 byleth,usmash,上スマ,usmash,13,,,1,,,,upb,UFD,
 byleth,nair,空N,aerial,6,,,3,,1,,,UFD,
@@ -870,7 +865,7 @@ minmin,drop_dtilt,ガード解除下強,drop,10,,,1,,,1,usmash drop_utilt drop_d
 minmin,drop_fsmash,ガード解除横スマ,drop,16,,,1,,,,usmash drop_dsmash,UFD,ラムラム
 minmin,drop_dsmash,ガード解除下スマ,drop,6,,,1,1,,,,UFD,
 steve_wood,usmash,上スマ,usmash,8,,,2,1,,,,UFD,
-steve_wood,nair,空N,aerial,4,,,3,,,,,UFD,
+steve_wood,nair,空剣・空N,aerial,4,,,3,,,,,UFD,
 steve_wood,fair,空前,aerial,10,down,8,1,,1,,usmash,UFD,発生は 8F。10F に判定が下りてくる
 steve_wood,footstool,踏み空下,footstool,1,,,3,1,,,,攻略Wiki,続く空下は発生 20F
 steve_wood,grab,つかみ,grab,13,,,1,,,,,UFD,
@@ -879,7 +874,7 @@ steve_wood,drop_dtilt,ガード解除下強,drop,12,,,1,,,1,usmash drop_dsmash,U
 steve_wood,drop_fsmash,ガード解除横スマ,drop,13,,,1,1,,,,UFD,
 steve_wood,drop_dsmash,ガード解除下スマ,drop,8,,,1,1,,,,UFD,
 steve_stone,usmash,上スマ,usmash,8,,,2,1,,,,UFD,
-steve_stone,nair,空N,aerial,4,,,3,,,,,UFD,
+steve_stone,nair,空剣・空N,aerial,4,,,3,,,,,UFD,
 steve_stone,fair,空前,aerial,10,down,8,1,,1,,usmash,UFD,発生は 8F。10F に判定が下りてくる
 steve_stone,footstool,踏み空下,footstool,1,,,3,1,,,,攻略Wiki,続く空下は発生 20F
 steve_stone,grab,つかみ,grab,13,,,1,,,,,UFD,
@@ -888,7 +883,7 @@ steve_stone,drop_dtilt,ガード解除下強,drop,12,,,1,,,1,usmash drop_dsmash,
 steve_stone,drop_fsmash,ガード解除横スマ,drop,13,,,1,1,,,,UFD,
 steve_stone,drop_dsmash,ガード解除下スマ,drop,8,,,1,1,,,,UFD,
 steve,usmash,上スマ,usmash,8,,,2,1,,,,UFD,
-steve,nair,空N,aerial,4,,,3,,,,,UFD,
+steve,nair,空剣・空N,aerial,4,,,3,,,,,UFD,
 steve,fair,空前,aerial,10,down,8,1,,1,,usmash,UFD,発生は 8F。10F に判定が下りてくる
 steve,footstool,踏み空下,footstool,1,,,3,1,,,,攻略Wiki,続く空下は発生 20F
 steve,grab,つかみ,grab,13,,,1,,,,,UFD,
@@ -897,7 +892,7 @@ steve,drop_dtilt,ガード解除下強,drop,12,,,1,,,1,usmash drop_dsmash,UFD,
 steve,drop_fsmash,ガード解除横スマ,drop,13,,,1,1,,,,UFD,
 steve,drop_dsmash,ガード解除下スマ,drop,8,,,1,1,,,,UFD,
 steve_gold,usmash,上スマ,usmash,8,,,2,1,,,,UFD,
-steve_gold,nair,空N,aerial,3,,,3,,,,,UFD,
+steve_gold,nair,空剣・空N,aerial,3,,,3,,,,,UFD,
 steve_gold,fair,空前,aerial,10,down,8,1,,1,,usmash,UFD,発生は 8F。10F に判定が下りてくる
 steve_gold,footstool,踏み空下,footstool,1,,,3,1,,,,攻略Wiki,続く空下は発生 20F
 steve_gold,grab,つかみ,grab,13,,,1,,,,,UFD,
@@ -906,7 +901,7 @@ steve_gold,drop_dtilt,ガード解除下強,drop,12,,,1,,,1,usmash drop_dsmash,U
 steve_gold,drop_fsmash,ガード解除横スマ,drop,10,,,1,1,,,,UFD,
 steve_gold,drop_dsmash,ガード解除下スマ,drop,8,,,1,1,,,,UFD,
 steve_diamond,usmash,上スマ,usmash,8,,,2,1,,,,UFD,
-steve_diamond,nair,空N,aerial,4,,,3,,,,,UFD,
+steve_diamond,nair,空剣・空N,aerial,4,,,3,,,,,UFD,
 steve_diamond,fair,空前,aerial,10,down,8,1,,1,,usmash,UFD,発生は 8F。10F に判定が下りてくる
 steve_diamond,footstool,踏み空下,footstool,1,,,3,1,,,,攻略Wiki,続く空下は発生 20F
 steve_diamond,grab,つかみ,grab,13,,,1,,,,,UFD,

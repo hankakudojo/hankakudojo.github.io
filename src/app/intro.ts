@@ -5,7 +5,7 @@ import { esc } from "../core/html.ts";
 import { OX_COUNT } from "../titles/ssbu/ox.ts";
 import { movesOf } from "../titles/ssbu/question.ts";
 import { savedDaily, startDaily, startQuiz, startTraining } from "./actions.ts";
-import { chosenDefender, data, fighterName, FORMAT, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
+import { chosenDefender, data, defenderName, fighterName, FORMAT, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { begin } from "./effects.ts";
 import { back, currentRoute, go } from "./nav.ts";
 import { breakable, closeButton, header, longestPart, modeLabel, onAct, pressesOther } from "./ui.ts";
@@ -40,7 +40,7 @@ export function introScreen({ training, quiz, daily: way = "daily" }: { training
   const notes = [ox ? ANSWER_OX : ANSWER_PICK, ...PREMISES, ...(quiz ? [quiz === "ox" ? OX : RANDOM] : [])];
   // 自キャラ was changed on the way: start over with it, or go on as before
   const saved = daily ? savedDaily(way, n) : null;
-  const before = saved && saved.defender !== defender ? fighterName(saved.defender) : null;
+  const before = saved && saved.defender !== defender ? defenderName(saved.defender) : null;
   const mode = daily ? "今日のお題" : quiz ? QUIZ_NAME[quiz] : "特訓";
   const start = () =>
     void begin(daily ? "red" : "ink", () => {
@@ -55,9 +55,9 @@ export function introScreen({ training, quiz, daily: way = "daily" }: { training
     <main class="page intro">
       <section>
         <div class="top-line">${daily ? modeLabel(mode, n, FORMAT[way]) : modeLabel(mode)}<p class="num">全 ${total} 問 ・ ${daily ? "1 日 1 回" : "何度でも"}</p></div>
-        <div class="vs">${side("相手の技", quiz ? "おまかせ" : fighterName(opponent))}${side("反撃", fighterName(defender))}</div>
+        <div class="vs">${side("相手の技", quiz ? "おまかせ" : fighterName(opponent))}${side("反撃", defenderName(defender))}</div>
         <h1 tabindex="-1">ルール</h1>
-        ${before ? `<p class="notice">${esc(before)}で解いている途中です。${esc(fighterName(defender))}で START を押すと、${esc(before)}の解答とタイムは消えます。<button type="button" data-act="continue">${esc(before)}で続きから</button></p>` : ""}
+        ${before ? `<p class="notice">${esc(before)}で解いている途中です。${esc(defenderName(defender))}で START を押すと、${esc(before)}の解答とタイムは消えます。<button type="button" data-act="continue">${esc(before)}で続きから</button></p>` : ""}
       </section>
       <dl>${notes.map(([title, text]) => `<div><dt>${title}</dt><dd>${text}</dd></div>`).join("")}</dl>
     </main>

@@ -4,13 +4,14 @@ import { isGameState, type Daily, type GameState, type Mode, type Quiz } from ".
 import { scoreOf, type DailyLog, type DailyResult } from "../core/records.ts";
 import { createStore } from "../core/storage.ts";
 import { data } from "../titles/ssbu/load.ts";
+import { asDefender } from "../titles/ssbu/rules.ts";
 
 export const STORE_PREFIX = "hankakudojo:ssbu:";
 const store = createStore(STORE_PREFIX);
 
 export function getDefender(isFighter: (id: string) => boolean): string | null {
   const id = store.get<unknown>("defender", null);
-  return typeof id === "string" && isFighter(id) ? id : null;
+  return typeof id === "string" && isFighter(id) ? asDefender(id) : null;
 }
 
 export function setDefender(id: string): void {
@@ -110,7 +111,7 @@ export const setSide = (side: Daily): void => store.set("side", side);
 export function getGame(mode: Mode): GameState | null {
   const g = store.get<unknown>(`game:${mode}`, null);
   if (!isGameState(g) || g.mode !== mode) return null;
-  return mode === "daily" && replaced(g.number, g.moves) ? null : g;
+  return mode === "daily" && replaced(g.number, g.moves) ? null : { ...g, defender: asDefender(g.defender) };
 }
 
 export function setGame(g: GameState): void {
@@ -166,9 +167,13 @@ function book(): Book {
   if (!raw || typeof raw !== "object") return out;
   for (const [defender, mine] of Object.entries(raw)) {
     if (!mine || typeof mine !== "object") continue;
-    const kept: Record<string, TrainingRecord> = {};
-    for (const [opponent, r] of Object.entries(mine as Record<string, unknown>)) if (isRecord(r)) kept[opponent] = r;
-    out[defender] = kept;
+    // スティーブ was a 自キャラ per tool material until 2026-12-24: those records are one now
+    const kept = (out[asDefender(defender)] ??= {});
+    for (const [opponent, r] of Object.entries(mine as Record<string, unknown>)) {
+      if (!isRecord(r)) continue;
+      const k = kept[opponent];
+      kept[opponent] = k ? { answered: k.answered + r.answered, correct: k.correct + r.correct, perfect: k.perfect || r.perfect } : r;
+    }
   }
   return out;
 }
@@ -205,5 +210,5 @@ export function saveTraining(last: LastTraining): void {
 
 export function lastTraining(): LastTraining | null {
   const l = store.get<LastTraining | null>("training-last", null);
-  return l && typeof l.opponent === "string" && Array.isArray(l.marks) && Array.isArray(l.moves) ? l : null;
+  return l && typeof l.opponent === "string" && Array.isArray(l.marks) && Array.isArray(l.moves) ? { ...l, defender: asDefender(l.defender) } : null;
 }

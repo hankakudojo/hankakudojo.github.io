@@ -16,6 +16,7 @@ import { playScreen } from "./play.ts";
 import { quizResultScreen, resultScreen, trainResultScreen } from "./results.ts";
 import { setExpertSeen, STORE_PREFIX } from "./state.ts";
 import { topScreen } from "./top.ts";
+import { updatesScreen } from "./updates.ts";
 
 // The screens of エキスパートモード. The browser's history may lead to one before it is open
 function isExpert(route: Route): boolean {
@@ -41,6 +42,7 @@ function isDark(route: Route): boolean {
     case "top":
     case "char":
     case "help":
+    case "updates":
     case "about":
       return topSide() === "daily";
     default:
@@ -58,6 +60,8 @@ function build(route: Route): Screen {
       return topScreen();
     case "help":
       return helpScreen();
+    case "updates":
+      return updatesScreen();
     case "about":
       return aboutScreen();
     case "char":

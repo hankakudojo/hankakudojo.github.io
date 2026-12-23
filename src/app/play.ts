@@ -7,7 +7,7 @@ import { explain, type Explanation, type ExplainRow } from "../titles/ssbu/expla
 import type { Verdict } from "../punish/judge.ts";
 import { questionWithOptions, type SsbuQuestion } from "../titles/ssbu/question.ts";
 import { endQuiz, endTraining, finishGame } from "./actions.ts";
-import { data, fighterName, FORMAT, today, TITLE, type Screen } from "./context.ts";
+import { data, defenderName, FORMAT, today, TITLE, type Screen } from "./context.ts";
 import { FEEDBACK_ON, feedbackUrl, questionRef } from "./feedback.ts";
 import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
@@ -25,7 +25,7 @@ const FINE_MARGIN = 2; // Fine Play!: 反撃確定 seen with this many F to spar
 // With a pace, the mark of the question just answered waits until it is decided
 function gameBar(g: GameState, p?: Pace): string {
   const what = `${g.number === today() ? "今日のお題" : "お題"} #${g.number}`;
-  const note = g.phase === "explain" ? "解説中はタイム停止" : `<i>自キャラ </i>${esc(fighterName(g.defender))}`;
+  const note = g.phase === "explain" ? "解説中はタイム停止" : `<i>自キャラ </i>${esc(defenderName(g.defender))}`;
   const steps = g.marks
     .map((m, i) => {
       if (m !== null) return `<span class="${m ? "ok" : "ng"}${p && i === g.index ? ` fresh" style="${paceStyle(p)}` : ""}">${markIcon(m)}</span>`;
@@ -35,7 +35,7 @@ function gameBar(g: GameState, p?: Pace): string {
   return header(
     // 今日のお題 is played once a day, so it only pauses (the logo); the others can be left for good at any point
     !isDaily(g.mode)
-      ? `<p class="ctx"><span>自キャラ</span><b>${esc(fighterName(g.defender))}</b></p><button type="button" class="label-btn" data-act="quit">${g.mode === "training" ? "特訓" : "クイズ"}を終了</button>`
+      ? `<p class="ctx"><span>自キャラ</span><b>${esc(defenderName(g.defender))}</b></p><button type="button" class="label-btn" data-act="quit">${g.mode === "training" ? "特訓" : "クイズ"}を終了</button>`
       : `<p class="ctx num"><b>${what}</b><span class="note">${note}</span></p>`,
     `<span class="sr">${g.moves.length} 問中 ${g.index + 1} 問目</span>
     <div class="steps num" aria-hidden="true">${steps}</div>`,

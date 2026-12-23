@@ -47,7 +47,7 @@
   --ink: #f4efe6;
   --ink2: #dcd4c8;
   --sub: #b8ad9d;
-  --muted: #a0947f;
+  --muted: #a39782;
   --rule: #443b32;
   --fill: #362f28;
   --pale: #5e554b;
@@ -112,6 +112,8 @@ h1, h2, h3, p { margin: 0; }
   background: none; border: 1px solid var(--on); border-radius: 3px; font-size: 13px; font-weight: 700;
 }
 .label-btn::after { content: ""; position: absolute; inset: -5px 0; } /* 44px to the finger */
+.labels { display: flex; gap: 8px; flex: none; }
+@media (max-width: 439px) { .in-mode:has(~ .labels) { display: none; } } /* no room beside two buttons; the switch right below says it too */
 .icon-btn {
   width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
   background: none; border: 0; padding: 0; margin-right: -11px; cursor: pointer; border-radius: 4px;
@@ -398,6 +400,9 @@ h1, h2, h3, p { margin: 0; }
 .q-move .mv.long { font-size: 34px; } /* ダッシュ攻撃 stays on one line */
 .q-move .form { font-size: 18px; white-space: nowrap; }
 .q-move .gd { font-size: 22px; display: inline-block; margin-left: 0.4em; white-space: nowrap; }
+/* the gap stays at the end of the line above when をガード wraps after a long （シフトなし・先端） */
+.foe-panel .q-move .gd { margin-left: 0; }
+.foe-panel .q-move .mv:has(+ .gd), .foe-panel .q-move .form { margin-right: 9px; }
 .q-ask { font-size: 15px; font-weight: 700; }
 .dock .q-ask { font-family: var(--font-display); font-size: 18px; text-align: center; margin-bottom: 10px; }
 .opts { display: flex; flex-direction: column; gap: 8px; }
