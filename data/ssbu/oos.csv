@@ -176,6 +176,7 @@ bowser,drop_dsmash,ガード解除下スマ,drop,12,,,1,,,,usmash,UFD,
 ice_climbers,usmash,上スマ,usmash,12,,,3,1,,,,UFD,
 ice_climbers,nair,空N,aerial,10,front,,2,,1,,,UFD,発生は 6F だが画面の奥側で、前に届くのは 10F
 ice_climbers,fair,空前,aerial,20,down,19,0,,1,,usmash drop_fsmash drop_dsmash,UFD,発生は 19F。20F に判定が下りてくる
+ice_climbers,sb,ジャンプ横B,aerial,10,,,1,,,,,UFD,トルネードハンマー（ジャンプから）
 ice_climbers,footstool,踏み空下,footstool,1,,,1,,,,,UFD,続く空下は発生 12F
 ice_climbers,grab,つかみ,grab,8,,,2,,,,,UFD,
 ice_climbers,drop_jab,ガード解除弱,drop,4,,,1,,,,usmash nair,UFD,
@@ -425,7 +426,7 @@ pt_charizard,drop_ftilt,ガード解除横強,drop,12,,,1,,,,upb usmash,UFD,
 pt_charizard,drop_dtilt,ガード解除下強,drop,9,,,1,,,,upb usmash,UFD,
 pt_charizard,drop_fsmash,ガード解除横スマ,drop,22,,,1,1,,,,UFD,
 pt_charizard,drop_dsmash,ガード解除下スマ,drop,14,,,1,1,,,,UFD,
-diddy_kong,upb,上B,upb,8,,,1,,,,usmash,UFD,
+diddy_kong,upb,上B,upb,8,,,1,,,,,UFD,
 diddy_kong,usmash,上スマ,usmash,5,,,3,1,,,,UFD,
 diddy_kong,nair,空N,aerial,8,,,1,,1,,usmash fair,UFD,
 diddy_kong,fair,空前,aerial,6,,,2,,,,,UFD,
@@ -436,6 +437,8 @@ diddy_kong,drop_utilt,ガード解除上強,drop,6,,,1,,,1,usmash fair,UFD,
 diddy_kong,drop_dtilt,ガード解除下強,drop,4,,,1,,,1,usmash fair,UFD,
 diddy_kong,drop_fsmash,ガード解除横スマ,drop,12,,,1,1,,,,UFD,
 diddy_kong,drop_dsmash,ガード解除下スマ,drop,7,,,1,1,,,,UFD,
+diddy_kong,item_throw,バナナ前投げ（所持時）,item,7,,,1,,,1,usmash,UFD,バナナを手に持っているとき。相手が転ぶ
+diddy_kong,item_drop,ジャンプバナナ落とし（所持時）,aerial,1,,,1,,,1,,UFD,バナナを手に持っているとき。相手が転ぶ
 lucas,usmash,上スマ,usmash,28,,,0,1,,,,UFD,
 lucas,nair,空N,aerial,7,,,3,1,,,,UFD,
 lucas,fair,空前,aerial,9,,,2,,,,,UFD,
@@ -509,10 +512,10 @@ wolf,upb,上B,upb,18,,,0,,,,usmash nair,UFD,
 wolf,usmash,上スマ,usmash,13,,,1,1,,,,UFD,
 wolf,nair,空N,aerial,7,,,2,1,,,,UFD,
 wolf,fair,空前,aerial,7,,,2,,,,,UFD,
-wolf,db,ジャンプ下B,aerial,6,,,2,,,,,UFD,リフレクター（ジャンプから）
+wolf,db,ジャンプ下B,aerial,6,,,1,,,,,UFD,リフレクター（ジャンプから）
 wolf,footstool,踏み上B,footstool,1,,,2,1,1,,,攻略Wiki,続く上Bは発生 18F
 wolf,grab,つかみ,grab,6,,,2,,,,,UFD,
-wolf,drop_jab,ガード解除弱,drop,4,,,1,,,,usmash nair fair db,UFD,
+wolf,drop_jab,ガード解除弱,drop,4,,,1,,,,usmash nair fair,UFD,
 wolf,drop_ftilt,ガード解除横強,drop,8,,,1,,,,usmash nair,UFD,
 wolf,drop_utilt,ガード解除上強,drop,7,,,1,,,,usmash nair,UFD,
 wolf,drop_dtilt,ガード解除下強,drop,5,,,1,,,,usmash nair fair,UFD,
@@ -740,7 +743,7 @@ ridley,upb,上B,upb,34,,,0,,,,usmash drop_fsmash,UFD,
 ridley,usmash,上スマ,usmash,16,front,,2,1,1,,,UFD,判定は後ろから出る。前は 16F から
 ridley,nair,空N,aerial,8,,,3,1,,,,UFD,
 ridley,fair,空前,aerial,10,,,1,,1,,nair,UFD,
-ridley,footstool,踏み空下,footstool,1,,,1,1,,,,UFD,続く空下は発生 11F
+ridley,footstool,踏み空下,footstool,1,,,0,,,,,UFD,続く空下は発生 11F
 ridley,grab,つかみ,grab,8,,,2,,,,,UFD,
 ridley,drop_jab,ガード解除弱,drop,4,,,1,,,,nair,UFD,
 ridley,drop_ftilt,ガード解除横強,drop,10,,,1,,,,usmash,UFD,
@@ -838,12 +841,12 @@ terry,upb,上B（ライジングタックル）,upb,10,,,2,,,,,UFD,
 terry,usmash,上スマ,usmash,10,,,2,1,,,,UFD,
 terry,nair,空N,aerial,4,,,3,,,,,UFD,
 terry,fair,空前,aerial,7,,,2,,,,,UFD,
-terry,db,ジャンプ下B（パワーダンク）,aerial,6,,,2,1,,,,UFD,パワーダンク（ジャンプから。上昇中の 1 段目）
+terry,db,ジャンプ下B（パワーダンク）,aerial,6,,,1,,,,,UFD,パワーダンク（ジャンプから。上昇中の 1 段目）
 terry,grab,つかみ,grab,6,,,2,,,,,UFD,
 terry,drop_jab,ガード解除弱,drop,3,,,2,,,1,,UFD,パワーダンクにつながる
 terry,drop_ftilt,ガード解除横強,drop,8,,,1,,,1,upb usmash drop_dsmash,UFD,
 terry,drop_utilt,ガード解除上強,drop,7,,,1,,,1,upb usmash fair,UFD,
-terry,drop_dtilt,ガード解除下強,drop,6,,,1,,,1,upb usmash nair fair db drop_jab,UFD,
+terry,drop_dtilt,ガード解除下強,drop,6,,,1,,,1,upb usmash nair fair drop_jab,UFD,
 terry,drop_fsmash,ガード解除横スマ,drop,18,,,1,1,,,,UFD,
 terry,drop_dsmash,ガード解除下スマ,drop,8,,,2,,,,,UFD,
 byleth,upb,上B,upb,9,,,3,1,,,,UFD,

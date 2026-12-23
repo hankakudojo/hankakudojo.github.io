@@ -25,6 +25,7 @@ const FIRST_MOVES = ["ftilt", "dashattack", "dsmash", "bair", "dair"];
 const MIN_GROUPS = 3; // smash, tilt, dash attack, aerial, special: from at least 3 of them ...
 const GOOD_GROUPS = 4; // ... and from 4 where the moves allow it
 const USE_VALUE = [-0.8, 0, 0.4, 0.7]; // a light preference for the moves seen often in matches, by `use` in moves.csv
+const LOW_AERIAL = 2; // aerials people do land with at the lowest height, which the question assumes: `use` 2 or 3
 const USED_WEIGHT = 0.6; // from cycle 2 on, moves already asked give way to the others
 const LOW_DISADVANTAGE = 8; // at most one move this safe per day (mostly "no punish")
 const MOVE_ORDER = ["ftilt", "utilt", "dtilt", "dashattack", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair", "nb", "sb", "db"];
@@ -60,11 +61,12 @@ const groupOf = (m) => (m.kind === "smash" || m.kind === "aerial" ? m.kind : m.i
 
 // The best 5 of the opponent's moves (README "1 日 5 技の選び方"). There are at most 16 moves, so every set is tried.
 function pickMoves(list, used) {
+  const aerials = list.filter((m) => m.kind === "aerial");
   let best = null;
   const set = [];
   const visit = (from) => {
     if (set.length === MOVES_PER_DAY) {
-      const score = scoreOf(set, used);
+      const score = scoreOf(set, used, aerials);
       if (!best || score > best.score + 1e-9) best = { score, moves: [...set] };
       return;
     }
@@ -79,16 +81,21 @@ function pickMoves(list, used) {
 }
 
 // The weights are far enough apart that a rule only gives way to the ones before it, except the last three, which are balanced
-function scoreOf(set, used) {
+function scoreOf(set, used, aerials) {
   const groups = new Map();
   for (const m of set) groups.set(groupOf(m), (groups.get(groupOf(m)) ?? 0) + 1);
   const low = set.filter((m) => m.disadvantage <= LOW_DISADVANTAGE).length;
   const alike = set.length - new Set(set.map((m) => m.disadvantage)).size; // almost the same question twice
   let score = -100 * Math.max(0, MIN_GROUPS - groups.size) - 30 * Math.max(0, low - 1) - 20 * alike;
+  const odd = set.filter((m) => m.kind === "aerial" && m.use < LOW_AERIAL).length;
+  score -= 40 * odd + 15 * set.filter((m) => m.kind === "aerial" && waits(m, set, used, aerials)).length;
   score -= 10 * Math.max(0, GOOD_GROUPS - groups.size) + 3 * [...groups.values()].filter((n) => n > 2).length;
   for (const m of set) score += m.share + USE_VALUE[m.use] - (used.has(m.id) ? USED_WEIGHT : 0);
   return score;
 }
+
+// An aerial waits while one that is landed with more often has not been asked yet: its turn comes in a later cycle
+const waits = (m, set, used, aerials) => aerials.some((a) => a.use > m.use && !set.includes(a) && !used.has(a.id));
 
 // スティーブ is a fighter per tool material. Only the first takes part in the shuffle, so that the others can be put
 // at even intervals and never come close together

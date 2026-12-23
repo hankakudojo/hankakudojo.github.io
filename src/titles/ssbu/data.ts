@@ -27,7 +27,7 @@ export interface SsbuTexts {
 const MOVE_KINDS: readonly MoveKind[] = ["ground", "smash", "aerial", "special", "projectile"];
 const HITS: readonly HitPoint[] = ["", "last", "front"];
 const OOS_HITS: readonly OosHit[] = ["", "front", "down"];
-const OPTION_TYPES: readonly OptionType[] = ["upb", "usmash", "aerial", "footstool", "grab", "cmdgrab", "drop"];
+const OPTION_TYPES: readonly OptionType[] = ["upb", "usmash", "item", "aerial", "footstool", "grab", "cmdgrab", "drop"];
 
 function where(file: string, row: Row): string {
   return `${file}: ${row["fighter"] ?? row["id"] ?? row["number"]} ${row["id"] ?? ""}`.trim();

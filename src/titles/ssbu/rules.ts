@@ -7,7 +7,7 @@ export type MoveKind = "ground" | "smash" | "aerial" | "special" | "projectile";
 export type HitPoint = "" | "last" | "front";
 // Which hit of a counterattack the frames count to (data/ssbu/README.md「oos.csv」)
 export type OosHit = "" | "front" | "down";
-export type OptionType = "upb" | "usmash" | "aerial" | "footstool" | "grab" | "cmdgrab" | "drop";
+export type OptionType = "upb" | "usmash" | "item" | "aerial" | "footstool" | "grab" | "cmdgrab" | "drop";
 
 export interface Fighter {
   id: string;
@@ -110,6 +110,8 @@ export function oosFrames(opt: Pick<OosOption, "type" | "startup">, jumpsquat: n
   switch (opt.type) {
     case "upb":
     case "usmash":
+    case "item":
+      // a held item is thrown straight out of shield, with no jump or shield drop
       return opt.startup;
     case "aerial":
     case "cmdgrab":

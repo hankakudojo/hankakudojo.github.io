@@ -46,6 +46,7 @@ function detail(opt: OosOption | undefined, jumpsquat: number): string {
   switch (opt.type) {
     case "upb":
     case "usmash":
+    case "item":
       return hit;
     case "aerial":
     case "cmdgrab":
