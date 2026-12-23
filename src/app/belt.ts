@@ -15,7 +15,7 @@ export function rankCard(): string {
   const left = expertLeft();
   return `<section class="rank" aria-label="段位">
     <div data-rank>${body(totalCorrect())}</div>
-    ${left ? `<p class="rk-goal"><span>○×で ${ssbu.expertAt} 問正解すると<wbr>エキスパートモード開放</span><b class="num">あと ${left} 問</b></p>` : ""}
+    ${left ? `<p class="rk-goal"><span>ノーマルで ${ssbu.expertAt} 問正解すると<wbr>エキスパートモード開放</span><b class="num">あと ${left} 問</b></p>` : ""}
   </section>`;
 }
 

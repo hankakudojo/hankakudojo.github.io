@@ -3,7 +3,7 @@ import { puzzleNumber } from "../core/day.ts";
 import type { Daily, Quiz } from "../core/game.ts";
 import { ssbu } from "../titles/ssbu/config.ts";
 import { data } from "../titles/ssbu/load.ts";
-import { getDefender, oxCorrect } from "./state.ts";
+import { getDefender, getSide, oxCorrect } from "./state.ts";
 
 export { data, ssbu };
 
@@ -11,8 +11,8 @@ export const TITLE = `反確道場 ${ssbu.label}`;
 
 export const QUIZ_NAME: Readonly<Record<Quiz, string>> = { random: "ランダム5問クイズ", ox: "○×クイズドリル" };
 
-// The two ways to play 今日のお題. エキスパート is the one in 4択
-export const FORMAT: Readonly<Record<Daily, string>> = { "daily-ox": "○×", daily: "エキスパート" };
+// The two modes, which are also the two ways to play 今日のお題: ノーマル in ○×, エキスパート in 4択
+export const FORMAT: Readonly<Record<Daily, string>> = { "daily-ox": "ノーマル", daily: "エキスパート" };
 
 export interface Screen {
   title?: string;
@@ -37,6 +37,9 @@ export function expertLeft(): number {
 }
 
 export const expertOpen = (): boolean => expertLeft() === 0;
+
+// The side of the top on show: ノーマル until エキスパートモード opens, which turns it over
+export const topSide = (): Daily => (expertOpen() ? (getSide() ?? "daily") : "daily-ox");
 
 export function fighterName(id: string): string {
   return data.fighters.get(id)?.name ?? id;

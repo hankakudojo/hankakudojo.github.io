@@ -17,6 +17,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2A241F">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<!-- the エキスパート side of the top is dark (topSide in src/app/context.ts): no light flash before the app starts -->
+<script>try { if (localStorage.getItem("hankakudojo:ssbu:expert-cheered") === "true" && localStorage.getItem("hankakudojo:ssbu:side") !== '"daily-ox"') document.documentElement.classList.add("dark"); } catch {}</script>
 </head>
 <body>
 <div id="app"></div>

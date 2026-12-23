@@ -36,6 +36,29 @@ export function initEffects(): void {
   );
 }
 
+// The top turns over to its other side: what is on show now is wiped off along a slant, from the side that was pressed.
+// run() has drawn the new side below already, so nothing waits for it
+export function turnOver(toRight: boolean, run: () => void): void {
+  const old = document.querySelector<HTMLElement>(".screen");
+  if (calm() || !old) return run();
+  const el = document.createElement("div");
+  el.className = `turn ${document.documentElement.classList.contains("dark") ? "dark" : "light"}`;
+  el.setAttribute("aria-hidden", "true");
+  el.inert = true;
+  const page = old.cloneNode(true) as HTMLElement;
+  page.style.top = `${-window.scrollY}px`;
+  el.append(page);
+  run();
+  document.querySelectorAll(".turn").forEach((e) => e.remove());
+  document.body.append(el);
+  // 20% is the slant. The edge leaves the pressed side first
+  const at = (x: number) => (toRight ? `polygon(0 0, ${x}% 0, ${x - 20}% 100%, 0 100%)` : `polygon(${100 - x + 20}% 0, 100% 0, 100% 100%, ${100 - x}% 100%)`);
+  void el.animate([{ clipPath: at(120) }, { clipPath: at(0) }], { duration: 320, easing: "cubic-bezier(0.5, 0, 0.3, 1)", fill: "forwards" }).finished.then(
+    () => el.remove(),
+    () => el.remove(),
+  );
+}
+
 let beginning = false;
 
 // 始め！ sweeps over the screen; run() draws the first question while it is covered

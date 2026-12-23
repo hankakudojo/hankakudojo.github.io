@@ -4,7 +4,7 @@ import { formatTime } from "./format.ts";
 
 export interface ShareInput {
   title: string; // 反確道場
-  game: string; // デイリー○× or デイリーエキスパート for 今日のお題, or the name of the mode. No number: the date of the post tells the day
+  game: string; // デイリーノーマル or デイリーエキスパート for 今日のお題, or the name of the mode. No number: the date of the post tells the day
   opponent?: string; // none in ランダム5問クイズ
   defender: string;
   marks: boolean[];

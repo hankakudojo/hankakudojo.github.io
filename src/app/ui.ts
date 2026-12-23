@@ -19,11 +19,13 @@ export const icon = {
 };
 
 // The header is the same on every screen: the logo keeps its place at the top left and leads home
-// (onAct handles it). `right` is 遊び方 on the top, × on a page, or what is being played in a game.
+// (onAct handles it). Beside it, the mode (app.ts fills it in), but not in a game, where the right side says what is played.
+// `right` is 遊び方 on the top, × on a page, or what is being played in a game.
 export function header(right: string, below = ""): string {
   return `<header class="bar">
     <div class="row">
       <a class="brand" href="./" data-act="home" aria-label="反確道場 ホームへ"><span class="name">反確道場</span></a>
+      ${below ? "" : '<span class="in-mode"></span>'}
       ${right}
     </div>
     ${below}
@@ -35,7 +37,7 @@ export const closeButton = `<button type="button" class="icon-btn" data-act="bac
 // The name of a page, below the header
 export const pageTitle = (title: string) => `<h1 class="page-title" tabindex="-1">${esc(title)}</h1>`;
 
-// 今日のお題 #12 ・ ○×, above a heading, as on the card of the top
+// 今日のお題 #12 ・ ノーマル, above a heading, as on the card of the top
 export function modeLabel(name: string, number?: number, format = ""): string {
   return `<p class="mode num"><span class="tag${number === undefined ? "" : " tag-red"}">${name}</span>${number === undefined ? "" : `#${number}${format && ` ・ ${format}`}`}</p>`;
 }
