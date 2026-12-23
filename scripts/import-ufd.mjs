@@ -12,7 +12,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { shieldstun, advantage, oosFrames } from "../src/titles/ssbu/rules.ts";
+import { FRESH, shieldstun, advantage, oosFrames } from "../src/titles/ssbu/rules.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CACHE = path.join(ROOT, ".cache", "ufd");
@@ -208,10 +208,13 @@ for (const [slug, jaName] of Object.entries(FIGHTERS)) {
       continue;
     }
     const move = { ...m, kind, damage: hb.damage };
-    const ss = shieldstun(hb.damage, kind);
-    const adv = advantage(move);
+    // UFD lists shieldstun from the base damage, and the advantage from the base or the fresh damage depending on the page.
+    // Our formulas take a base damage and add the freshness bonus, so divide it out to get UFD's base figures
+    const base = { ...move, damage: hb.damage / FRESH };
+    const ss = shieldstun(base.damage, kind);
+    const adv = advantage(base);
     // UFD lists one advantage per case; ours must be one of them
-    if (ss !== hb.shieldstun || !m.advantageList.includes(adv)) {
+    if (ss !== hb.shieldstun || !(m.advantageList.includes(adv) || m.advantageList.includes(advantage(move)))) {
       report.mismatched.push(`${slug} ${m.name}${hb.label ? ` [${hb.label}]` : ""}: ours ss=${ss} adv=${adv} / UFD ss=${hb.shieldstun} adv=${m.advantageList.join("/")}`);
       continue;
     }

@@ -9,7 +9,7 @@ test("the design's example: Mario ftilt against Luigi", () => {
   const e = explain(data, q, ["fair", "grab"]);
   assert.equal(e.shieldstun, 7);
   assert.equal(e.damageLabel, "ダメージ 7.0%");
-  assert.deepEqual(e.damageNotes, ["1on1 のダメージは 8.4%"]);
+  assert.deepEqual(e.damageNotes, ["OP相殺なしは × 1.05", "1on1 のダメージは 8.82%"]);
   assert.equal(e.advantageFormula, "7 −（全体 25 − 発生 5）");
   assert.equal(e.advantage, -13);
   assert.equal(e.advantageNote, null);
@@ -85,7 +85,7 @@ test("a multi-hit move is computed from its last hit", () => {
   const q = questionWithOptions(data, "link", "usmash", "mario", ["upb"]);
   const e = explain(data, q, []);
   assert.equal(e.damageLabel, "最後の段のダメージ 11.0%");
-  assert.deepEqual(e.damageNotes, ["1on1 のダメージは 13.2%", "スマッシュ攻撃は × 0.725"]);
+  assert.deepEqual(e.damageNotes, ["OP相殺なしは × 1.05", "1on1 のダメージは 13.86%", "スマッシュ攻撃は × 0.725"]);
   assert.equal(e.advantageFormula, "8 −（全体 77 − 最後の段 41）");
 });
 
@@ -97,8 +97,8 @@ test("a fighter-specific state is stated", () => {
 test("an exact damage is never rounded", () => {
   const e = explain(data, questionWithOptions(data, "steve", "dashattack", "mario", ["upb"]), []);
   assert.equal(e.damageLabel, "ダメージ 12.48%");
-  assert.deepEqual(e.damageNotes, ["1on1 のダメージは 14.98%"]);
-  assert.equal(e.shieldstun, 11); // ⌊12.48 × 0.8 + 2⌋, not ⌊12.5 × 0.8 + 2⌋
+  assert.deepEqual(e.damageNotes, ["OP相殺なしは × 1.05", "1on1 のダメージは 15.72%"]);
+  assert.equal(e.shieldstun, 12); // ⌊12.48 × 1.05 × 0.8 + 2⌋
 });
 
 test("up air is not an out-of-shield option", () => {
