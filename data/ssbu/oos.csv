@@ -838,12 +838,12 @@ terry,upb,上B（ライジングタックル）,upb,10,,,2,,,,,UFD,
 terry,usmash,上スマ,usmash,10,,,2,1,,,,UFD,
 terry,nair,空N,aerial,4,,,3,,,,,UFD,
 terry,fair,空前,aerial,7,,,2,,,,,UFD,
-terry,db,ジャンプ下B（パワーダンク）,aerial,6,,,2,1,,,,UFD,パワーダンク（ジャンプから。上昇中の 1 段目）
+terry,db,ジャンプ下B（パワーダンク）,aerial,6,,,1,,,,,UFD,パワーダンク（ジャンプから。上昇中の 1 段目）
 terry,grab,つかみ,grab,6,,,2,,,,,UFD,
 terry,drop_jab,ガード解除弱,drop,3,,,2,,,1,,UFD,パワーダンクにつながる
 terry,drop_ftilt,ガード解除横強,drop,8,,,1,,,1,upb usmash drop_dsmash,UFD,
 terry,drop_utilt,ガード解除上強,drop,7,,,1,,,1,upb usmash fair,UFD,
-terry,drop_dtilt,ガード解除下強,drop,6,,,1,,,1,upb usmash nair fair db drop_jab,UFD,
+terry,drop_dtilt,ガード解除下強,drop,6,,,1,,,1,upb usmash nair fair drop_jab,UFD,
 terry,drop_fsmash,ガード解除横スマ,drop,18,,,1,1,,,,UFD,
 terry,drop_dsmash,ガード解除下スマ,drop,8,,,2,,,,,UFD,
 byleth,upb,上B,upb,9,,,3,1,,,,UFD,
