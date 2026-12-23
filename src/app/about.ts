@@ -2,6 +2,7 @@
 import { esc } from "../core/html.ts";
 import { ADS_ON } from "./ads.ts";
 import { TITLE, type Screen } from "./context.ts";
+import { FEEDBACK_ON, feedbackUrl } from "./feedback.ts";
 import { OPERATOR } from "./links.ts";
 import { back } from "./nav.ts";
 import { closeButton, header, onAct, pageTitle } from "./ui.ts";
@@ -23,7 +24,7 @@ export function aboutScreen(): Screen {
       ${pageTitle("このアプリについて")}
       <section>
         <p>反確道場は、${esc(OPERATOR.name)} が個人で作っている、スマブラSP の非公式ファンメイドアプリです。無料で遊べます。</p>
-        <p>ご感想は X の ${link(OPERATOR.x, OPERATOR.handle)} までどうぞ。</p>
+        <p>${FEEDBACK_ON ? `ご意見・ご感想は、${link(feedbackUrl({ from: "このアプリについて" }), "こちらのフォーム")}か、` : "ご感想は "}X の ${link(OPERATOR.x, OPERATOR.handle)} までどうぞ。</p>
       </section>
       <section>
         <h2>おことわり</h2>

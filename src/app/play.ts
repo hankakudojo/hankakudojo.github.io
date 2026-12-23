@@ -7,7 +7,8 @@ import { explain, type Explanation, type ExplainRow } from "../titles/ssbu/expla
 import type { Verdict } from "../punish/judge.ts";
 import { questionWithOptions, type SsbuQuestion } from "../titles/ssbu/question.ts";
 import { endQuiz, endTraining, finishGame } from "./actions.ts";
-import { data, fighterName, today, TITLE, type Screen } from "./context.ts";
+import { data, fighterName, FORMAT, today, TITLE, type Screen } from "./context.ts";
+import { FEEDBACK_ON, feedbackUrl, questionRef } from "./feedback.ts";
 import { disputeUrl } from "./links.ts";
 import { go, refresh } from "./nav.ts";
 import { gapLine, paceOf, paceOfAll, paceStyle, playReveal, race, type Pace } from "./race.ts";
@@ -230,8 +231,13 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
   const close = asked !== undefined && (asked.margin === 0 || Math.abs(asked.margin) === 1);
   const praise = e.correct ? [...(fine ? ['<b class="fine">Fine Play!</b>'] : close ? ["1F を見極めた"] : []), ...(combo > 1 ? [`${combo} 連続正解`] : [])] : close ? ["惜しい！"] : [];
   const last = g.index + 1 >= g.moves.length;
-  const disputeTitle = `[異論] ${q.attacker.name} ${q.move.name} × ${q.defender.name}`;
-  const disputeQuestion = `ssbu/${q.defender.id}/${q.attacker.id}/${q.move.id}`;
+  const names = `${q.attacker.name} ${q.move.name} × ${q.defender.name}`;
+  const dispute = FEEDBACK_ON
+    ? feedbackUrl({
+        from: `解説 ${FORMAT[isOx(g.mode) ? "daily-ox" : "daily"]}`,
+        question: questionRef(names, { defender: q.defender.id, attacker: q.attacker.id, move: q.move.id, options: q.options.map((o) => o.id) }),
+      })
+    : disputeUrl(`[異論] ${names}`, `ssbu/${q.defender.id}/${q.attacker.id}/${q.move.id}`);
   return {
     title: `${g.index + 1} 問目の解説 ${TITLE}`,
     html: `${gameBar(g, p)}
@@ -246,7 +252,7 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
       </section>
       ${asked ? gapLine(asked) : `<h2 class="concl at-reveal">${esc(e.headline).replace(/F (以内に当たる)/, "F\u00a0$1<wbr>")}</h2>`}
       ${calc(e, asked !== undefined)}
-      <a class="text-link dispute" href="${esc(disputeUrl(disputeTitle, disputeQuestion))}" target="_blank" rel="noopener">${icon.flag}この問題に異論あり</a>
+      <a class="text-link dispute" href="${esc(dispute)}" target="_blank" rel="noopener" data-count="dispute">${icon.flag}この問題に異論あり</a>
     </main>
     <div class="dock"><button type="button" class="btn btn-ink" data-act="next">${last ? "結果へ" : "次の問題"}</button></div>`,
     mount(root) {

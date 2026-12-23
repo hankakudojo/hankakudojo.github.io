@@ -1,5 +1,5 @@
-# Opened from the "異論あり" link on the explanation screen.
-# The link prefills title, question and data_version (input fields only; dropdowns are left to the reporter).
+# For those who want to follow a dispute in public. The app itself opens the Google Form (README「意見と異論」), and this one,
+# with title, question and data_version filled in, only while that form is not set (input fields only; dropdowns are left to the reporter).
 name: 問題への異論
 description: フレームの数値や確定の判定の誤りを報告する
 title: "[異論] "
@@ -15,7 +15,7 @@ body:
     id: question
     attributes:
       label: 問題
-      description: 「異論あり」から開くと自動で入ります（タイトル/自キャラ/相手/技）。
+      description: アプリの「この問題に異論あり」の問題です（タイトル/自キャラ/相手/技）。
       placeholder: ssbu/mario/pikachu/ftilt
     validations:
       required: true

@@ -1,4 +1,5 @@
-// Visitor counts through GoatCounter (README「計測」): page views, and how often a quiz is finished or a result shared.
+// Visitor counts through GoatCounter (README「計測」): page views, and how often a quiz is finished, a result shared
+// or the feedback form opened.
 // No cookies and no browser storage; answers and records are never sent. The site works the same when it is blocked.
 // Opening /ssbu/#toggle-goatcounter stops (or resumes) the counting of that one browser: the script looks for the hash
 
@@ -27,6 +28,8 @@ const EVENTS = {
   "finish-ox": "○×クイズドリルを解き終えた",
   "share-x": "「X に投稿」を押した",
   "share-copy": "「共有」「結果をコピー」を押した",
+  dispute: "「この問題に異論あり」を押した",
+  feedback: "「ご意見・ご感想」を押した",
 } as const;
 
 // Counts this visit once the script has loaded, and from then on the clicks on elements with data-count.

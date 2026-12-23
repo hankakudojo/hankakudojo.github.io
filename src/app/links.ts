@@ -8,7 +8,7 @@ declare const __DATA_VERSION__: string | undefined;
 // The commit the site was built from (vite.config.ts), sent with a dispute
 export const DATA_VERSION = typeof __DATA_VERSION__ === "string" ? __DATA_VERSION__ : "dev";
 
-// The issue form of README「異論と修正」, with the question filled in
+// The issue form of README「意見と異論」, with the question filled in
 export function disputeUrl(title: string, question: string): string {
   const params: [string, string][] = [
     ["template", "dispute.yml"],

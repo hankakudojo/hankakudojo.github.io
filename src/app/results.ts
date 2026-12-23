@@ -19,7 +19,7 @@ import { SITE } from "./links.ts";
 import { back, backTo, go } from "./nav.ts";
 import { daysLog, lastQuiz, lastTraining, resultOf, trainingRecords, type LastQuiz } from "./state.ts";
 import { resultStats } from "./stats.ts";
-import { breakable, closeButton, header, icon, markIcon, modeLabel, onAct, pageTitle, pressesOther, rowButton, siteFoot, splitForm } from "./ui.ts";
+import { breakable, closeButton, feedbackRow, header, icon, markIcon, modeLabel, onAct, pageTitle, pressesOther, rowButton, siteFoot, splitForm } from "./ui.ts";
 
 // Share sheet on phones, copy on computers (README「成績と比べ合い」)
 function canShareSheet(): boolean {
@@ -31,7 +31,7 @@ const SHARE = { title: "反確道場", tags: ["反確道場", "スマブラSP"] 
 // A retry of the missed ones says so, or its 全問正解 would read as the whole set
 const RETRY = "（解き直し）";
 
-function shareButtons(text: string, main = true): string {
+function shareButtons(text: string, from: string, main = true): string {
   return `<div>
         <div class="two">
           <a class="btn ${main ? "btn-ink" : "btn-line"}" href="${esc(postToXUrl(text))}" target="_blank" rel="noopener" data-count="share-x">X に投稿</a>
@@ -39,6 +39,7 @@ function shareButtons(text: string, main = true): string {
         </div>
         <p class="copied" data-copied aria-live="polite"></p>
         <p class="share-text num" aria-label="共有される文" hidden>${esc(text)}</p>
+        ${feedbackRow(from)}
       </div>`;
 }
 
@@ -123,7 +124,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
         <div class="score"><span class="pts num">${score} / ${result.marks.length}</span><span class="time num">${icon.clock}${formatTime(result.timeMs)}</span></div>
         <ol class="marks">${marks}</ol>
       </section>
-      ${shareButtons(text)}
+      ${shareButtons(text, `お題の結果 ${FORMAT[mode]}`)}
       ${expertNote()}
       ${rankCard()}
       ${next ? rowButton({ act: "other", title: `${FORMAT[other]}に挑戦`, detail: other === "daily" ? "同じ 5 つの技で、確定する反撃をすべて選択" : "同じ 5 つの技で、反撃が確定するかを判定", dark: other === "daily" }) : ""}
@@ -137,7 +138,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
       </section>
     </main>
     ${adSlot()}
-    ${siteFoot()}`,
+    ${siteFoot(`お題の結果 ${FORMAT[mode]}`)}`,
     mount(root) {
       fillAd(root);
       onAct(root, {
@@ -184,7 +185,7 @@ export function trainResultScreen(): Screen {
         ${record ? `<div class="small sub">${esc(opponent)}対面の累計　${record.answered} 問中 ${record.correct} 問（${percent(record.correct, record.answered)}%）</div>` : ""}
       </section>
       ${rankCard()}
-      ${shareButtons(text, false)}
+      ${shareButtons(text, "特訓の結果", false)}
       <section class="table">
         <div class="th"><span>技（技表の順）</span><span>硬直差・正誤</span></div>
         ${rows}
@@ -250,7 +251,7 @@ export function quizResultScreen(quiz: Quiz): Screen {
       </section>
       ${ox ? expertNote() : ""}
       ${rankCard()}
-      ${shareButtons(text, false)}
+      ${shareButtons(text, `${name}の結果`, false)}
       <section class="table">
         <div class="th"><span>${ox ? "相手の技と反撃" : "相手と技"}</span><span>${ox ? "差" : "硬直差"}・正誤</span></div>
         ${rows}
