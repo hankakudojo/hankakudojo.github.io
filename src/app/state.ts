@@ -99,6 +99,14 @@ export function setExpertSeen(): void {
 export const expertCheered = (): boolean => store.get<unknown>("expert-cheered", false) === true;
 export const setExpertCheered = (): void => store.set("expert-cheered", true);
 
+// The side the top was left on, ノーマル or エキスパート. Without one, it shows the newest that is open (context.ts)
+export function getSide(): Daily | null {
+  const side = store.get<unknown>("side", null);
+  return side === "daily" || side === "daily-ox" ? side : null;
+}
+
+export const setSide = (side: Daily): void => store.set("side", side);
+
 export function getGame(mode: Mode): GameState | null {
   const g = store.get<unknown>(`game:${mode}`, null);
   if (!isGameState(g) || g.mode !== mode) return null;

@@ -5,7 +5,7 @@ import { formatCountdown } from "../core/format.ts";
 import { isOx } from "../core/game.ts";
 import { aboutScreen } from "./about.ts";
 import { clearFx } from "./celebrate.ts";
-import { expertOpen, today, type Screen } from "./context.ts";
+import { expertOpen, FORMAT, today, topSide, type Screen } from "./context.ts";
 import { initEffects } from "./effects.ts";
 import { cheerOpening } from "./expert.ts";
 import { helpScreen } from "./help.ts";
@@ -33,8 +33,20 @@ function isExpert(route: Route): boolean {
   }
 }
 
-// エキスパートモード is dark all through, its results included
-const isDark = (route: Route): boolean => (route.name === "result" ? route.daily !== "daily-ox" : isExpert(route));
+// エキスパートモード is dark all through: its side of the top, the pages opened from there, and its results
+function isDark(route: Route): boolean {
+  switch (route.name) {
+    case "result":
+      return route.daily !== "daily-ox";
+    case "top":
+    case "char":
+    case "help":
+    case "about":
+      return topSide() === "daily";
+    default:
+      return isExpert(route);
+  }
+}
 
 function build(route: Route): Screen {
   if (isExpert(route)) {
@@ -80,8 +92,14 @@ function render(route: Route): void {
   const el = document.createElement("div");
   el.className = "screen";
   el.innerHTML = screen.html;
+  const dark = isDark(route);
+  const mode = el.querySelector(".in-mode");
+  if (mode) {
+    mode.textContent = FORMAT[dark ? "daily" : "daily-ox"];
+    mode.classList.toggle("expert", dark);
+  }
   app.replaceChildren(el);
-  document.documentElement.classList.toggle("dark", isDark(route));
+  document.documentElement.classList.toggle("dark", dark);
   window.scrollTo(0, 0);
   document.title = screen.title ?? document.title;
   onKey = undefined;
