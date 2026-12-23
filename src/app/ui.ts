@@ -22,7 +22,7 @@ export const icon = {
 
 // The header is the same on every screen: the logo keeps its place at the top left and leads home
 // (onAct handles it). Beside it, the mode (app.ts fills it in), but not in a game, where the right side says what is played.
-// `right` is 遊び方 on the top, × on a page, or what is being played in a game.
+// `right` is 最近のアプデ and 遊び方 on the top, × on a page, or what is being played in a game.
 export function header(right: string, below = ""): string {
   return `<header class="bar">
     <div class="row">

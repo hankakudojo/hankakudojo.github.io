@@ -3,7 +3,7 @@ import { shuffle } from "../../core/random.ts";
 import { judge } from "../../punish/judge.ts";
 import { chooseOptions, type Question } from "../../punish/question.ts";
 import type { Puzzle, SsbuData } from "./data.ts";
-import { advantage, candidates, offered, type Fighter, type Move } from "./rules.ts";
+import { advantage, asDefender, candidates, DEFENDER_NAME, offered, type Fighter, type Move } from "./rules.ts";
 
 export interface SsbuQuestion extends Question {
   move: Move;
@@ -18,6 +18,12 @@ export function fighter(data: SsbuData, id: string): Fighter {
   return f;
 }
 
+// The same fighter as 自キャラ, under the name it has there
+function defenderOf(data: SsbuData, id: string): Fighter {
+  const f = fighter(data, id);
+  return { ...f, name: DEFENDER_NAME[asDefender(id)] ?? f.name };
+}
+
 export function findMove(data: SsbuData, fighterId: string, moveId: string): Move {
   const m = data.moves.find((x) => x.fighter === fighterId && x.id === moveId);
   if (!m) throw new Error(`unknown move: ${fighterId} ${moveId}`);
@@ -26,7 +32,7 @@ export function findMove(data: SsbuData, fighterId: string, moveId: string): Mov
 
 export function questionFor(data: SsbuData, move: Move, defenderId: string, key: string): SsbuQuestion {
   const attacker = fighter(data, move.fighter);
-  const defender = fighter(data, defenderId);
+  const defender = defenderOf(data, defenderId);
   const options = data.oos.get(defenderId);
   if (!options?.length) throw new Error(`no counterattacks in oos.csv: ${defenderId}`);
   const verdicts = judge(candidates(move, attacker, defender, offered(options, move, attacker, defender.jumpsquat)));
@@ -84,7 +90,7 @@ export function questionWithOptions(
 ): SsbuQuestion {
   const move = findMove(data, opponentId, moveId);
   const attacker = fighter(data, opponentId);
-  const defender = fighter(data, defenderId);
+  const defender = defenderOf(data, defenderId);
   const all = judge(candidates(move, attacker, defender, data.oos.get(defenderId) ?? []));
   const options = optionIds.flatMap((id) => all.filter((v) => v.id === id));
   const answer = options.filter((v) => v.punishes).map((v) => v.id);

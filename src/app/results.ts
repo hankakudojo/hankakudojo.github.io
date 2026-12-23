@@ -13,7 +13,7 @@ import { openDaily, openQuiz, openTraining, startQuiz, startTraining, takeGain }
 import { adSlot, fillAd } from "./ads.ts";
 import { growBelt, rankCard } from "./belt.ts";
 import { perfectFx } from "./celebrate.ts";
-import { chosenDefender, data, expertOpen, fighterName, FORMAT, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
+import { chosenDefender, data, defenderName, expertOpen, fighterName, FORMAT, moveName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { expertNote } from "./expert.ts";
 import { SITE } from "./links.ts";
 import { back, backTo, go } from "./nav.ts";
@@ -93,13 +93,13 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
   const result = puzzle && resultOf(mode, n, puzzle.opponent);
   if (!result || !puzzle) return { html: "", mount: () => go({ name: "top" }, { replace: true }) };
   const opponent = fighterName(puzzle.opponent);
-  const defenderName = fighterName(result.defender);
+  const defender = defenderName(result.defender);
   const score = scoreOf(result);
   const text = shareText({
     ...SHARE,
     game: `デイリー${FORMAT[mode]}`,
     opponent,
-    defender: defenderName,
+    defender,
     marks: result.marks,
     timeMs: result.timeMs,
     streak: currentStreak(daysLog(), n),
@@ -120,7 +120,7 @@ export function resultScreen(n: number, mode: Daily = "daily"): Screen {
     <main class="page result">
       <section class="card res${isPerfect(result) ? " perfect" : ""}">
         ${modeLabel(n === today() ? "今日のお題" : "お題", n, FORMAT[mode])}
-        <div><h1 tabindex="-1">${breakable(opponent)}対面</h1><p class="small sub">自キャラ ${esc(defenderName)}</p></div>
+        <div><h1 tabindex="-1">${breakable(opponent)}対面</h1><p class="small sub">自キャラ ${esc(defender)}</p></div>
         <div class="score"><span class="pts num">${score} / ${result.marks.length}</span><span class="time num">${icon.clock}${formatTime(result.timeMs)}</span></div>
         <ol class="marks">${marks}</ol>
       </section>
@@ -161,7 +161,7 @@ export function trainResultScreen(): Screen {
   const correct = last.marks.filter(Boolean).length;
   const total = last.marks.length;
   const record = trainingRecords(last.defender)[last.opponent];
-  const text = shareText({ ...SHARE, game: `特訓${last.full ? "" : RETRY}`, opponent, defender: fighterName(last.defender), marks: last.marks, url: `${SITE}/ssbu/` });
+  const text = shareText({ ...SHARE, game: `特訓${last.full ? "" : RETRY}`, opponent, defender: defenderName(last.defender), marks: last.marks, url: `${SITE}/ssbu/` });
   const byMove = new Map(last.moves.map((id, i) => [id, last.marks[i] === true]));
   const moves = movesOf(data, last.opponent).filter((m) => byMove.has(m.id));
   const wrong = last.moves.filter((_, i) => !last.marks[i]);
@@ -179,7 +179,7 @@ export function trainResultScreen(): Screen {
     <main class="page tally-page">
       ${pageTitle("特訓の結果")}
       <section class="sum">
-        <div class="small sub">${esc(opponent)}対面 ／ 自キャラ ${esc(fighterName(last.defender))}</div>
+        <div class="small sub">${esc(opponent)}対面 ／ 自キャラ ${esc(defenderName(last.defender))}</div>
         <div class="big"><span class="score-big num">${correct}<small> / ${total}</small></span><b>正答率 ${percent(correct, total)}%</b></div>
         ${strip(last.marks)}
         ${record ? `<div class="small sub">${esc(opponent)}対面の累計　${record.answered} 問中 ${record.correct} 問（${percent(record.correct, record.answered)}%）</div>` : ""}
@@ -224,7 +224,7 @@ export function quizResultScreen(quiz: Quiz): Screen {
   const correct = last.questions.filter((q) => q.ok).length;
   const total = last.questions.length;
   const wrong = last.questions.filter((q) => !q.ok);
-  const text = shareText({ ...SHARE, game: `${name}${total < full ? RETRY : ""}`, defender: fighterName(last.defender), marks: last.questions.map((q) => q.ok), url: `${SITE}/ssbu/` });
+  const text = shareText({ ...SHARE, game: `${name}${total < full ? RETRY : ""}`, defender: defenderName(last.defender), marks: last.questions.map((q) => q.ok), url: `${SITE}/ssbu/` });
   let rows: string;
   try {
     rows = last.questions
@@ -245,7 +245,7 @@ export function quizResultScreen(quiz: Quiz): Screen {
     <main class="page tally-page">
       ${pageTitle(`${name}の結果`)}
       <section class="sum">
-        <div class="small sub">自キャラ ${esc(fighterName(last.defender))}</div>
+        <div class="small sub">自キャラ ${esc(defenderName(last.defender))}</div>
         <div class="big"><span class="score-big num">${correct}<small> / ${total}</small></span>${runOf(last.questions.map((q) => q.ok))}</div>
         ${strip(last.questions.map((q) => q.ok))}
       </section>

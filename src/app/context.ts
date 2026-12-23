@@ -3,6 +3,7 @@ import { puzzleNumber } from "../core/day.ts";
 import type { Daily, Quiz } from "../core/game.ts";
 import { ssbu } from "../titles/ssbu/config.ts";
 import { data } from "../titles/ssbu/load.ts";
+import { asDefender, DEFENDER_NAME } from "../titles/ssbu/rules.ts";
 import { getDefender, getSide, oxCorrect } from "./state.ts";
 
 export { data, ssbu };
@@ -43,6 +44,11 @@ export const topSide = (): Daily => (expertOpen() ? (getSide() ?? "daily") : "da
 
 export function fighterName(id: string): string {
   return data.fighters.get(id)?.name ?? id;
+}
+
+// As 自キャラ, スティーブ is one fighter for all tools but the golden ones
+export function defenderName(id: string): string {
+  return DEFENDER_NAME[asDefender(id)] ?? fighterName(id);
 }
 
 export function moveName(opponent: string, id: string): string {

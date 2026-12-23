@@ -4,8 +4,9 @@ import { answeredCount } from "../core/game.ts";
 import { esc } from "../core/html.ts";
 import { matches } from "../core/kana.ts";
 import { trainingOpponents } from "../titles/ssbu/question.ts";
+import { asDefender } from "../titles/ssbu/rules.ts";
 import { openDaily, openQuiz, openTraining } from "./actions.ts";
-import { chosenDefender, data, fighterName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
+import { chosenDefender, data, defenderName, fighterName, QUIZ_NAME, today, TITLE, type Screen } from "./context.ts";
 import { back, go, type Then } from "./nav.ts";
 import { getGame, lastTraining, setDefender, trainingCounts, trainingRecords } from "./state.ts";
 import { breakable, closeButton, header, icon, onAct, pageTitle, rowButton } from "./ui.ts";
@@ -37,7 +38,7 @@ function mountSearch(root: HTMLElement): void {
   });
 }
 
-const playable = (id: string) => (data.oos.get(id)?.length ?? 0) > 0;
+const playable = (id: string) => (data.oos.get(id)?.length ?? 0) > 0 && asDefender(id) === id;
 
 // What the fighter is chosen for: the list may come up on the way to a game
 function purpose(then?: Then): string {
@@ -53,7 +54,7 @@ export function charScreen(then?: Then): Screen {
   const items = fighters
     .map((f) => {
       const on = f.id === current;
-      return `<button type="button" class="pick" data-act="pick" data-id="${esc(f.id)}" data-name="${esc(f.name)}"${on ? ' aria-current="true"' : ""}><span>${breakable(f.name)}</span>${on ? icon.check : ""}</button>`;
+      return `<button type="button" class="pick" data-act="pick" data-id="${esc(f.id)}" data-name="${esc(defenderName(f.id))}"${on ? ' aria-current="true"' : ""}><span>${breakable(defenderName(f.id))}</span>${on ? icon.check : ""}</button>`;
     })
     .join("");
   return {
@@ -93,7 +94,7 @@ export function trainScreen(): Screen {
       ? rowButton({
           act: "resume",
           title: `${fighterName(pending.opponent)}対面`,
-          detail: `途中 ${answeredCount(pending)} / ${pending.moves.length}${pending.defender === defender ? "" : ` ・ 自キャラ ${esc(fighterName(pending.defender))}`}`,
+          detail: `途中 ${answeredCount(pending)} / ${pending.moves.length}${pending.defender === defender ? "" : ` ・ 自キャラ ${esc(defenderName(pending.defender))}`}`,
           label: "再開",
           aria: `途中の特訓 ${fighterName(pending.opponent)}対面の続きを解く`,
         })

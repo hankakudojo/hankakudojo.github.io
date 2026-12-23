@@ -10,7 +10,7 @@ import { trainingOpponents } from "../titles/ssbu/question.ts";
 import { openDaily, openQuiz, savedDaily } from "./actions.ts";
 import { adSlot, fillAd } from "./ads.ts";
 import { rankCard } from "./belt.ts";
-import { chosenDefender, data, expertLeft, expertOpen, fighterName, FORMAT, QUIZ_NAME, ssbu, today, TITLE, topSide, type Screen } from "./context.ts";
+import { chosenDefender, data, defenderName, expertLeft, expertOpen, fighterName, FORMAT, QUIZ_NAME, ssbu, today, TITLE, topSide, type Screen } from "./context.ts";
 import { turnOver } from "./effects.ts";
 import { expertNote } from "./expert.ts";
 import { go } from "./nav.ts";
@@ -124,7 +124,7 @@ function dailyCard(mode: Daily, n: number): string {
 function staleNote(mode: Daily, n: number): string {
   const g = getGame(mode);
   if (!g || g.number === n || resultOf(mode, g.number, g.opponent)) return "";
-  return `<p class="notice">#${g.number} の${FORMAT[mode]}（${esc(fighterName(g.opponent))}対面、自キャラ ${esc(fighterName(g.defender))}）が途中です（今日の${FORMAT[mode]}を始めると消えます）。<button type="button" data-act="resume-${mode}">続きを解く</button></p>`;
+  return `<p class="notice">#${g.number} の${FORMAT[mode]}（${esc(fighterName(g.opponent))}対面、自キャラ ${esc(defenderName(g.defender))}）が途中です（今日の${FORMAT[mode]}を始めると消えます）。<button type="button" data-act="resume-${mode}">続きを解く</button></p>`;
 }
 
 function trainingRow(main: boolean): string {
@@ -164,12 +164,12 @@ export function topScreen(): Screen {
   return {
     title: TITLE,
     html: `
-    ${header('<button type="button" class="label-btn" data-act="help">遊び方</button>')}
+    ${header('<div class="labels"><button type="button" class="label-btn" data-act="updates">最近のアプデ</button><button type="button" class="label-btn" data-act="help">遊び方</button></div>')}
     <main class="page top">
       ${
         defender
           ? `<h1 class="sr" tabindex="-1">反確道場 ${esc(ssbu.label)}</h1>
-      <section class="me"><span class="small sub">自キャラ</span><b>${breakable(fighterName(defender))}</b><button type="button" class="btn-mini" data-act="char" aria-label="自キャラを変更">変更</button></section>`
+      <section class="me"><span class="small sub">自キャラ</span><b>${breakable(defenderName(defender))}</b><button type="button" class="btn-mini" data-act="char" aria-label="自キャラを変更">変更</button></section>`
           : `<div class="hello"><h1 tabindex="-1">反撃確定を<wbr>見極めろ！</h1><p>相手の技をガードしたあと、<b>どの反撃が確定するか</b>を答えるクイズ。<span>毎日 5 問。</span></p></div>
       ${rowButton({ act: "char", title: "自キャラを選択", detail: "反撃に使うキャラ ・ あとから変更できます", main: true })}`
       }
@@ -195,6 +195,7 @@ export function topScreen(): Screen {
           });
           document.querySelector<HTMLElement>(`[data-side="${to}"]`)?.focus({ preventScroll: true }); // where the press was
         },
+        updates: () => go({ name: "updates" }),
         help: () => go({ name: "help" }),
         char: () => go({ name: "char" }),
         daily: () => openDaily("daily", n),

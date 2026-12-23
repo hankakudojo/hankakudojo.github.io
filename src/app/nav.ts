@@ -8,6 +8,7 @@ export type Then = { kind: Daily } | { kind: "train"; opponent: string } | { kin
 export type Route =
   | { name: "top" }
   | { name: "help" }
+  | { name: "updates" }
   | { name: "about" }
   | { name: "char"; then?: Then }
   | { name: "intro"; opponent?: string; quiz?: Quiz; daily?: Daily } // with an opponent: 特訓; none of them: 今日のお題 in 4択

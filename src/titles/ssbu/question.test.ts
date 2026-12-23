@@ -5,7 +5,7 @@ import { judge } from "../../punish/judge.ts";
 import type { SsbuData } from "./data.ts";
 import { data } from "./fixture.ts";
 import { dailyQuestions, findMove, questionFor, questionWithOptions, randomMoves, randomQuestions, trainingQuestions } from "./question.ts";
-import { advantage, candidates, offered, oosFrames, priority } from "./rules.ts";
+import { advantage, asDefender, candidates, offered, oosFrames, priority } from "./rules.ts";
 
 const defenders = [...data.oos.keys()];
 
@@ -199,6 +199,16 @@ test("スティーブ is a fighter per tool material: gold swings faster, the ot
   // 横スマ on shield; the freshness bonus brings stone level with iron
   const fsmash = ["steve_wood", "steve_stone", "steve", "steve_gold", "steve_diamond"].map((id) => advantage(findMove(data, id, "fsmash")));
   assert.deepEqual(fsmash, [-19, -18, -18, -14, -16]);
+});
+
+test("as 自キャラ, スティーブ is one fighter for every tool but gold: the rows that stand for each other are the same", () => {
+  const rows = (id: string) => data.oos.get(id) ?? [];
+  const merged = [...data.fighters.keys()].filter((id) => asDefender(id) !== id);
+  assert.deepEqual(merged, ["steve_wood", "steve_stone", "steve_diamond"]);
+  for (const id of merged) assert.deepEqual(rows(id), rows(asDefender(id)), id);
+  assert.notDeepEqual(rows("steve_gold"), rows("steve"));
+  const q = questionWithOptions(data, "steve", "utilt", "steve_wood", ["nair"]);
+  assert.deepEqual([q.attacker.name, q.defender.name, q.options[0]?.name], ["スティーブ（鉄）", "スティーブ", "空剣・空N"]);
 });
 
 test("ランダム5問クイズ asks about five opponents, with questions that differ", () => {

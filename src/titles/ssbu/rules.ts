@@ -54,6 +54,13 @@ export const FIGHTER_CONDITION: Readonly<Record<string, string>> = {
   rosalina_and_luma: "チコの攻撃は含まない",
 };
 
+// 自キャラ that are one and the same: the material of スティーブ's tools changes only the damage he deals, so all of his
+// counterattacks land on the same frames, except with gold (a test compares the rows). As opponents they stay apart
+const SAME_DEFENDER: Readonly<Record<string, string>> = { steve_wood: "steve", steve_stone: "steve", steve_diamond: "steve" };
+export const asDefender = (id: string): string => SAME_DEFENDER[id] ?? id;
+// Their names as 自キャラ, where the ones of fighters.csv say too much
+export const DEFENDER_NAME: Readonly<Record<string, string>> = { steve: "スティーブ" };
+
 // Conditions of single moves, keyed "fighter:move" (data/ssbu/README.md「前提」)
 export const MOVE_CONDITION: Readonly<Record<string, string>> = {
   "olimar:fsmash": "赤ピクミン",
@@ -67,6 +74,7 @@ export const MOVE_CONDITION: Readonly<Record<string, string>> = {
   "hero:usmash": "会心の一撃なし",
   "hero:dsmash": "会心の一撃なし",
   "inkling:usmash": "インクあり",
+  "ness:sb": "密着で当てた場合（遠いほど不利は小さい）",
 };
 
 const TYPE_MULT: Record<MoveKind, number> = { ground: 1, smash: 0.725, aerial: 0.33, special: 1, projectile: 0.29 };
