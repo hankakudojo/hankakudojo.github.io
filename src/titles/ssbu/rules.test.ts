@@ -67,3 +67,11 @@ test("a command grab from a jump: jumpsquat + startup, escaped only by spot dodg
   assert.equal(punishLimit(sb, 10, fighter("mario")), 12); // spot dodge from frame 3
   assert.equal(punishLimit(sb, 10, fighter("bayonetta")), 15); // a jump does not escape it: spot dodge from frame 6
 });
+
+test("a held item is thrown straight out of shield, and dropped from a jump (UFD: Item Throw 7F, Jump+Z-Drop 4F)", () => {
+  const diddy = data.oos.get("diddy_kong") ?? [];
+  const frames = (id: string) => diddy.filter((o) => o.id === id).map((o) => [oosFrames(o, 3), o.freq, o.max]);
+  assert.deepEqual([frames("item_throw"), frames("item_drop")], [[[7, 1, false]], [[4, 1, false]]]);
+  // it has to be in hand first, and the name says so
+  for (const options of data.oos.values()) for (const o of options) if (o.type === "item") assert.match(o.name, /（所持時）$/);
+});

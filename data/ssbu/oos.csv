@@ -436,6 +436,8 @@ diddy_kong,drop_utilt,ガード解除上強,drop,6,,,1,,,1,usmash fair,UFD,
 diddy_kong,drop_dtilt,ガード解除下強,drop,4,,,1,,,1,usmash fair,UFD,
 diddy_kong,drop_fsmash,ガード解除横スマ,drop,12,,,1,1,,,,UFD,
 diddy_kong,drop_dsmash,ガード解除下スマ,drop,7,,,1,1,,,,UFD,
+diddy_kong,item_throw,バナナ前投げ（所持時）,item,7,,,1,,,1,usmash,UFD,バナナを手に持っているとき。相手が転ぶ
+diddy_kong,item_drop,ジャンプバナナ落とし（所持時）,aerial,1,,,1,,,1,,UFD,バナナを手に持っているとき。相手が転ぶ
 lucas,usmash,上スマ,usmash,28,,,0,1,,,,UFD,
 lucas,nair,空N,aerial,7,,,3,1,,,,UFD,
 lucas,fair,空前,aerial,9,,,2,,,,,UFD,
