@@ -56,12 +56,13 @@ test("a data fix to one counterattack only changes questions that show it", () =
   }
 });
 
-test("the fastest guard cancel is a common one for every fighter", () => {
+// Players may say that even the fastest one is not used (freq 1), but it never leaves the quiz (freq 0)
+test("the fastest guard cancel is offered for every fighter", () => {
   for (const [d, options] of data.oos) {
     const jumpsquat = data.fighters.get(d)?.jumpsquat ?? 3;
     const cancels = options.filter((o) => o.type !== "drop" && o.type !== "grab" && o.type !== "footstool");
     const fastest = Math.min(...cancels.map((o) => oosFrames(o, jumpsquat)));
-    assert.ok(cancels.some((o) => priority(o) >= 2 && oosFrames(o, jumpsquat) === fastest), d);
+    assert.ok(cancels.some((o) => priority(o) >= 1 && oosFrames(o, jumpsquat) === fastest), d);
   }
 });
 
