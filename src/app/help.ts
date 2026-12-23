@@ -1,6 +1,7 @@
 // 遊び方: the rules, how the answer is worked out, and what the questions assume.
 // Written in short polite sentences that talk to the player, unlike the terse labels elsewhere
 import { expertOpen, ssbu, TITLE, type Screen } from "./context.ts";
+import { FEEDBACK_ON } from "./feedback.ts";
 import { back } from "./nav.ts";
 import { closeButton, header, onAct, pageTitle, siteFoot } from "./ui.ts";
 
@@ -76,11 +77,12 @@ export function helpScreen(): Screen {
         <p>そのかわり、端末やブラウザを変えたり、閲覧データを消したりすると、記録は途切れてしまいます。エキスパートモードも、正解の数え直しになります。Safari では、7 日間開かないと消えることもあります。続けて遊ぶときは、ホーム画面に追加しておくと安心です。</p>
       </section>
       <section>
-        <h2>異論と修正</h2>
-        <p>「この答えはおかしい」と思ったら、ぜひ教えてください。解説画面の「この問題に異論あり」から、GitHub のフォームが開きます（GitHub のアカウントが必要です）。</p>
+        <h2>ご意見と異論</h2>
+        <p>「この答えはおかしい」と思ったら、ぜひ教えてください。解説画面の「この問題に異論あり」から、${FEEDBACK_ON ? "フォームが開きます。どの問題かは自動で入るので、おかしいと思った点をひとこと書くだけで送れます。ログインはいりません" : "GitHub のフォームが開きます（GitHub のアカウントが必要です）"}。</p>
+        ${FEEDBACK_ON ? "<p>ご意見やご感想、不具合の報告も、画面の下の「ご意見・ご感想」からどうぞ。お返事はお約束できませんが、改善に役立てます。</p>" : ""}
       </section>
     </main>
-    ${siteFoot()}`,
+    ${siteFoot("遊び方")}`,
     mount: (root) => onAct(root, { back }),
   };
 }

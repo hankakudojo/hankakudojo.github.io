@@ -554,6 +554,7 @@ h1, h2, h3, p { margin: 0; }
 .calc details[open] summary { border-bottom: 1px solid var(--fill); margin-bottom: 6px; }
 .calc details ul { margin: 6px 0 12px; padding-left: 1.3em; color: var(--sub); line-height: 1.7; }
 .dispute { align-self: flex-start; }
+.feedback { width: fit-content; margin: 6px auto 0; }
 
 /* Results */
 .result { gap: 20px; padding-top: 16px; }
@@ -622,7 +623,7 @@ h1, h2, h3, p { margin: 0; }
 .ad .adsbygoogle { flex: none; }
 
 .site-foot { padding: 8px 20px 28px; font-size: 12px; line-height: 1.8; color: var(--sub); text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
-.site-foot a, .site-foot .link { color: var(--sub); }
+.site-foot a, .site-foot .link { color: var(--sub); white-space: nowrap; }
 .link { padding: 0; border: 0; background: none; font: inherit; text-decoration: underline; cursor: pointer; }
 
 /* Effects. The strokes and 始め！ are added by effects.ts */

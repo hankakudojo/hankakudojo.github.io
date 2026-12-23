@@ -35,7 +35,7 @@ function versionOgImage(): Plugin {
   };
 }
 
-// The commit the site is built from, sent with a dispute as データの版 (README「異論と修正」)
+// The commit the site is built from, sent with a dispute as データの版 (README「意見と異論」)
 function dataVersion(): string {
   if (process.env["GITHUB_SHA"]) return process.env["GITHUB_SHA"].slice(0, 7);
   try {

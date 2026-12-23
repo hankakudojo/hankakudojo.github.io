@@ -182,7 +182,7 @@ export function topScreen(): Screen {
       ${defender ? recordColumns(side, defender) : ""}
     </main>
     ${adSlot()}
-    ${siteFoot()}`,
+    ${siteFoot(`トップ ${FORMAT[side]}`)}`,
     mount(root) {
       fillAd(root);
       onAct(root, {

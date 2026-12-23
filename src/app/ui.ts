@@ -1,5 +1,6 @@
 // Pieces shared by the screens: icons, headers and the footer
 import { esc } from "../core/html.ts";
+import { FEEDBACK_ON, feedbackUrl } from "./feedback.ts";
 import { OPERATOR } from "./links.ts";
 import { go, home } from "./nav.ts";
 
@@ -16,6 +17,7 @@ export const icon = {
   wrong: svg('<path d="M5 5l14 14M19 5L5 19"/>', 28, 3),
   lock: svg('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 16, 2.2),
   flag: svg('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>', 16, 1.8),
+  talk: svg('<path d="M4 5h16v11h-9l-4 4v-4H4z"/>', 16, 1.8),
 };
 
 // The header is the same on every screen: the logo keeps its place at the top left and leads home
@@ -42,9 +44,17 @@ export function modeLabel(name: string, number?: number, format = ""): string {
   return `<p class="mode num"><span class="tag${number === undefined ? "" : " tag-red"}">${name}</span>${number === undefined ? "" : `#${number}${format && ` ・ ${format}`}`}</p>`;
 }
 
-export function siteFoot(): string {
+// ご意見・ご感想, from the named screen (README「意見と異論」)
+const feedbackLink = (from: string, text: string, cls = "") =>
+  FEEDBACK_ON ? `<a${cls} href="${esc(feedbackUrl({ from }))}" target="_blank" rel="noopener" data-count="feedback">${text}</a>` : "";
+
+// Below the share buttons of a result: the moment there is something to say
+export const feedbackRow = (from: string) => feedbackLink(from, `${icon.talk}ご意見・ご感想`, ' class="text-link feedback"');
+
+export function siteFoot(from: string): string {
+  const feedback = feedbackLink(from, "ご意見・ご感想");
   return `<footer class="site-foot">
-    運営 ${esc(OPERATOR.name)}（<a href="${OPERATOR.x}" target="_blank" rel="noopener">X ${esc(OPERATOR.handle)}</a>）・ <button type="button" class="link" data-act="about">このアプリについて</button><br>
+    運営 ${esc(OPERATOR.name)}（<a href="${OPERATOR.x}" target="_blank" rel="noopener">X ${esc(OPERATOR.handle)}</a>）・ <button type="button" class="link" data-act="about">このアプリについて</button>${feedback && ` ・ ${feedback}`}<br>
     非公式のファンメイドツールです。<wbr>任天堂株式会社とは関係ありません。
   </footer>`;
 }
