@@ -511,10 +511,10 @@ wolf,upb,上B,upb,18,,,0,,,,usmash nair,UFD,
 wolf,usmash,上スマ,usmash,13,,,1,1,,,,UFD,
 wolf,nair,空N,aerial,7,,,2,1,,,,UFD,
 wolf,fair,空前,aerial,7,,,2,,,,,UFD,
-wolf,db,ジャンプ下B,aerial,6,,,2,,,,,UFD,リフレクター（ジャンプから）
+wolf,db,ジャンプ下B,aerial,6,,,1,,,,,UFD,リフレクター（ジャンプから）
 wolf,footstool,踏み上B,footstool,1,,,2,1,1,,,攻略Wiki,続く上Bは発生 18F
 wolf,grab,つかみ,grab,6,,,2,,,,,UFD,
-wolf,drop_jab,ガード解除弱,drop,4,,,1,,,,usmash nair fair db,UFD,
+wolf,drop_jab,ガード解除弱,drop,4,,,1,,,,usmash nair fair,UFD,
 wolf,drop_ftilt,ガード解除横強,drop,8,,,1,,,,usmash nair,UFD,
 wolf,drop_utilt,ガード解除上強,drop,7,,,1,,,,usmash nair,UFD,
 wolf,drop_dtilt,ガード解除下強,drop,5,,,1,,,,usmash nair fair,UFD,
