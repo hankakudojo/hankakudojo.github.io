@@ -252,7 +252,7 @@ function explainScreen(g: GameState, q: SsbuQuestion): Screen {
       </section>
       ${asked ? gapLine(asked) : `<h2 class="concl at-reveal">${esc(e.headline).replace(/F (以内に当たる)/, "F\u00a0$1<wbr>")}</h2>`}
       ${calc(e, asked !== undefined)}
-      <a class="text-link dispute" href="${esc(dispute)}" target="_blank" rel="noopener" data-count="dispute">${icon.flag}この問題に異論あり</a>
+      <a class="btn-mini dispute" href="${esc(dispute)}" target="_blank" rel="noopener" data-count="dispute">${icon.flag}この問題に異論あり</a>
     </main>
     <div class="dock"><button type="button" class="btn btn-ink" data-act="next">${last ? "結果へ" : "次の問題"}</button></div>`,
     mount(root) {
