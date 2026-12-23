@@ -26,7 +26,7 @@ export function initEffects(): void {
   document.addEventListener(
     "click",
     (e) => {
-      const el = (e.target as Element | null)?.closest<HTMLElement>("button, .btn, .brand");
+      const el = (e.target as Element | null)?.closest<HTMLElement>("button, .btn, .btn-mini, .brand");
       if (!el || calm()) return;
       const r = el.getBoundingClientRect();
       const byKey = e.detail === 0; // pressed with the keyboard: no point to start from

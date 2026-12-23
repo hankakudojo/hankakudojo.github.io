@@ -553,7 +553,7 @@ h1, h2, h3, p { margin: 0; }
 .calc summary::-webkit-details-marker { display: none; }
 .calc details[open] summary { border-bottom: 1px solid var(--fill); margin-bottom: 6px; }
 .calc details ul { margin: 6px 0 12px; padding-left: 1.3em; color: var(--sub); line-height: 1.7; }
-.dispute { align-self: flex-start; }
+.dispute { align-self: center; display: flex; align-items: center; gap: 6px; text-decoration: none; }
 .feedback { width: fit-content; margin: 6px auto 0; }
 
 /* Results */
